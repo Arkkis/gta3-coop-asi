@@ -1,0 +1,68 @@
+# Changelog: GTA III co-op, original-exe plugin
+
+What changed for players of the GTA III co-op plugin (the ASI for the original exe), newest first.
+Changes not yet in a release wait under Unreleased.
+
+## Unreleased
+
+- With mods that use up every character model slot, the other player's character wears your own character's look instead of overwriting one of the game's models.
+- The game no longer saves by itself after each mission in co-op (an extra the original game does not have; it may come back as a separate plugin). Save at a safehouse as usual.
+- Fixed rare crashes and wrong removals on the joined side: riding as a passenger in a car the host drives could overrun a log line, a garbled network packet could point at a car or person that does not exist, and when the host's fires, smoke or mission objects went away the game could delete another one that had taken their place in memory.
+- Pulling someone out of a back seat past the fourth (a bus or a coach) pulls out the person in that seat, not someone else.
+- The co-op log is one file for the whole session, coop-asi.log in the game folder (it moved to logs\last.log once the game had started), and it no longer writes every line to disk the moment it is printed, which could stall the game. The logs of the two sessions before are kept beside it as coop-asi.prev.log and coop-asi.prev2.log, and SEND LOGS TO HOST sends all three.
+- The joined player sees the pictures a mission script loads on the host (the picture file's name was lost on the way).
+- After a new game or a loaded save without restarting the game, the joined player gets the weapons and armour of their co-op profile again when joining.
+- Moving objects (gates, doors, lifts) move on the joined player's screen right after joining another host; they could stand still for a long time.
+- Hosting when another program already uses the co-op port says so on screen (press the host key to try again); an automatic re-host after the other player left was lost without a word.
+- A stray short network packet no longer shows a false CO-OP VERSION MISMATCH message.
+- SEND LOGS TO HOST finishes with a log over 64 MB: its last 64 MB are sent (the host refused it and the sending never ended).
+- The other player no longer stands beside the player in the host's cutscenes (an extra the original game has no counterpart for); both players still see the same cutscene. Both players need this version: the network packet lost its skin field.
+- The joined player sees the boxes and pictures a mission script draws on the host's screen, and its own on-screen script text is no longer cleared every frame.
+- A warning on both screens when the two players run different mods or mod settings, naming them (a mod on one side only can stop the joined player from entering cars).
+- The host's flamethrower burns the joined player: it caught fire but lost no health.
+
+- The joined player can no longer skip the host's cutscenes; the host's skip still ends them for both.
+- Both players stay visible to each other after a mission hides the player for a cutscene.
+- Each player's model is the one it really wears, also when another mod picks it: the other player sees that model.
+- A CO-OP page in the main menu and the pause menu: HOST, HOST ONLINE, JOIN and DISCONNECT (F9 and F10 still work).
+- The other player shows on the radar as an arrow pointing the way they face, not a dot.
+- The joined player's pause menu refuses New Game and Load Game while linked: disconnect from the host first.
+- A mission character sent to drive the car the joined player drives pulls them out and drives off (it sat in the back).
+- The pause menu no longer stops the game while linked: the world goes on behind it, and the keys working the menu do not move the player.
+- New Game from the pause menu while linked no longer crashes the joined player's game; it joins again by itself.
+- Locking on to the other player with a gun hits them (the shots passed beside them).
+- Lightning strikes on both screens at once, its thunder as late on both.
+- The other player's grenades and molotovs fly as far as that player threw them.
+- A mission clearing an area of cars leaves the car the joined player is getting into.
+- With the players apart, a wanted joined player gets its own police on foot.
+- The replay key does nothing while linked (it played back over the other player's world).
+- Street traffic around the players is as dense as it should be: the original game's car spawning searched its road route the wrong way round and, on a wide screen, spawned far cars beyond its own route limit, so few cars ever appeared.
+- A player taking a passenger seat walks round the car to a free door instead of standing at a blocked one.
+- Texts meant for one player (its taxi fare, its help boxes) stay on that player's screen.
+- Unique jumps the joined player finds count.
+- The game no longer stutters while the co-op log is busy.
+- The autosave after a mission works with the player seated in a car, and loading it no longer crashes.
+- The joined player leans at the wheel as it steers, and dies with its car when the car blows up.
+- Hits from the police boat's guns and kills by the joined player's grenades and blasts count as the joined player's.
+- Crimes the joined player commits (running peds over, shooting) count on its own wanted level.
+- An exit key still held when a mission warps the player into a car no longer throws the player straight out.
+- A game that stops responding for 20 seconds says so in its log, with where it stands.
+- In The Getaway, the third robber no longer stands outside the car when the joined player rides along: the joined player is asked out for him.
+- In S.A.M., a rocket bursting within 25 m of the drug plane brings it down, so the joined player's rockets hit it too.
+- Cars chasing a player up on a hill drive up to it instead of to the road below (Bait's Yakuza cars reach the base).
+- Fixed the host's crash at the start of Big'n'Veiny: a full object pool no longer spills into the next one.
+- Windows the joined player breaks break for the host too, and breakable objects and windows exist around both players.
+- The joined player's punches land on street peds, a driver it carjacks gets out and runs instead of sitting on, and pedestrians react to its horn.
+- Police helicopters chase and can be shot down by the joined player, it gets its own police when the players are apart, and ramming a police car gives it a star.
+- The joined player's RC car, timed car bomb, kill count (kept across a rejoin and in saves) and flamethrower fires now work, cheats are shared, and arrows mark a mission's targets on its screen.
+- A mission the joined player starts fades both screens, a safehouse save by the joined player holds its controls, and the host's death fails the mission for both.
+- Help texts reach the partner, and each player's own taxi fare and destination show only on its own radar.
+- A rare crash on the joined player's side when a pedestrian lined up with a car door is fixed.
+- Long co-op sessions no longer crash: the game stops recording replays while linked (its last replay buffer overflowed into the model table).
+- The joined player standing on a safehouse's save spot saves on their side; the host's save menu no longer opens instead.
+- Cops react to the joined player's gun, driving and cop car as to the host's, giving the joined player stars; peds fear the joined player as they do the host.
+- The joined player's horn on the host's car sounds as long as it is held; a car set on fire blows up and pays on the side that owns it.
+- Street traffic is no longer made in the joined player's view, and people around a fast-driving joined player are made further out.
+- The joined player's shots move mission objects, and an RC car's blast goes off once.
+- The joined player's progress is saved when the host saves; a mission's ammo, wanted-level and script car checks ask the right player.
+- With the mouse camera, the joined player's avatar raises its gun when they aim with the crosshair (the target key alone showed nothing).

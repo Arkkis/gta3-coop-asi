@@ -1,0 +1,18 @@
+aim_guest	test aim: aiming 1	a free aim raises the arm with the target key; the original aims with a lock-on only
+aim_guest	avatar aim 1 .*pointed 1	free aim
+aim_host	test aim: aiming 1	free aim
+aim_host	avatar aim 1 .*pointed 1	free aim
+radio_in_step	radio 3 (in step with the host|re-seeked by -?[0-9]+ ms)	test games run without sound: no stream plays, there is no position to compare
+pop_islands_apart	pop: density .*; host 60 m [0-9]+, 120 m ([3-9]|[1-9][0-9]); guest 60 m [0-9]+, 120 m ([3-9]|[1-9][0-9])\), cars [0-9]+ \(host 60 m [0-9]+, 120 m ([2-9]|[1-9][0-9]); guest 60 m [0-9]+, 120 m ([2-9]|[1-9][0-9])\).*players [0-9]{3,4} m apart, linked 1	the original keeps one island's collision in memory and deletes peds and cars standing on the others (CPopulation::MoveCarsAndPedsOutOfAbandonedZones): no street life around a guest on another island
+pausemenu_shot	frame dumped	screen capture is OpenGL test tooling (it reads the GL framebuffer); the exe draws with Direct3D 8
+pausemenu_coop_shot	frame dumped	screen capture: the exe draws with Direct3D 8
+tank_mouse	turret (0\.[1-9]|[1-9])|own car .* turret	the mouse turning the turret needs a free camera; the exe turns it with the keys
+tank_mouse_host	own car .* turret|its angle	the mouse turning the turret needs a free camera; the exe turns it with the keys
+radio_long_ride	radio 3 (in step with the host|re-seeked by -?[0-9]+ ms)	test games run without sound: no stream plays, there is no position to compare
+own_fireman_stays	owner: ped [0-9]+ refused to the guest: on a call	the exe's fireman on foot drops a fire the frame after it takes one 8 m off (the exe's fireman AI stops when the nearest fire is its own and lowers a count it never raised, so it never takes that fire again): no fireman is on a call to refuse
+own_fireman_stays	owner: the host did not grant ped	the exe's fireman on foot drops a fire the frame after it takes one 8 m off (the exe's fireman AI stops when the nearest fire is its own and lowers a count it never raised, so it never takes that fire again): no fireman is on a call to refuse
+radio_long_ride	radio 3 in step with the host	test games run without sound: no stream plays, there is no position to compare
+tank_mouse	turret (0\.[1-9]|[1-9])	the mouse turning the turret needs a free camera; the exe turns it with the keys
+tank_mouse	own car .* turret -?(0\.[1-9]|[1-9])	the mouse turning the turret needs a free camera; the exe turns it with the keys
+tank_mouse_host	own car .* turret -?(0\.[1-9]|[1-9])	the mouse turning the turret needs a free camera; the exe turns it with the keys
+tank_mouse_host	car gun: the host works the gun of [0-9]+ \(a mirror\), its angle -?(0\.[1-9]|[1-9])	the mouse turning the turret needs a free camera; the exe turns it with the keys

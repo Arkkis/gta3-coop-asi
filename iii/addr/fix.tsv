@@ -1,0 +1,4 @@
+kind	name	1.0	1.1	Steam	vt	source
+data	CTheScripts::ScriptSphereArray	0x727d60				exe: cleared by CTheScripts::Init (0x438B63); the loop at 0x44FA80 that places a marker per entry with C3dMarkers::PlaceMarkerSet (call at 0x44FB0A) walks it
+fn	CTheScripts::HighlightImportantArea	0x454320				exe: cdecl: called by the IS_CHAR_IN_AREA_2D (0x43C307), IS_CHAR_IN_AREA_3D (0x43C42A) and IS_CAR_IN_AREA_2D (0x43CEDB) cases with the area they test
+fn	CGarages::SetTargetCarForMissonGarage	0x426bd0				sdk=CGarages::SetTargetCarForMissionGarage

@@ -1,0 +1,2038 @@
+class	AnimBlendFrameData	AnimBlendFrameData			
+field	AnimBlendFrameData::frame	m_pFrame			
+class	C3dMarker	C3dMarker			
+field	C3dMarker::m_Matrix	m_mMat			
+field	C3dMarker::m_pAtomic	m_pAtomic			
+field	C3dMarker::m_nType	m_nType			
+field	C3dMarker::m_bIsUsed	m_bIsUsed			
+field	C3dMarker::m_nIdentifier	m_nIdentifier			
+class	C3dMarkers	C3dMarkers			
+class	CAnimBlendAssocGroup	CAnimBlendAssocGroup			
+field	CAnimBlendAssocGroup::assocList	m_pAssociations			
+field	CAnimBlendAssocGroup::numAssociations	m_nNumAssociations	int32		
+class	CAnimBlendAssociation	CAnimBlendAssociation			
+field	CAnimBlendAssociation::hierarchy	m_pAnimBlendHierarchy			
+field	CAnimBlendAssociation::blendAmount	m_fBlendAmount			
+field	CAnimBlendAssociation::blendDelta	m_fBlendDelta			
+field	CAnimBlendAssociation::currentTime	m_fCurrentTime			
+field	CAnimBlendAssociation::speed	m_fSpeed			
+field	CAnimBlendAssociation::animId	m_nAnimID			
+field	CAnimBlendAssociation::flags	m_nFlags			
+field	CAnimBlendAssociation::callbackType	m_nCallbackType			
+field	CAnimBlendAssociation::callback	m_pCallbackFunc			
+class	CAnimBlendHierarchy	CAnimBlendHierarchy			
+field	CAnimBlendHierarchy::name	szName			
+field	CAnimBlendHierarchy::totalLength	m_fTotalLength			
+class	CAnimManager	CAnimManager			
+class	CAutoPilot	CAutoPilot			
+field	CAutoPilot::m_nCurrentRouteNode	m_currentAddress	int32		
+field	CAutoPilot::m_nNextRouteNode	m_startingRouteNode	int32		
+field	CAutoPilot::m_nPrevRouteNode	m_PreviousRouteNode	int32		
+field	CAutoPilot::m_nDrivingStyle	m_nDrivingStyle	uint8		
+field	CAutoPilot::m_nCarMission	m_nCarMission	uint8		
+field	CAutoPilot::m_nTempAction	m_nAnimationId	uint8		
+field	CAutoPilot::m_fMaxTrafficSpeed	m_fMaxTrafficSpeed			
+field	CAutoPilot::m_nCruiseSpeed	m_nCruiseSpeed			
+field	CAutoPilot::m_bSlowedDownBecauseOfCars	m_bSlowedDownBecauseOfCars			
+field	CAutoPilot::m_vecDestinationCoors	m_vecDestinationCoors			
+class	CAutomobile	CAutomobile			
+field	CAutomobile::Damage	m_carDamage			
+field	CAutomobile::Doors	m_aDoors			
+field	CAutomobile::m_aCarNodes	m_aCarNodes			
+field	CAutomobile::m_bombType	m_nAutomobileFlags.nBombType			
+field	CAutomobile::bTaxiLight	m_nAutomobileFlags.bTaxiLight			
+field	CAutomobile::bFixedColour	m_nAutomobileFlags.bFixedColour			
+field	CAutomobile::bWaterTight	m_nAutomobileFlags.bWaterTight			
+field	CAutomobile::bNotDamagedUpsideDown	m_nAutomobileFlags.bNotDamagedUpsideDown			
+field	CAutomobile::bMoreResistantToDamage	m_nAutomobileFlags.bMoreResistantToDamage			
+field	CAutomobile::m_pBombRigger	m_pBombRigger			
+field	CAutomobile::m_fFireBlowUpTimer	m_fFireBlowUpTimer			
+field	CAutomobile::m_pSetOnFireEntity	m_pSetOnFireEntity			
+field	CAutomobile::m_fCarGunLR	m_fCarGunLR			
+field	CAutomobile::m_fCarGunUD	m_fCarGunUD			
+class	CBaseModelInfo	CBaseModelInfo			
+field	CBaseModelInfo::m_name	m_szName			
+field	CBaseModelInfo::m_colModel	m_pColModel			
+field	CBaseModelInfo::m_refCount	m_nRefCount			
+field	CBaseModelInfo::m_type	m_nType	uint8		
+field	CBaseModelInfo::m_bOwnsColModel	m_bDoWeOwnTheColModel			
+class	CBoat	CBoat			
+field	CBoat::m_bIsAnchored	m_bIsAnchored			
+class	CBridge	CBridge			
+class	CBuilding	CBuilding			
+class	CBulletTraces	CBulletTraces			
+class	CCam	CCam			
+field	CCam::Mode	m_nCamMode			
+field	CCam::Alpha	m_fVerticalAngle			
+field	CCam::FOV	m_fFOV			
+field	CCam::Beta	m_fHorizontalAngle			
+field	CCam::Front	m_vecFront			
+class	CCamera	CCamera			
+field	CCamera::m_bCamDirectlyBehind	m_bCamDirectlyBehind			
+field	CCamera::m_bFirstPersonBeingUsed	m_bFirstPersonBeingUsed			
+field	CCamera::m_bIgnoreFadingStuffForMusic	m_bIgnoreFadingStuffForMusic			
+field	CCamera::m_bLookingAtPlayer	m_bLookingAtPlayer			
+field	CCamera::m_WideScreenOn	m_bWideScreenOn			
+field	CCamera::ActiveCam	m_nActiveCam			
+field	CCamera::m_uiFirstPersonCamLastInputTime	m_nFirstPersonCamLastInputTime			
+field	CCamera::m_BlurType	m_nBlurType			
+field	CCamera::CamFrontXNorm	m_fCamFrontXNorm			
+field	CCamera::CamFrontYNorm	m_fCamFrontYNorm			
+field	CCamera::GenerationDistMultiplier	m_fGenerationDistMultiplier			
+field	CCamera::Cams	m_asCams			
+field	CCamera::pToGarageWeAreIn	m_pToGarageWeAreIn			
+field	CCamera::pToGarageWeAreInForHackAvoidFirstPerson	m_pToGarageWeAreInForHackAvoidFirstPerson			
+field	CCamera::m_cameraMatrix	m_CameraMatrix			
+field	CCamera::m_bFading	m_bFading			
+field	CCamera::m_bMusicFading	m_bMusicFading			
+field	CCamera::m_fFLOATingFade	m_fFLOATingFade			
+field	CCamera::m_fFLOATingFadeMusic	m_fFLOATingFadeMusic			
+field	CCamera::m_fTimeToFadeOut	m_fTimeToFadeOut			
+field	CCamera::m_iFadingDirection	m_nFadingDirection			
+class	CCarAI	CCarAI			
+class	CCarCtrl	CCarCtrl			
+class	CCivilianPed	CCivilianPed			
+class	CClock	CClock			
+class	CClumpModelInfo	CClumpModelInfo			
+class	CBox	CBox			
+field	CBox::min	m_vecMin			
+field	CBox::max	m_vecMax			
+class	CColBox	CColBox			
+class	CColModel	CColModel			
+field	CColModel::boundingSphere	m_boundSphere			
+field	CColModel::boundingBox	m_boundBox			
+class	CColPoint	CColPoint			
+field	CColPoint::point	m_vecPoint			
+class	CSphere	CSphere			
+field	CSphere::radius	m_fRadius			
+class	CColSphere	CColSphere			
+class	CCollision	CCollision			
+class	CControllerState	CControllerState			
+field	CControllerState::LeftStickX	LeftStickX			
+field	CControllerState::LeftStickY	LeftStickY			
+field	CControllerState::RightStickX	RightStickX			
+field	CControllerState::LeftShoulder1	LeftShoulder1			
+field	CControllerState::LeftShoulder2	LeftShoulder2			
+field	CControllerState::RightShoulder1	RightShoulder1			
+field	CControllerState::RightShoulder2	RightShoulder2			
+field	CControllerState::DPadLeft	DPadLeft			
+field	CControllerState::DPadRight	DPadRight			
+field	CControllerState::Square	ButtonSquare			
+field	CControllerState::Triangle	ButtonTriangle			
+field	CControllerState::Cross	ButtonCross			
+field	CControllerState::Circle	ButtonCircle			
+field	CControllerState::LeftShock	ShockButtonL			
+field	CControllerState::RightShock	ShockButtonR			
+class	CCopPed	CCopPed			
+field	CCopPed::m_bIsInPursuit	m_bIsInPursuit			
+field	CCopPed::m_bIsDisabledCop	m_bIsDisabledCop			
+field	CCopPed::m_bZoneDisabled	m_bZoneDisabled			
+class	CCoronas	CCoronas			
+class	CCrane	CCrane			
+field	CCrane::m_pCraneEntity	m_pCraneEntity			
+field	CCrane::m_pHook	m_pHook			
+field	CCrane::m_fHookAngle	m_fHookAngle			
+field	CCrane::m_fHookOffset	m_fHookOffset			
+field	CCrane::m_fHookHeight	m_fHookHeight			
+field	CCrane::m_vecHookCurPos	m_vecHookCurPos			
+field	CCrane::m_pVehiclePickedUp	m_pVehiclePickedUp			
+field	CCrane::m_nCraneState	m_nCraneState			
+field	CCrane::m_bIsCrusher	m_bIsCrusher			
+class	CCranes	CCranes			
+class	CCredits	CCredits			
+class	CCrimeBeingQd	CCrimeBeingQd			
+field	CCrimeBeingQd::m_nType	m_nCrimeType			
+class	CCutsceneHead	CCutsceneHead			
+class	CCutsceneMgr	CCutsceneMgr			
+class	CCutsceneObject	CCutsceneObject			
+class	CDamageManager	CDamageManager			
+field	CDamageManager::m_engineStatus	m_nEngineStatus			
+field	CDamageManager::m_wheelStatus	m_anWheelStatus			
+field	CDamageManager::m_doorStatus	m_anDoorStatus			
+field	CDamageManager::m_lightStatus	m_nLightStatus			
+field	CDamageManager::m_panelStatus	m_nPanelStatus			
+class	CDarkel	CDarkel			
+class	CDirectory	CDirectory			
+field	CDirectory::maxEntries	m_nCapacity			
+field	CDirectory::numEntries	m_nNumEntries			
+class	CDirectory::DirectoryInfo	CDirectory::DirectoryInfo			
+field	CDirectory::DirectoryInfo::offset	m_nOffset			
+field	CDirectory::DirectoryInfo::size	m_nSize			
+field	CDirectory::DirectoryInfo::name	m_szName			
+class	CDoor	CDoor			
+class	CDraw	CDraw			
+class	CDummy	CDummy			
+class	CDummyPed	-	0x70	CDummy	HAND size
+class	CEmergencyPed	CEmergencyPed			
+field	CEmergencyPed::m_nEmergencyPedState	m_nEmergencyPedState	EmergencyPedState		
+field	CEmergencyPed::m_pAttendedAccident	m_pAttendedAccident			
+field	CEmergencyPed::m_pAttendedFire	m_pAttendedFire			
+class	CEntity	CEntity			
+field	CEntity::m_rwObject	-	RwObject *	0x4C	HAND
+field	CEntity::m_type	m_nType			
+field	CEntity::m_status	m_nStatus			
+field	CEntity::bUsesCollision	bUsesCollision			
+field	CEntity::bIsStatic	bIsStatic			
+field	CEntity::bExplosionProof	bExplosionProof			
+field	CEntity::bIsVisible	bIsVisible			
+field	CEntity::bRenderScorched	bRenderScorched			
+field	CEntity::bHasBlip	bHasBlip			
+field	CEntity::bRenderDamaged	bRenderDamaged			
+field	CEntity::bBulletProof	bBulletProof			
+field	CEntity::bFireProof	bFireProof			
+field	CEntity::bCollisionProof	bCollisionProof			
+field	CEntity::bMeleeProof	bMeleeProof			
+field	CEntity::bOnlyDamagedByPlayer	bOnlyDamagedByPlayer			
+field	CEntity::bRemoveFromWorld	bRemoveFromWorld			
+field	CEntity::bDrawLast	bDrawLast			
+field	CEntity::m_modelIndex	m_nModelIndex			
+field	CEntity::m_pFirstReference	m_pFirstRef			
+class	CEntryInfoList	CEntryInfoList			
+field	CEntryInfoList::first	m_pLastEntry			
+class	CEntryInfoNode	CEntryInfoNode			
+class	CEventList	CEventList			
+class	CExplosion	CExplosion			
+class	CFileMgr	CFileMgr			
+class	CFire	CFire			
+field	CFire::m_bIsOngoing	m_bIsOngoing			
+field	CFire::m_vecPos	m_vecPosition			
+field	CFire::m_pEntity	m_pEntity			
+field	CFire::m_pSource	m_pSource			
+field	CFire::m_nExtinguishTime	m_nExtinguishTime			
+field	CFire::m_fStrength	m_fStrength			
+class	CFireManager	CFireManager			
+field	CFireManager::m_aFires	m_aFires			
+class	CFont	CFont			
+class	CGame	CGame			
+class	CGameLogic	CGameLogic			
+class	CGarage	CGarage			
+field	CGarage::m_eGarageType	m_nType	uint8		
+field	CGarage::m_eGarageState	m_nState	uint8		
+field	CGarage::m_nTargetModelIndex	m_nVehicleModelIndex	int32		
+field	CGarage::m_pDoor1	m_pDoorOne			
+field	CGarage::m_bRotatedDoor	m_bDoorSwingOpen			
+field	CGarage::m_bCameraFollowsPlayer	m_bCameraFollowsPlayer			
+field	CGarage::m_fX1	m_fLeftCoord			
+field	CGarage::m_fX2	m_fRightCoord			
+field	CGarage::m_fY1	m_fFrontCoord			
+field	CGarage::m_fY2	m_fBackCoord			
+field	CGarage::m_fZ1	m_fUpCoord			
+field	CGarage::m_fZ2	m_fDownCoord			
+field	CGarage::m_fDoorPos	m_fDoorCurrentAngle			
+field	CGarage::m_fDoorHeight	m_fDoorOpenAngle			
+field	CGarage::m_fDoor1Z	m_fDoorOnePosnZ			
+field	CGarage::m_pTarget	m_pTargetCar			
+class	CGarages	CGarages			
+class	CGeneral	CGeneral			
+class	CGlass	CGlass			
+class	CHeli	CHeli			
+field	CHeli::m_heliStatus	m_nHeliStatus			
+field	CHeli::m_nBulletDamage	m_nBulletDamage			
+class	CHud	CHud			
+class	CIniFile	CIniFile			
+class	CKeyboardState	CKeyboardState			
+field	CKeyboardState::F	FKeys			
+field	CKeyboardState::VK_KEYS	standardKeys			
+field	CKeyboardState::ESC	esc			
+field	CKeyboardState::ENTER	enter			
+field	CKeyboardState::BACKSP	back			
+field	CKeyboardState::EXTENTER	extenter			
+field	CKeyboardState::LSHIFT	lshift			
+field	CKeyboardState::RSHIFT	rshift			
+field	CKeyboardState::LCTRL	lctrl			
+field	CKeyboardState::RCTRL	rctrl			
+class	CMatrix	CMatrix			copy
+field	CMatrix::rx	right.x			
+field	CMatrix::fx	up.x			
+field	CMatrix::ux	at.x			
+field	CMatrix::px	pos.x			
+class	CMenuManager	CMenuManager			
+field	CMenuManager::m_bMenuActive	m_bMenuActive			
+field	CMenuManager::m_nCurrScreen	m_nCurrentMenuPage			
+field	CMenuManager::m_nCurrOption	m_nCurrentMenuEntry			
+field	CMenuManager::m_nCurrSaveSlot	m_nCurrentSaveSlot			
+class	CMessages	CMessages			
+class	CMissionCleanup	CMissionCleanup			copy
+class	CModelInfo	CModelInfo			
+class	CMouseControllerState	CMouseControllerState			
+field	CMouseControllerState::x	x			
+class	CObject	CObject			
+field	CObject::m_objectMatrix	m_mObjectCoords			
+field	CObject::m_fUprootLimit	m_fUprootLimit			
+field	CObject::ObjectCreatedBy	m_nObjectCreatedBy			
+field	CObject::bIsPickup	m_nObjectFlags.bIsPickup			
+field	CObject::bGlassCracked	m_nObjectFlags.bGlassCracked			
+field	CObject::bGlassBroken	m_nObjectFlags.bGlassBroken			
+field	CObject::bHasBeenDamaged	m_nObjectFlags.bHasBeenDamaged			
+field	CObject::m_nCollisionDamageEffect	m_nCollisionDamageEffect			
+class	COnscreenTimer	COnscreenTimer			copy
+field	COnscreenTimer::m_sEntries	m_sEntries			
+field	COnscreenTimer::m_bDisabled	m_bDisabled			
+class	COnscreenTimerEntry	COnscreenTimerEntry			
+field	COnscreenTimerEntry::m_nTimerOffset	m_nTimerOffset			
+field	COnscreenTimerEntry::m_nCounterOffset	m_nCounterOffset			
+field	COnscreenTimerEntry::m_aTimerText	m_szTimerTextKey			
+field	COnscreenTimerEntry::m_aCounterText	m_szCounterTextKey			
+field	COnscreenTimerEntry::m_nType	m_nType			
+class	CPacManPickups	CPacManPickups			
+class	CPad	CPad			
+field	CPad::NewState	NewState			
+field	CPad::OldState	OldState			
+field	CPad::Mode	Mode			
+field	CPad::bHornHistory	bHornHistory			
+field	CPad::iCurrHornHistory	iCurrHornHistory			
+field	CPad::DisablePlayerControls	DisablePlayerControls			
+field	CPad::bApplyBrakes	bApplyBrakes			
+class	CPager	CPager			
+class	CParticle	CParticle			
+class	CParticleObject	CParticleObject			
+field	CParticleObject::m_nRemoveTimer	m_nRemoveTimer			
+field	CParticleObject::m_Type	m_eType			
+field	CParticleObject::m_nState	m_nState			
+field	CParticleObject::m_vecTarget	m_vecTarget			
+field	CParticleObject::m_fSize	m_fSize			
+field	CParticleObject::m_Color	m_color			
+field	CParticleObject::m_bRemove	m_bRemove			
+class	CPathFind	CPathFind			
+field	CPathFind::m_pathNodes	m_aPathNodes			
+field	CPathFind::m_connections	m_anConnections			
+field	CPathFind::m_numPathNodes	m_nNumPathNodes			
+field	CPathFind::m_numCarPathNodes	m_nNumCarPathNodes			
+class	CPathNode	CPathNode			
+field	CPathNode::pos	m_vecPos			
+field	CPathNode::firstLink	m_nFirstLink			
+field	CPathNode::numLinks	m_nNumLinks			
+class	CPed	CPed			
+field	CPed::bIsStanding	bIsStanding			
+field	CPed::bIsLooking	bIsLooking			
+field	CPed::bKeepTryingToLook	bKeepTryingToLook			
+field	CPed::bIsAimingGun	bIsAimingGun			
+field	CPed::bIsInTheAir	bIsInTheAir			
+field	CPed::bIsLanding	bIsLanding			
+field	CPed::bVehEnterDoorIsBlocked	bVehEnterDoorIsBlocked			
+field	CPed::bCanPedEnterSeekedCar	bCanPedEnterSeekedCar			
+field	CPed::bRespondsToThreats	bRespondsToThreats			
+field	CPed::bChangedSeat	bChangedSeat			
+field	CPed::bBodyPartJustCameOff	bBodyPartJustCameOff			
+field	CPed::bIsShooting	bIsShooting			
+field	CPed::bPedIsBleeding	bPedIsBleeding			
+field	CPed::bObjectiveCompleted	bObjectiveCompleted			
+field	CPed::bScriptObjectiveCompleted	bScriptObjectiveCompleted			
+field	CPed::bKindaStayInSamePlace	bKindaStayInSamePlace			
+field	CPed::bDontDragMeOutCar	bDontDragMeOutCar			
+field	CPed::bWillBeQuickJacked	bWillBeQuickJacked			
+field	CPed::bFadeOut	bFadeOut			
+field	CPed::bChrisCriminal	bChrisCriminal			
+field	CPed::CharCreatedBy	m_nCharCreatedBy			
+field	CPed::m_objective	m_eObjective			
+field	CPed::m_prevObjective	m_ePrevObjective			
+field	CPed::m_pedInObjective	m_pPedInObjective			
+field	CPed::m_carInObjective	m_pCarInObjective			
+field	CPed::m_nextRoutePointPos	m_vecNextRoutePointPos			
+field	CPed::m_leader	m_pGangLeader			
+field	CPed::m_fearFlags	m_nFearFlags			
+field	CPed::m_eventOrThreat	m_vec2dEventOrThreat			
+field	CPed::m_eventType	m_nEventType			
+field	CPed::m_fAngleToEvent	m_fAngleToEvent			
+field	CPed::m_pFrames	m_apFrames			
+field	CPed::m_animGroup	m_nAnimGroupId	AssocGroupId		
+field	CPed::m_pVehicleAnim	m_pVehicleAnim			
+field	CPed::m_pedIK	m_PedIK			
+field	CPed::m_nPedState	m_ePedState			
+field	CPed::m_nLastPedState	m_eLastPedState			
+field	CPed::m_nMoveState	m_eMoveState			
+field	CPed::m_nStoredMoveState	m_nStoredMoveState			
+field	CPed::m_nWaitState	m_eWaitState			
+field	CPed::m_nWaitTimer	m_nWaitTimer			
+field	CPed::m_nPathDir	m_nPathDir			
+field	CPed::m_fHealth	m_fHealth			
+field	CPed::m_fArmour	m_fArmour			
+field	CPed::m_fRotationCur	m_fRotationCur			
+field	CPed::m_fRotationDest	m_fRotationDest			
+field	CPed::m_vehDoor	m_nVehicleDoor			
+field	CPed::m_pCurrentPhysSurface	m_pCurrentPhysSurface			
+field	CPed::m_pCurSurface	m_pCurSurface			
+field	CPed::m_vecSeekPos	m_vecSeekPos			
+field	CPed::m_pSeekTarget	m_pSeekTarget			
+field	CPed::m_pMyVehicle	m_pVehicle			
+field	CPed::bInVehicle	m_bInVehicle			
+field	CPed::m_distanceToCountSeekDone	m_fDistanceToCountSeekDone			
+field	CPed::m_nPedType	m_ePedType	uint32		
+field	CPed::m_pedStats	m_pPedStats			
+field	CPed::m_fleeFrom	m_pFleeFrom			
+field	CPed::m_fleeTimer	m_nFleeTimer			
+field	CPed::m_pCollidingEntity	m_pCollidingEntity			
+field	CPed::m_weapons	m_aWeapons			
+field	CPed::m_currentWeapon	m_nCurrentWeapon			
+field	CPed::m_pPointGunAt	m_pPointGunAt			
+field	CPed::m_pFire	m_pFire			
+field	CPed::m_pLookTarget	m_pLookTarget			
+field	CPed::m_fLookDirection	m_fLookDirection			
+field	CPed::m_chatTimer	m_nChatTimer			
+field	CPed::m_attackTimer	m_nAttackTimer			
+field	CPed::m_carJackTimer	m_nCarJackTimer			
+field	CPed::m_objectiveTimer	m_nObjectiveTimer			
+field	CPed::m_bodyPartBleeding	m_nBodyPartBleeding			
+field	CPed::m_lastWepDam	m_nLastWepDam			
+field	CPed::m_lastQueuedSound	m_nLastQueuedSound			
+field	CPed::m_queuedSound	m_nQueuedSound			
+class	CPedIK	CPedIK			
+field	CPedIK::m_flags	-	int32	0x24	HAND
+class	CPedModelInfo	CPedModelInfo			
+field	CPedModelInfo::m_animGroup	m_nAnimGroupId			
+field	CPedModelInfo::m_pedType	m_nPedType			
+field	CPedModelInfo::m_pedStatType	m_nPedStatType			
+field	CPedModelInfo::m_carsCanDrive	m_nCarsCanDriveMask			
+class	CPedStats	CPedStats			
+field	CPedStats::m_flags	-	int16	0x30	HAND
+class	CPedType	CPedType			
+field	CPedType::m_flag	m_Type	uint32		
+class	CPhone	CPhone			copy
+field	CPhone::m_vecPos	m_vecPos			
+field	CPhone::m_pEntity	m_pEntity			
+field	CPhone::m_nState	m_nState			
+field	CPhone::m_visibleToCam	m_bVisibleToCam			
+class	CPhoneInfo	CPhoneInfo			
+field	CPhoneInfo::m_nMax	m_nMax			
+field	CPhoneInfo::m_nScriptPhonesMax	m_nScriptPhonesMax			
+field	CPhoneInfo::m_aPhones	m_aPhones			
+class	CPhysical	CPhysical			
+field	CPhysical::m_audioEntityId	m_nAudioEntityId			
+field	CPhysical::m_vecMoveSpeed	m_vecMoveSpeed			
+field	CPhysical::m_vecTurnSpeed	m_vecTurnSpeed			
+field	CPhysical::m_vecMoveFriction	m_vecFrictionMoveForce			
+field	CPhysical::m_vecTurnFriction	m_vecFrictionTurnForce			
+field	CPhysical::m_fMass	m_fMass			
+field	CPhysical::m_entryInfoList	m_entryInfoList			
+field	CPhysical::m_movingListNode	m_pMovingListNode			
+field	CPhysical::m_nCollisionRecords	m_nNumCollisionRecords			
+field	CPhysical::m_aCollisionRecords	m_apCollisionRecords			
+field	CPhysical::m_fDistanceTravelled	m_fDistanceTravelled			
+field	CPhysical::m_fDamageImpulse	m_fDamageImpulse			
+field	CPhysical::m_pDamageEntity	m_pDamageEntity			
+field	CPhysical::m_vecDamageNormal	m_vecDamageNormal			
+field	CPhysical::m_nDamagePieceType	m_nDamagePieceType			
+field	CPhysical::bIsHeavy	bIsHeavy			
+field	CPhysical::bAffectedByGravity	bAffectedByGravity			
+field	CPhysical::bInfiniteMass	bInfiniteMass			
+field	CPhysical::bIsInWater	bIsInWater			
+class	CPickup	CPickup			
+field	CPickup::m_eType	m_nPickupType			
+field	CPickup::m_bRemoved	m_bRemoved			
+field	CPickup::m_nQuantity	m_nQuantity			
+field	CPickup::m_pObject	m_pObject			
+field	CPickup::m_nTimer	m_nTimer			
+field	CPickup::m_eModelIndex	m_nModelIndex	int16		
+field	CPickup::m_nIndex	m_nReferenceIndex			
+field	CPickup::m_vecPos	m_vecPos			
+class	CPickups	CPickups			
+class	CPlaceable	CPlaceable			
+field	CPlaceable::m_matrix	m_matrix			
+class	CPlane	CPlane			
+field	CPlane::m_bIsDropOffCesna	m_bIsDropOffCesna			
+class	CPlayerInfo	CPlayerInfo			
+field	CPlayerInfo::m_pPed	m_pPed			
+field	CPlayerInfo::m_pRemoteVehicle	m_pRemoteVehicle			
+field	CPlayerInfo::m_nMoney	m_nMoney			
+field	CPlayerInfo::m_nVisibleMoney	m_nDisplayMoney			
+field	CPlayerInfo::m_nCollectedPackages	m_nCollectablesCollected			
+field	CPlayerInfo::m_nTotalPackages	m_nCollectablesTotal			
+field	CPlayerInfo::m_WBState	m_nPlayerState	int8		
+field	CPlayerInfo::m_bInRemoteMode	m_bFadeAfterRemoteVehicleExplosion	bool		
+field	CPlayerInfo::m_bInfiniteSprint	m_bInfiniteSprint			
+field	CPlayerInfo::m_bGetOutOfJailFree	m_bGetOutOfJailFree			
+field	CPlayerInfo::m_bGetOutOfHospitalFree	m_bGetOutOfHospitalFree			
+class	CPlayerPed	CPlayerPed			
+field	CPlayerPed::m_pWanted	m_pWanted			
+field	CPlayerPed::m_pArrestingCop	m_pArrestingCop			
+field	CPlayerPed::m_fMoveSpeed	m_fMoveSpeed			
+field	CPlayerPed::m_nSelectedWepSlot	m_nSelectedWepSlot	int8		
+field	CPlayerPed::m_nHitAnimDelayTimer	m_nHitAnimDelayTimer			
+field	CPlayerPed::m_fAttackButtonCounter	m_fAttackButtonCounter			
+field	CPlayerPed::m_bHaveTargetSelected	m_bHaveTargetSelected			
+field	CPlayerPed::m_bAdrenalineActive	m_bAdrenalineActive			
+field	CPlayerPed::m_nAdrenalineTime	m_nAdrenalineTime			
+field	CPlayerPed::m_bCanBeDamaged	m_bCanBeDamaged			
+field	CPlayerPed::m_fFPSMoveHeading	m_fFPSMoveHeading			
+class	CPointLights	CPointLights			
+class	CPools	CPools			
+class	CPopulation	CPopulation			
+class	CProjectile	CProjectile			
+class	CProjectileInfo	CProjectileInfo			
+field	CProjectileInfo::m_eWeaponType	m_nWeaponType			
+field	CProjectileInfo::m_pSource	m_pCreator			
+field	CProjectileInfo::m_bInUse	m_bActive			
+class	CPtrList	CPtrList			
+class	CPtrNode	CPtrNode			
+class	CRadar	CRadar			
+class	CReference	CReference			
+field	CReference::next	m_pNext			
+field	CReference::pentity	m_ppEntity			
+class	CReferences	CReferences			
+class	CRemote	CRemote			
+class	CRenderer	CRenderer			
+class	CRestart	CRestart			
+class	CRubbish	CRubbish			
+class	CRunningScript	CRunningScript			
+field	CRunningScript::m_coop	side	CoopScriptState		ours: the co-op state of a script, kept beside it (the exe's CRunningScript has no room)
+field	CRunningScript::next	m_pNext			
+field	CRunningScript::m_abScriptName	m_szName			
+field	CRunningScript::m_nIp	m_nIp			
+field	CRunningScript::m_anLocalVariables	-	int32[18]	0x30	HAND (inside plugin-sdk m_aLocalVars)
+field	CRunningScript::m_bCondResult	m_bCondResult			
+field	CRunningScript::m_bIsMissionScript	m_bUseMissionCleanup			
+field	CRunningScript::m_nWakeTime	m_nWakeTime	uint32		
+field	CRunningScript::m_nAndOrState	m_nLogicalOp			
+field	CRunningScript::m_bNotFlag	m_bNotFlag			
+field	CRunningScript::m_bMissionFlag	m_bIsMission			
+class	CShadows	CShadows			
+class	CShotInfo	CShotInfo			
+class	CSpecialParticleStuff	CSpecialParticleStuff			
+class	CSprite2d	CSprite2d			
+class	CStats	CStats			
+class	CStoredCollPoly	CStoredCollPoly			
+class	CStreaming	CStreaming			
+class	CStreamingInfo	CStreamingInfo			
+class	CText	CText			
+class	CTheScripts	CTheScripts			
+class	CTheZones	CTheZones			
+class	CTimeCycle	CTimeCycle			
+class	CTimer	CTimer			
+class	CTrafficLights	CTrafficLights			
+class	CTrain	CTrain			
+field	CTrain::Doors	m_aTrainDoors			
+class	CTrainDoor	CTrainDoor			
+class	CTreadable	CTreadable			
+class	CTxdStore	CTxdStore			
+class	CUserDisplay	CUserDisplay			
+class	CVehicle	CVehicle			
+field	CVehicle::AutoPilot	m_autoPilot			
+field	CVehicle::m_currentColour1	m_nPrimaryColor			
+field	CVehicle::m_currentColour2	m_nSecondaryColor			
+field	CVehicle::m_aExtras	m_anExtras			
+field	CVehicle::m_nAlarmState	m_nAlarmState			
+field	CVehicle::pDriver	m_pDriver			
+field	CVehicle::pPassengers	m_apPassengers			
+field	CVehicle::m_nNumPassengers	m_nNumPassengers			
+field	CVehicle::m_nNumGettingIn	m_nNumGettingIn			
+field	CVehicle::m_nGettingInFlags	m_nGettingInFlags			
+field	CVehicle::m_nGettingOutFlags	m_nGettingOutFlags			
+field	CVehicle::m_nNumMaxPassengers	m_nMaxPassengers			
+field	CVehicle::m_pCarFire	m_pCarFire			
+field	CVehicle::m_fSteerAngle	m_fSteerAngle			
+field	CVehicle::m_fGasPedal	m_fGasPedal			
+field	CVehicle::m_fBrakePedal	m_fBrakePedal			
+field	CVehicle::VehicleCreatedBy	m_nCreatedBy			
+field	CVehicle::bIsLawEnforcer	bIsLawEnforcer			
+field	CVehicle::bIsLocked	bIsLocked			
+field	CVehicle::bEngineOn	bEngineOn			
+field	CVehicle::bIsHandbrakeOn	bIsHandbrakeOn			
+field	CVehicle::bLightsOn	bLightsOn			
+field	CVehicle::bLowVehicle	bLowVehicle			
+field	CVehicle::bTakeLessDamage	bTakeLessDamage			
+field	CVehicle::bIsDamaged	bIsDamaged			
+field	CVehicle::bHasBeenOwnedByPlayer	bHasBeenOwnedByPlayer			
+field	CVehicle::bFadeOut	bFadeOut			
+field	CVehicle::bCanBeDamaged	bCanBeDamaged			
+field	CVehicle::m_nPacManPickupsCarried	m_nPacManPickupsCarried	int8		
+field	CVehicle::m_fHealth	m_fHealth			
+field	CVehicle::m_nTimeOfDeath	m_nTimeOfDeath			
+field	CVehicle::m_pBlowUpEntity	m_pBlowUpEntity			
+field	CVehicle::m_nDoorLock	m_eDoorLock			
+field	CVehicle::m_nRadioStation	m_nRadioStation			
+field	CVehicle::m_nCarHornTimer	m_nCarHornTimer			
+field	CVehicle::m_bSirenOrAlarm	m_bSirenOrAlarm			
+field	CVehicle::m_vehType	m_nVehicleClass	eVehicleType		
+class	CVehicleModelInfo	CVehicleModelInfo			
+field	CVehicleModelInfo::m_vehicleType	m_nVehicleType	int32		
+field	CVehicleModelInfo::m_numDoors	m_nNumDoors	int32		
+field	CVehicleModelInfo::m_positions	m_vecDummyPos			
+class	CVisibilityPlugins	CVisibilityPlugins			
+class	CWanted	CWanted			
+field	CWanted::m_nChaos	m_nChaosLevel			
+field	CWanted::m_fCrimeSensitivity	m_fMultiplier			
+field	CWanted::m_CurrentCops	m_nCopsInPursuit			
+field	CWanted::m_RoadblockDensity	m_nChanceOnRoadBlock	int16		
+field	CWanted::m_bIgnoredByCops	-	uint8	0x16.0:1	HAND (inside plugin-sdk m_nWantedFlags)
+field	CWanted::m_bIgnoredByEveryone	-	uint8	0x16.1:1	HAND (inside plugin-sdk m_nWantedFlags)
+field	CWanted::m_bSwatRequired	-	uint8	0x16.2:1	HAND (inside plugin-sdk m_nWantedFlags)
+field	CWanted::m_bFbiRequired	-	uint8	0x16.3:1	HAND (inside plugin-sdk m_nWantedFlags)
+field	CWanted::m_bArmyRequired	-	uint8	0x16.4:1	HAND (inside plugin-sdk m_nWantedFlags)
+field	CWanted::m_nWantedLevel	m_nWantedLevel			
+field	CWanted::m_aCrimes	m_aCrimesBeingQd			
+field	CWanted::m_pCops	m_apCopsInPursuit			
+class	CWaterCannon	CWaterCannon			
+field	CWaterCannon::m_nId	m_nId			
+field	CWaterCannon::m_abUsed	m_abUsed			
+class	CWaterCannons	CWaterCannons			
+class	CWaterLevel	CWaterLevel			
+class	CWeapon	CWeapon			
+field	CWeapon::m_eWeaponType	m_eWeaponType			
+field	CWeapon::m_eWeaponState	m_eWeaponState			
+field	CWeapon::m_nAmmoInClip	m_nAmmoInClip			
+field	CWeapon::m_nAmmoTotal	m_nAmmoTotal			
+class	CWeaponInfo	CWeaponInfo			
+field	CWeaponInfo::m_eWeaponFire	m_eWeaponFire			
+field	CWeaponInfo::m_nAmountofAmmunition	m_nAmountofAmmunition	int32		
+field	CWeaponInfo::m_vecFireOffset	m_vecFireOffset			
+field	CWeaponInfo::m_AnimToPlay	m_nAnimToPlay	AnimationId		
+field	CWeaponInfo::m_nModelId	m_nModelId			
+class	CWeather	CWeather			
+class	CWorld	CWorld			
+class	CZone	CZone			
+field	CZone::name	m_aName			
+class	C_PcSave	C_PcSave			
+class	CoopScriptState	-	0x10		HAND size
+field	CoopScriptState::player	-	uint8	0x0	HAND
+field	CoopScriptState::car	-	uint8	0x1	HAND
+field	CoopScriptState::stuntTurn	-	bool	0x2	HAND
+field	CoopScriptState::guestOnlyIp	-	uint32	0x4	HAND
+field	CoopScriptState::guestOnlyFrame	-	uint32	0x8	HAND
+field	CoopScriptState::guestLocate	-	bool	0xC	HAND
+field	CoopScriptState::sceneStart	-	bool	0xD	HAND
+class	GlobalScene	CScene			
+field	GlobalScene::camera	m_pCamera			
+class	RsGlobalType	RsGlobalType			
+field	RsGlobalType::width	maximumWidth			
+field	RsGlobalType::height	maximumHeight			
+field	RsGlobalType::maximumWidth	screenWidth			
+field	RsGlobalType::maximumHeight	screenHeight			
+field	RsGlobalType::maxFPS	maxFPS			
+class	TxdDef	TxdDef			
+class	cAudioCollision	cAudioCollision			
+field	cAudioCollision::m_pEntity1	m_pEntity1			
+field	cAudioCollision::m_pEntity2	m_pEntity2			
+field	cAudioCollision::m_fIntensity2	m_fIntensity2			
+field	cAudioCollision::m_vecPosition	m_vecPosition			
+class	cAudioCollisionManager	cAudioCollisionManager			
+field	cAudioCollisionManager::m_asCollisions2	m_asCollisions2			
+class	cAudioManager	cAudioManager			
+field	cAudioManager::m_asActiveSamples	m_asActiveSamples			
+field	cAudioManager::m_asAudioEntities	m_asAudioEntities			
+field	cAudioManager::m_sCollisionManager	m_sCollisionManager			
+class	cAudioScriptObject	cAudioScriptObject			
+field	cAudioScriptObject::AudioId	m_nAudioId			
+field	cAudioScriptObject::Posn	m_vecPosition			
+field	cAudioScriptObject::AudioEntity	m_nStatusIndex			
+class	cDMAudio	cDMAudio			
+class	cMusicManager	cMusicManager			
+class	intro_script_rectangle	tScriptRectangle			
+field	intro_script_rectangle::m_bIsUsed	isUsed			
+field	intro_script_rectangle::m_bBeforeFade	drawBeforeFade			
+field	intro_script_rectangle::m_nTextureId	spriteIdx			
+field	intro_script_rectangle::m_sRect	rect			
+field	intro_script_rectangle::m_sColor	color			
+class	intro_text_line	tScriptText			
+field	intro_text_line::m_fScaleX	letterWidth			
+field	intro_text_line::m_fScaleY	letterHeight			
+field	intro_text_line::m_sColor	color			
+field	intro_text_line::m_bJustify	justify			
+field	intro_text_line::m_bCentered	centered			
+field	intro_text_line::m_bBackground	withBackground			
+field	intro_text_line::m_bBackgroundOnly	backgroundOnly			
+field	intro_text_line::m_fWrapX	wrapWidth			
+field	intro_text_line::m_fCenterSize	centerWidth			
+field	intro_text_line::m_sBackgroundColor	backgroundBoxColor			
+field	intro_text_line::m_bTextProportional	proportional			
+field	intro_text_line::m_bTextBeforeFade	drawBeforeFade			
+field	intro_text_line::m_bRightJustify	rightJustify			
+field	intro_text_line::m_nFont	font			
+field	intro_text_line::m_fAtX	xPosition			
+field	intro_text_line::m_fAtY	yPosition			
+field	intro_text_line::m_Text	text			
+class	sRadarTrace	tRadarTrace			
+field	sRadarTrace::m_nColor	m_nColour			
+field	sRadarTrace::m_eBlipType	m_nBlipType			
+field	sRadarTrace::m_nEntityHandle	m_nEntityHandle			
+field	sRadarTrace::m_vec2DPos	m_vec2DPos			
+field	sRadarTrace::m_vecPos	m_vecPos			
+field	sRadarTrace::m_BlipIndex	m_nBlipIndex			
+field	sRadarTrace::m_bDim	m_bDim			
+field	sRadarTrace::m_bInUse	m_bInUse			
+field	sRadarTrace::m_Radius	m_fSphereRadius			
+field	sRadarTrace::m_wScale	m_nBlipSize	int16		
+field	sRadarTrace::m_eBlipDisplay	m_nBlipDisplay			
+field	sRadarTrace::m_eRadarSprite	m_nRadarSprite			
+class	script_sphere_struct	-	0x18		HAND size
+field	script_sphere_struct::m_bInUse	-	bool	0x0	HAND
+field	script_sphere_struct::m_vecCenter	-	CVector	0x8	HAND
+field	script_sphere_struct::m_fRadius	-	float	0x14	HAND
+class	tAudioEntity	tAudioEntity			
+field	tAudioEntity::m_nType	m_nType			
+field	tAudioEntity::m_pEntity	m_pEntity			
+class	tBigMessage	tBigMessage			
+field	tBigMessage::m_Stack	-	tMessage[4]	0x0	HAND (inside plugin-sdk m_Current)
+class	tBuildingSwap	-	0xC		HAND size
+field	tBuildingSwap::m_pBuilding	-	CBuilding *	0x0	HAND
+field	tBuildingSwap::m_nNewModel	-	int32	0x4	HAND
+field	tBuildingSwap::m_nOldModel	-	int32	0x8	HAND
+class	tMessage	tMessage			copy
+field	tMessage::m_nCoopFor	side	uint8		ours: who a message is for, by its text (AsiMessageFor)
+field	tMessage::m_pText	m_pText			
+field	tMessage::m_nFlag	m_nFlag			
+field	tMessage::m_nTime	m_nTime			
+field	tMessage::m_nStartTime	m_nStartTime			
+field	tMessage::m_nNumber	m_nNumber			
+field	tMessage::m_pString	m_pString			
+class	tSound	tSound			
+field	tSound::m_nEntityIndex	m_nEntityIndex			
+field	tSound::m_nSampleIndex	m_nSampleIndex			
+field	tSound::m_nVolume	-	uint8	0x18	HAND (inside plugin-sdk m_nVolume)
+field	tSound::m_nLoopCount	m_nLoopCount			
+field	tSound::m_vecPos	m_vecPos			
+method	C3dMarkers::PlaceMarkerSet	sdk:PlaceMarkerSet(unsignedint,unsignedshort,CVector&,float,unsignedchar,unsignedchar,unsignedchar,unsignedchar,unsignedshort,float,short)		thunk	
+static	C3dMarkers::NumActiveMarkers	sdk		thunk	
+static	C3dMarkers::m_aMarkerArray	sdk		thunk	
+method	CAnimBlendAssocGroup::GetAnimation	sdk:GetAnimation(unsignedint)		thunk	
+method	CAnimBlendAssociation::IsRepeating	sdk:IsRepeating()		inline.h	
+method	CAnimBlendAssociation::IsRunning	sdk:IsRunning()		inline.h	
+method	CAnimBlendAssociation::SetCurrentTime	sdk:SetCurrentTime(float)		thunk	
+method	CAnimBlendAssociation::SetRun	sdk:SetRun()		inline.h	
+method	CAnimManager::AddAnimation	sdk:AddAnimation(RpClump*,int,int)		thunk	
+method	CAnimManager::BlendAnimation	sdk:BlendAnimation(RpClump*,int,int,float)		thunk	
+method	CAnimManager::GetAnimAssociation	-	static CAnimBlendAssociation * GetAnimAssociation(AssocGroupId, AnimationId)	inline.h	HAND
+method	CAnimManager::GetAssocGroup	-	static CAnimBlendAssocGroup * GetAssocGroup(int)	inline.h	HAND
+method	CAutomobile::BlowUpCar	sdk:BlowUpCar(CEntity*)		thunk	
+method	CAutomobile::CAutomobile	-	CAutomobile(int32, uint8)	thunk	HAND
+method	CAutomobile::Fix	sdk:Fix()		thunk	
+method	CAutomobile::IsDoorFullyOpen	sdk:IsDoorFullyOpen(eDoors)		thunk	
+method	CAutomobile::IsDoorMissing	sdk:IsDoorMissing(eDoors)		thunk	
+method	CAutomobile::IsDoorReady	sdk:IsDoorReady(eDoors)		thunk	
+method	CAutomobile::OpenDoor	sdk:OpenDoor(int,eDoors,float)		thunk	
+method	CAutomobile::ResetSuspension	sdk:ResetSuspension()		thunk	
+method	CAutomobile::SetBumperDamage	sdk:SetBumperDamage(int,ePanels,bool)		thunk	
+method	CAutomobile::SetDoorDamage	sdk:SetDoorDamage(int,eDoors,bool)		thunk	
+method	CAutomobile::SetPanelDamage	sdk:SetPanelDamage(int,ePanels,bool)		thunk	
+method	CBaseModelInfo::GetColModel	-	CColModel * GetColModel()	inline.h	HAND
+method	CBaseModelInfo::GetModelName	-	char * GetModelName()	inline.h	HAND
+method	CBaseModelInfo::GetModelType	-	uint8 GetModelType() const	inline.h	HAND
+method	CBaseModelInfo::GetNumRefs	-	uint16 GetNumRefs() const	inline.h	HAND
+method	CBaseModelInfo::GetRwObject	-	RwObject * GetRwObject()	inline.h	HAND
+method	CBaseModelInfo::SetColModel	-	void SetColModel(CColModel *, bool = false)	inline.h	HAND
+method	CBaseModelInfo::SetModelName	-	void SetModelName(const char *)	inline.h	HAND
+method	CBoat::BlowUpCar	sdk:BlowUpCar(CEntity*)		thunk	
+method	CBoat::CBoat	-	CBoat(int, uint8)	thunk	HAND
+static	CBridge::OldLift	sdk		thunk	
+static	CBridge::State	sdk		thunk	
+static	CBridge::TimeOfBridgeBecomingOperational	sdk		thunk	
+method	CBuilding::ReplaceWithNewModel	sdk:ReplaceWithNewModel(int)		thunk	
+method	CBulletTraces::AddTrace	sdk:AddTrace(CVector*,CVector*)		thunk	
+method	CCam::Using3rdPersonMouseCam	-	bool Using3rdPersonMouseCam()	inline.h	HAND
+method	CCamera::Fade	sdk:Fade(float,short)		thunk	
+method	CCamera::GetScreenFadeStatus	sdk:GetScreenFadeStatus()		thunk	
+method	CCamera::IsSphereVisible	sdk:IsSphereVisible(CVector&,float)		thunk	
+method	CCamera::IsSphereVisible	sdk:IsSphereVisible(CVector&,float,CMatrix*)		thunk	
+method	CCamera::Restore	sdk:Restore()		thunk	
+method	CCamera::RestoreWithJumpCut	sdk:RestoreWithJumpCut()		thunk	
+method	CCamera::SetCamPositionForFixedMode	sdk:SetCamPositionForFixedMode(CVector&,CVector&)		thunk	
+method	CCamera::SetCameraDirectlyBehindForFollowPed_CamOnAString	sdk:SetCameraDirectlyBehindForFollowPed_CamOnAString()		thunk	
+method	CCamera::SetCameraDirectlyInFrontForFollowPed_CamOnAString	sdk:SetCameraDirectlyInFrontForFollowPed_CamOnAString()		thunk	
+method	CCamera::SetFadeColour	sdk:SetFadeColour(unsignedchar,unsignedchar,unsignedchar)		thunk	
+method	CCamera::SetMotionBlur	sdk:SetMotionBlur(int,int,int,int,int)		thunk	
+method	CCamera::SetNearClipScript	sdk:SetNearClipScript(float)		thunk	
+method	CCamera::SetParametersForScriptInterpolation	sdk:SetParametersForScriptInterpolation(float,float,unsignedint)		thunk	
+method	CCamera::SetWideScreenOff	sdk:SetWideScreenOff()		thunk	
+method	CCamera::SetWideScreenOn	sdk:SetWideScreenOn()		thunk	
+method	CCamera::SetZoomValueCamStringScript	sdk:SetZoomValueCamStringScript(short)		thunk	
+method	CCamera::SetZoomValueFollowPedScript	sdk:SetZoomValueFollowPedScript(short)		thunk	
+method	CCamera::TakeControl	sdk:TakeControl(CEntity*,short,short,int)		thunk	
+method	CCamera::TakeControlNoEntity	sdk:TakeControlNoEntity(CVector&,short,int)		thunk	
+static	CCamera::m_bUseMouse3rdPerson	sdk		thunk	
+method	CCarAI::AddPoliceCarOccupants	sdk:AddPoliceCarOccupants(CVehicle*)		thunk	
+method	CCarCtrl::JoinCarWithRoadSystem	sdk:JoinCarWithRoadSystem(CVehicle*)		thunk	
+method	CCarCtrl::RegisterVehicleOfInterest	sdk:RegisterVehicleOfInterest(CVehicle*)		thunk	
+method	CCarCtrl::SwitchVehicleToRealPhysics	sdk:SwitchVehicleToRealPhysics(CVehicle*)		thunk	
+static	CCarCtrl::CarDensityMultiplier	sdk		thunk	
+static	CCarCtrl::LastTimeLawEnforcerCreated	sdk		thunk	
+static	CCarCtrl::MaxNumberOfCarsInUse	sdk		thunk	
+static	CCarCtrl::NumLawEnforcerCars	sdk		thunk	
+static	CCarCtrl::NumParkedCars	sdk		thunk	
+static	CCarCtrl::NumRandomCars	sdk		thunk	
+method	CCivilianPed::CCivilianPed	-	CCivilianPed(ePedType, uint32)	thunk	HAND
+method	CClock::GetHours	-	static uint8 GetHours()	inline.h	HAND
+method	CClock::GetMinutes	-	static uint8 GetMinutes()	inline.h	HAND
+method	CClock::GetSeconds	-	static int16 GetSeconds()	inline.h	HAND
+method	CClock::SetGameClock	sdk:SetGameClock(unsignedchar,unsignedchar)		thunk	
+static	CClock::ms_nGameClockHours	sdk		thunk	
+static	CClock::ms_nGameClockMinutes	sdk		thunk	
+static	CClock::ms_nGameClockSeconds	sdk		thunk	
+method	CColPoint::CColPoint	-	CColPoint()	thunk	HAND
+method	CCollision::SortOutCollisionAfterLoad	sdk:SortOutCollisionAfterLoad()		thunk	
+static	CCollision::ms_collisionInMemory	-	eLevelName &	thunk	HAND
+method	CControllerState::Clear	sdk:Clear()		thunk	
+method	CCopPed::CCopPed	-	CCopPed(eCopType)	thunk	HAND
+method	CCopPed::ClearPursuit	sdk:ClearPursuit()		thunk	
+method	CCopPed::SetArrestPlayer	sdk:SetArrestPlayer(CPed*)		thunk	
+method	CCoronas::RegisterCorona	sdk:RegisterCorona(unsignedint,unsignedchar,unsignedchar,unsignedchar,unsignedchar,CVector&,float,float,unsignedchar,unsignedchar,unsignedchar,unsignedchar,unsignedchar,float)		thunk	
+method	CCrane::CalcHookCoordinates	sdk:CalcHookCoordinates(float*,float*,float*)		thunk	
+method	CCrane::SetHookMatrix	sdk:SetHookMatrix()		thunk	
+static	CCranes::CarsCollectedMilitaryCrane	sdk		thunk	
+static	CCranes::NumCranes	sdk		thunk	
+static	CCranes::aCranes	sdk		thunk	
+method	CCredits::Start	sdk:Start()		thunk	
+method	CCredits::Stop	sdk:Stop()		thunk	
+method	CCutsceneMgr::AddCutsceneHead	sdk:AddCutsceneHead(CObject*,int)		thunk	
+method	CCutsceneMgr::CreateCutsceneObject	sdk:CreateCutsceneObject(int)		thunk	
+method	CCutsceneMgr::DeleteCutsceneData	sdk:DeleteCutsceneData()		thunk	
+method	CCutsceneMgr::FinishCutscene	sdk:FinishCutscene()		thunk	
+method	CCutsceneMgr::ForceStop	-	static void ForceStop()	none	HAND
+method	CCutsceneMgr::GetCutsceneName	-	static char * GetCutsceneName()	inline.h	HAND
+method	CCutsceneMgr::GetCutsceneObject	-	static CCutsceneObject * GetCutsceneObject(int)	inline.h	HAND
+method	CCutsceneMgr::GetCutsceneTimeInMilleseconds	sdk:GetCutsceneTimeInMilleseconds()		thunk	
+method	CCutsceneMgr::GetNumCutsceneObjs	-	static int GetNumCutsceneObjs()	inline.h	HAND
+method	CCutsceneMgr::HasLoaded	-	static bool HasLoaded()	inline.h	HAND
+method	CCutsceneMgr::IsCutsceneProcessing	-	static bool IsCutsceneProcessing()	inline.h	HAND
+method	CCutsceneMgr::IsRunning	-	static bool IsRunning()	inline.h	HAND
+method	CCutsceneMgr::LoadCutsceneData	sdk:LoadCutsceneData(char*)		thunk	
+method	CCutsceneMgr::SetCutsceneAnim	sdk:SetCutsceneAnim(char*,CObject*)		thunk	
+method	CCutsceneMgr::SetCutsceneOffset	-	static void SetCutsceneOffset(const CVector &)	inline.h	HAND
+method	CCutsceneMgr::SetHeadAnim	sdk:SetHeadAnim(char*,CObject*)		thunk	
+method	CCutsceneMgr::StartCutsceneProcessing	-	static void StartCutsceneProcessing()	inline.h	HAND
+method	CCutsceneMgr::StopCutsceneProcessing	-	static void StopCutsceneProcessing()	inline.h	HAND
+static	CCutsceneMgr::ms_cutsceneLoadStatus	sdk		thunk	
+static	CCutsceneMgr::ms_cutsceneName	sdk	[8]	thunk	plugin-sdk: // [8]
+static	CCutsceneMgr::ms_cutsceneOffset	sdk		thunk	
+static	CCutsceneMgr::ms_cutsceneProcessing	sdk		thunk	
+static	CCutsceneMgr::ms_loaded	sdk		thunk	
+static	CCutsceneMgr::ms_numCutsceneObjs	sdk		thunk	
+static	CCutsceneMgr::ms_pCutsceneObjects	sdk	[50]	thunk	plugin-sdk: // [50]
+static	CCutsceneMgr::ms_running	sdk		thunk	
+method	CDamageManager::GetDoorStatus	sdk:GetDoorStatus(int)		thunk	
+method	CDamageManager::GetLightStatus	sdk:GetLightStatus(eLights)		thunk	
+method	CDamageManager::GetPanelStatus	sdk:GetPanelStatus(int)		thunk	
+method	CDamageManager::GetPanelStatus	-	static int32 GetPanelStatus(uint32, int32)	inline.h	HAND
+method	CDamageManager::SetDoorStatus	sdk:SetDoorStatus(int,unsignedint)		thunk	
+method	CDamageManager::SetLightStatus	sdk:SetLightStatus(eLights,unsignedint)		thunk	
+method	CDamageManager::SetPanelStatus	sdk:SetPanelStatus(int,unsignedint)		thunk	
+method	CDarkel::FrenzyOnGoing	sdk:FrenzyOnGoing()		thunk	
+method	CDarkel::ResetOnPlayerDeath	sdk:ResetOnPlayerDeath()		thunk	
+method	CDarkel::StartFrenzy	sdk:StartFrenzy(eWeaponType,int,unsignedshort,int,wchar_t*,int,int,int,bool,bool)		thunk	
+static	CDarkel::KillsNeeded	sdk		thunk	
+static	CDarkel::ModelToKill	sdk		thunk	
+static	CDarkel::ModelToKill2	sdk		thunk	
+static	CDarkel::ModelToKill3	sdk		thunk	
+static	CDarkel::ModelToKill4	sdk		thunk	
+static	CDarkel::Status	sdk		thunk	
+static	CDarkel::TimeLimit	sdk		thunk	
+static	CDarkel::TimeOfFrenzyStart	sdk		thunk	
+static	CDarkel::WeaponType	sdk		thunk	
+static	CDarkel::bNeedHeadShot	sdk		thunk	
+static	CDarkel::bProperKillFrenzy	sdk		thunk	
+static	CDarkel::bStandardSoundAndMessages	sdk		thunk	
+method	CDirectory::AddItem	sdk:AddItem(CDirectory::DirectoryInfo&)		thunk	
+method	CDirectory::FindItem	sdk:FindItem(char*,unsignedint&,unsignedint&)		thunk	
+method	CDoor::GetAngleOpenRatio	sdk:GetAngleOpenRatio()		thunk	
+static	CDraw::FadeBlue	sdk		thunk	
+static	CDraw::FadeGreen	sdk		thunk	
+static	CDraw::FadeRed	sdk		thunk	
+static	CDraw::FadeValue	sdk		thunk	
+method	CEmergencyPed::CEmergencyPed	-	CEmergencyPed(uint32)	thunk	HAND
+method	CEntity::GetBoundCentre	-	CVector GetBoundCentre()	thunk	exe 0x474290: ret 4, the result through a hidden pointer (plugin-sdk: CVector *)
+method	CEntity::GetBoundRadius	sdk:GetBoundRadius()		thunk	
+method	CEntity::GetBoundRect	sdk:GetBoundRect()		thunk	
+method	CEntity::GetClump	-	RpClump * GetClump()	inline.h	HAND
+method	CEntity::GetColModel	sdk:GetColModel()		inline.h	
+method	CEntity::GetDistanceFromCentreOfMassToBaseOfModel	sdk:GetDistanceFromCentreOfMassToBaseOfModel()		thunk	
+method	CEntity::GetIsOnScreen	sdk:GetIsOnScreen()		thunk	
+method	CEntity::GetIsStatic	-	bool GetIsStatic() const	inline.h	HAND
+method	CEntity::GetIsTouching	sdk:GetIsTouching(CVector&,float)		thunk	
+method	CEntity::GetModelIndex	-	int16 GetModelIndex() const	inline.h	HAND
+method	CEntity::GetStatus	-	uint8 GetStatus() const	inline.h	HAND
+method	CEntity::IsBuilding	-	bool IsBuilding()	inline.h	HAND
+method	CEntity::IsDummy	-	bool IsDummy()	inline.h	HAND
+method	CEntity::IsObject	-	bool IsObject()	inline.h	HAND
+method	CEntity::IsPed	-	bool IsPed()	inline.h	HAND
+method	CEntity::IsVehicle	-	bool IsVehicle()	inline.h	HAND
+method	CEntity::RegisterReference	sdk:RegisterReference(CEntity**)		thunk	
+method	CEntity::SetIsStatic	-	void SetIsStatic(bool)	inline.h	HAND
+method	CEntity::SetStatus	-	void SetStatus(uint8)	inline.h	HAND
+method	CEntity::Teleport	sdk:Teleport(CVector)		thunk	
+method	CEntity::UpdateRwFrame	sdk:UpdateRwFrame()		thunk	
+method	CEventList::RegisterEvent	sdk:RegisterEvent(eEventType,eEventEntity,CEntity*,CPed*,int)		thunk	
+method	CEventList::ReportCrimeForEvent	sdk:ReportCrimeForEvent(eEventType,int,bool)		thunk	
+method	CExplosion::AddExplosion	sdk:AddExplosion(CEntity*,CEntity*,eExplosionType,CVector&,unsignedint)		thunk	
+method	CFileMgr::ChangeDir	sdk:ChangeDir(char*)		thunk	
+method	CFileMgr::CloseFile	sdk:CloseFile(int)		thunk	
+method	CFileMgr::GetDirName	-	static const char * GetDirName()	inline.h	HAND
+method	CFileMgr::GetRootDirName	-	static char * GetRootDirName()	inline.h	HAND
+method	CFileMgr::OpenFile	sdk:OpenFile(char*,char*)		thunk	
+method	CFileMgr::Read	-	static int Read(int, const char *, int)	thunk	plugin-sdk: char *
+method	CFileMgr::Seek	sdk:Seek(int,int,int)		thunk	
+method	CFileMgr::SetDir	sdk:SetDir(char*)		thunk	
+static	CFileMgr::ms_dirName	sdk		thunk	
+static	CFileMgr::ms_rootDirName	sdk		thunk	
+method	CFire::Extinguish	sdk:Extinguish()		thunk	
+method	CFireManager::SetScriptFireAudio	sdk:SetScriptFireAudio(short,bool)		thunk	
+method	CFireManager::StartFire	sdk:StartFire(CVector,float,unsignedchar)		thunk	
+method	CFireManager::StartFire	-	CFire *StartFire(CEntity *, CEntity *, float, bool)	thunk	exe returns the fire in eax (plugin-sdk: void)
+method	CFont::PrintString	-	static void PrintString(float, float, wchar *)	thunk	HAND
+method	CFont::SetBackgroundOff	sdk:SetBackgroundOff()		thunk	
+method	CFont::SetCentreOff	sdk:SetCentreOff()		thunk	
+method	CFont::SetCentreOn	sdk:SetCentreOn()		thunk	
+method	CFont::SetCentreSize	sdk:SetCentreSize(float)		thunk	
+method	CFont::SetColor	sdk:SetColor(CRGBA)		inline.h	
+method	CFont::SetFontStyle	sdk:SetFontStyle(short)		thunk	
+method	CFont::SetJustifyOff	sdk:SetJustifyOff()		thunk	
+method	CFont::SetPropOn	sdk:SetPropOn()		thunk	
+method	CFont::SetRightJustifyOff	sdk:SetRightJustifyOff()		thunk	
+method	CFont::SetScale	sdk:SetScale(float,float)		thunk	
+static	CGame::currLevel	sdk	eLevelName	thunk	plugin-sdk: int
+static	CGame::nastyGame	sdk		thunk	
+static	CGame::noProstitutes	sdk		thunk	
+static	CGame::playingIntro	sdk		thunk	
+method	CGameLogic::RestorePlayerStuffDuringResurrection	sdk:RestorePlayerStuffDuringResurrection(CPlayerPed*,CVector,float)		thunk	
+method	CGarage::GetGarageCenterX	-	float GetGarageCenterX()	inline.h	HAND
+method	CGarage::GetGarageCenterY	-	float GetGarageCenterY()	inline.h	HAND
+method	CGarage::IsAnyOtherCarTouchingGarage	sdk:IsAnyOtherCarTouchingGarage(CVehicle*)		thunk	
+method	CGarage::IsEntityEntirelyInside3D	sdk:IsEntityEntirelyInside3D(CEntity*,float)		thunk	
+method	CGarage::IsEntityEntirelyOutside	sdk:IsEntityEntirelyOutside(CEntity*,float)		thunk	
+method	CGarage::IsUsed	-	bool IsUsed()	inline.h	HAND
+method	CGarage::UpdateCamera	-	void UpdateCamera()	none	HAND
+method	CGarage::UpdateCrusherAngle	sdk:UpdateCrusherAngle()		thunk	
+method	CGarage::UpdateDoorsHeight	sdk:UpdateDoorsHeight()		thunk	
+method	CGarages::AddOne	sdk:AddOne(CVector,CVector,unsignedchar,unsignedint)		thunk	CHECK return short / int
+method	CGarages::ChangeGarageType	sdk:ChangeGarageType(short,unsignedchar,unsignedint)		thunk	
+method	CGarages::GivePlayerDetonator	sdk:GivePlayerDetonator()		thunk	
+method	CGarages::SetTargetCarForMissonGarage	-	static void SetTargetCarForMissonGarage(int16, CVehicle *)	thunk	plugin-sdk: CAutomobile *
+method	CGarages::TriggerMessage	sdk:TriggerMessage(char*,short,unsignedshort,short)		thunk	
+static	CGarages::NumGarages	sdk		thunk	
+static	CGarages::aGarages	sdk	[32]	thunk	plugin-sdk: // [32] max
+static	CGarages::bCamShouldBeOutisde	-	bool &	thunk	HAND
+method	CGeneral::GetATanOfXY	sdk:GetATanOfXY(float,float)		thunk	
+method	CGeneral::GetRadianAngleBetweenPoints	sdk:GetRadianAngleBetweenPoints(float,float,float,float)		thunk	
+method	CGeneral::GetRandomNumber	-	static uint16 GetRandomNumber()	inline.h	inline.h body: rand() & 0xFFFF as the exe's
+method	CGeneral::GetRandomNumberInRange	sdk:GetRandomNumberInRange(int,int)		inline.h	
+method	CGeneral::GetRandomNumberInRange	sdk:GetRandomNumberInRange(float,float)		inline.h	
+method	CGeneral::LimitRadianAngle	sdk:LimitRadianAngle(float)		thunk	
+method	CGeneral::faststrcmp	-	static bool faststrcmp(const char *, const char *)	inline.h	HAND
+method	CGeneral::faststricmp	-	static bool faststricmp(const char *, const char *)	inline.h	HAND
+method	CGlass::WasGlassHitByBullet	sdk:WasGlassHitByBullet(CEntity*,CVector)		thunk	
+method	CGlass::WindowRespondsToCollision	sdk:WindowRespondsToCollision(CEntity*,float,CVector,CVector,bool)		thunk	
+method	CHeli::CHeli	-	CHeli(int32, uint8)	thunk	HAND
+method	CHeli::TestBulletCollision	sdk:TestBulletCollision(CVector*,CVector*,CVector*,int)		thunk	
+method	CHeli::TestRocketCollision	sdk:TestRocketCollision(CVector*)		thunk	
+static	CHeli::pHelis	sdk		thunk	
+method	CHud::SetHelpMessage	sdk:SetHelpMessage(wchar_t*,bool)		thunk	
+static	CHud::m_BigMessage	sdk	[6]	thunk	plugin-sdk: wchar_t (*)[128]; 6 kinds of big message, exe 0x5051E0 region
+static	CHud::m_HelpFor	-	uint8 &	none	HAND
+static	CHud::m_HelpMessage	sdk	[256]	thunk	as m_HelpMessageRaw
+static	CHud::m_HelpMessageQuick	sdk		thunk	
+static	CHud::m_HelpMessageRaw	-	wchar (&)[256]	none	HAND
+static	CHud::m_HelpSeq	-	uint32 &	none	HAND
+static	CHud::m_ItemToFlash	sdk	int16	thunk	exe 0x437CC7: or word ptr (plugin-sdk: char)
+static	CIniFile::CarNumberMultiplier	sdk		thunk	
+static	CIniFile::PedNumberMultiplier	sdk		thunk	
+method	CMatrix::CMatrix	sdk:CMatrix()		thunk	
+method	CMatrix::GetForward	-	CVector & GetForward()	inline.h	HAND
+method	CMatrix::GetForward	-	const CVector & GetForward() const	inline.h	HAND
+method	CMatrix::GetPosition	-	CVector & GetPosition()	inline.h	HAND
+method	CMatrix::GetPosition	-	const CVector & GetPosition() const	inline.h	HAND
+method	CMatrix::GetRight	-	CVector & GetRight()	inline.h	HAND
+method	CMatrix::GetRight	-	const CVector & GetRight() const	inline.h	HAND
+method	CMatrix::GetUp	-	CVector & GetUp()	inline.h	HAND
+method	CMatrix::GetUp	-	const CVector & GetUp() const	inline.h	HAND
+method	CMatrix::SetRotate	sdk:SetRotate(float,float,float)		thunk	
+method	CMatrix::SetRotateZ	sdk:SetRotateZ(float)		thunk	
+method	CMatrix::SetRotateZOnly	sdk:SetRotateZOnly(float)		thunk	
+method	CMatrix::SetUnity	sdk:SetUnity()		thunk	
+method	CMatrix::Translate	-	void Translate(const CVector &)	inline.h	HAND
+method	CMatrix::UpdateRW	sdk:UpdateRW()		thunk	
+method	CMenuManager::DoSettingsBeforeStartingAGame	sdk:DoSettingsBeforeStartingAGame()		thunk	
+method	CMenuManager::RequestFrontEndStartUp	sdk:RequestFrontEndStartUp()		thunk	
+static	CMenuManager::m_PrefsFrameLimiter	-	int8 &	thunk	HAND
+static	CMenuManager::m_PrefsLOD	-	float &	thunk	HAND
+static	CMenuManager::m_PrefsUseWideScreen	-	int8 &	thunk	HAND
+method	CMessages::AddBigMessage	-	static void AddBigMessage(wchar *, uint32, uint16)	thunk	HAND
+method	CMessages::AddBigMessageWithNumber	-	static void AddBigMessageWithNumber(wchar *, uint32, uint16, int32, int32, int32, int32, int32, int32)	thunk	HAND
+method	CMessages::AddMessage	-	static void AddMessage(wchar *, uint32, uint16)	thunk	HAND
+method	CMessages::AddMessageJumpQ	-	static void AddMessageJumpQ(wchar *, uint32, uint16)	thunk	HAND
+method	CMessages::AddMessageWithNumber	-	static void AddMessageWithNumber(wchar *, uint32, uint16, int32, int32, int32, int32, int32, int32)	thunk	HAND
+method	CMessages::AddMessageWithString	-	static void AddMessageWithString(wchar *, uint32, uint16, wchar *)	thunk	HAND
+method	CMessages::ClearSmallMessagesOnly	sdk:ClearSmallMessagesOnly()		thunk	
+method	CMessages::ClearThisBigPrint	-	static void ClearThisBigPrint(wchar *)	thunk	HAND
+method	CMessages::WideStringCopy	sdk:WideStringCopy(wchar_t*,wchar_t*,unsignedshort)		thunk	CHECK return void / int
+static	CMessages::BIGMessages	sdk	[6]	thunk	plugin-sdk: // BIGMessages[6]
+static	CMessages::BriefMessages	sdk	[8]	thunk	plugin-sdk: // BriefMessages[8]
+method	CMissionCleanup::Init	sdk:Init()		thunk	
+method	CMissionCleanup::Process	sdk:Process()		thunk	
+method	CModelInfo::AddPedModel	sdk:AddPedModel(int)		thunk	
+method	CModelInfo::GetModelInfo	sdk:GetModelInfo(char*,int*)		thunk	
+method	CModelInfo::GetModelInfo	sdk:GetModelInfo(int)		inline.h	
+method	CModelInfo::IsBoatModel	sdk:IsBoatModel(int)		thunk	
+static	CModelInfo::ms_modelInfoPtrs	sdk		thunk	
+method	CObject::CObject	-	CObject(int32, bool)	thunk	HAND
+method	CObject::ObjectDamage	sdk:ObjectDamage(float)		thunk	
+static	CObject::nBodyCastHealth	sdk		thunk	
+method	COnscreenTimer::AddClock	sdk:AddClock(unsignedint,char*)		thunk	
+method	COnscreenTimer::AddCounter	sdk:AddCounter(unsignedint,unsignedshort,char*)		thunk	
+method	COnscreenTimer::Init	sdk:Init()		thunk	
+method	COnscreenTimer::Process	sdk:Process()		thunk	
+method	CPacManPickups::GenerateOnePMPickUp	sdk:GenerateOnePMPickUp(CVector)		thunk	
+method	CPacManPickups::QueryPowerPillsEatenInRace	sdk:QueryPowerPillsEatenInRace()		thunk	CHECK return unsigned int / int
+method	CPacManPickups::ResetPowerPillsEatenInRace	sdk:ResetPowerPillsEatenInRace()		thunk	
+method	CPad::AddToCheatString	-	void AddToCheatString(char)	none	HAND
+method	CPad::AddToPCCheatString	sdk:AddToPCCheatString(char)		thunk	
+method	CPad::ArePlayerControlsDisabled	-	bool ArePlayerControlsDisabled()	inline.h	HAND
+method	CPad::CoopReplayCheat	-	static void CoopReplayCheat(const char *, bool)	none	HAND
+method	CPad::GetAccelerate	sdk:GetAccelerate()		thunk	
+method	CPad::GetBrake	sdk:GetBrake()		thunk	
+method	CPad::GetCarGunFired	sdk:GetCarGunFired()		thunk	
+method	CPad::GetCarGunLeftRight	sdk:GetCarGunLeftRight()		thunk	
+method	CPad::GetCarGunUpDown	sdk:GetCarGunUpDown()		thunk	
+method	CPad::GetExitVehicle	sdk:GetExitVehicle()		thunk	
+method	CPad::GetFJustDown	-	bool GetFJustDown(int32)	inline.h	HAND
+method	CPad::GetHorn	sdk:GetHorn()		thunk	
+method	CPad::GetPad	sdk:GetPad(int)		thunk	
+method	CPad::GetTarget	sdk:GetTarget()		thunk	
+method	CPad::IsPlayerControlsDisabledBy	-	bool IsPlayerControlsDisabledBy(uint8)	inline.h	HAND
+method	CPad::SetDisablePlayerControls	-	void SetDisablePlayerControls(uint8)	inline.h	HAND
+method	CPad::SetEnablePlayerControls	-	void SetEnablePlayerControls(uint8)	inline.h	HAND
+method	CPad::StartShake	sdk:StartShake(short,unsignedchar)		thunk	
+static	CPad::NewKeyState	sdk		thunk	
+static	CPad::NewMouseControllerState	sdk		thunk	
+static	CPad::OldKeyState	sdk		thunk	
+method	CPager::AddMessage	-	void AddMessage(wchar *, uint16, uint16, uint16)	thunk	HAND
+method	CPager::AddMessageWithNumber	-	void AddMessageWithNumber(wchar *, int32, int32, int32, int32, int32, int32, uint16, uint16, uint16)	thunk	HAND
+method	CParticle::AddParticle	sdk:AddParticle(tParticleType,CVector&,CVector&,CEntity*,float,int,int,int,int)		thunk	
+method	CParticleObject::AddObject	sdk:AddObject(unsignedshort,CVector&,CVector&,float,unsignedint,RwRGBA&,unsignedchar)		thunk	
+method	CParticleObject::AddObject	sdk:AddObject(unsignedshort,CVector&,unsignedchar)		thunk	
+method	CParticleObject::RemoveObject	sdk:RemoveObject()		thunk	
+method	CPathFind::ConnectedNode	-	uint16 ConnectedNode(int)	inline.h	HAND
+method	CPathFind::FindNodeClosestToCoors	-	int32 FindNodeClosestToCoors(CVector, uint8, float, bool = false, bool = false)	thunk	exe ret 0x18; plugin-sdk has no defaults
+method	CPathFind::FindNodeOrientationForCarPlacement	sdk:FindNodeOrientationForCarPlacement(unsignedint)		thunk	
+method	CPathNode::GetPosition	-	CVector &GetPosition()	inline.h	inline.h body: the node's position
+method	CPathNode::GetX	-	float GetX()	inline.h	HAND
+method	CPathNode::GetY	-	float GetY()	inline.h	HAND
+method	CPathNode::GetZ	-	float GetZ()	inline.h	HAND
+method	CPed::ClearAimFlag	sdk:ClearAimFlag()		thunk	
+method	CPed::ClearAttack	sdk:ClearAttack()		thunk	
+method	CPed::ClearAttackByRemovingAnim	sdk:ClearAttackByRemovingAnim()		thunk	
+method	CPed::ClearFlee	sdk:ClearFlee()		thunk	
+method	CPed::ClearLookFlag	sdk:ClearLookFlag()		thunk	
+method	CPed::ClearObjective	sdk:ClearObjective()		thunk	
+method	CPed::ClearWeapons	sdk:ClearWeapons()		thunk	
+method	CPed::DeleteRwObject	-	void DeleteRwObject()	inline.h	HAND
+method	CPed::DyingOrDead	-	bool DyingOrDead()	inline.h	HAND
+method	CPed::EnteringCar	-	bool EnteringCar()	inline.h	HAND
+method	CPed::GetLocalDirection	sdk:GetLocalDirection(CVector2D&)		thunk	
+method	CPed::GetNearestTrainPedPosition	sdk:GetNearestTrainPedPosition(CVehicle*,CVector&)		thunk	CHECK return unsigned char / void
+method	CPed::GetPedState	-	PedState GetPedState()	inline.h	HAND
+method	CPed::GetPositionToOpenCarDoor	sdk:GetPositionToOpenCarDoor(CVehicle*,unsignedint)		thunk	
+method	CPed::GetWeapon	sdk:GetWeapon()		inline.h	
+method	CPed::GetWeapon	-	CWeapon & GetWeapon(uint8)	inline.h	HAND
+method	CPed::GetWeaponSlot	sdk:GetWeaponSlot(eWeaponType)		thunk	
+method	CPed::GiveWeapon	sdk:GiveWeapon(eWeaponType,unsignedint)		thunk	
+method	CPed::GrantAmmo	sdk:GrantAmmo(eWeaponType,unsignedint)		thunk	
+method	CPed::InVehicle	-	bool InVehicle()	inline.h	HAND
+method	CPed::InflictDamage	sdk:InflictDamage(CEntity*,eWeaponType,float,ePedPieceTypes,unsignedchar)		thunk	
+method	CPed::IsPedInControl	sdk:IsPedInControl()		thunk	
+method	CPed::IsPlayer	sdk:IsPlayer()		thunk	
+method	CPed::KillPedWithCar	sdk:KillPedWithCar(CVehicle*,float)		thunk	
+method	CPed::OnGround	-	bool OnGround()	inline.h	HAND
+method	CPed::ReactToAttack	sdk:ReactToAttack(CEntity*)		thunk	
+method	CPed::ReactToPointGun	sdk:ReactToPointGun(CEntity*)		thunk	
+method	CPed::RemoveBodyPart	sdk:RemoveBodyPart(int,char)		thunk	
+method	CPed::RemoveInCarAnims	sdk:RemoveInCarAnims()		thunk	
+method	CPed::RestorePreviousState	sdk:RestorePreviousState()		thunk	
+method	CPed::Say	sdk:Say(unsignedshort)		thunk	
+method	CPed::SetAimFlag	sdk:SetAimFlag(float)		thunk	
+method	CPed::SetAmmo	sdk:SetAmmo(eWeaponType,unsignedint)		thunk	
+method	CPed::SetBeingDraggedFromCar	sdk:SetBeingDraggedFromCar(CVehicle*,unsignedint,bool)		thunk	
+method	CPed::SetCarJack	sdk:SetCarJack(CVehicle*)		thunk	
+method	CPed::SetChat	sdk:SetChat(CEntity*,unsignedint)		thunk	
+method	CPed::SetCurrentWeapon	sdk:SetCurrentWeapon(int)		thunk	
+method	CPed::SetDead	sdk:SetDead()		thunk	
+method	CPed::SetDie	sdk:SetDie(int,float,float)		thunk	
+method	CPed::SetDuck	sdk:SetDuck(unsignedint)		thunk	
+method	CPed::SetEnterTrain	sdk:SetEnterTrain(CVehicle*,unsignedint)		thunk	
+method	CPed::SetEvasiveDive	sdk:SetEvasiveDive(CPhysical*,unsignedchar)		thunk	
+method	CPed::SetExitCar	sdk:SetExitCar(CVehicle*,unsignedint)		thunk	
+method	CPed::SetExitTrain	sdk:SetExitTrain(CVehicle*)		thunk	
+method	CPed::SetFall	sdk:SetFall(int,int,unsignedchar)		thunk	
+method	CPed::SetFlee	sdk:SetFlee(CVector2D&,int)		thunk	
+method	CPed::SetFlee	sdk:SetFlee(CEntity*,int)		thunk	
+method	CPed::SetIdle	sdk:SetIdle()		thunk	
+method	CPed::SetInvestigateEvent	sdk:SetInvestigateEvent(eEventType,CVector2D,float,unsignedshort,float)		thunk	
+method	CPed::SetLeader	-	void SetLeader(CEntity *)	thunk	exe ret 4: any entity (plugin-sdk: CPed *)
+method	CPed::SetLookFlag	sdk:SetLookFlag(CEntity*,bool)		thunk	
+method	CPed::SetLookFlag	sdk:SetLookFlag(float,bool)		thunk	
+method	CPed::SetLookTimer	sdk:SetLookTimer(unsignedint)		thunk	
+method	CPed::SetModelIndex	sdk:SetModelIndex(unsignedint)		thunk	
+method	CPed::SetMoveAnim	sdk:SetMoveAnim()		thunk	
+method	CPed::SetMoveState	sdk:SetMoveState(eMoveState)		thunk	
+method	CPed::SetObjective	sdk:SetObjective(eObjective)		thunk	
+method	CPed::SetObjective	sdk:SetObjective(eObjective,CVector)		thunk	
+method	CPed::SetObjective	sdk:SetObjective(eObjective,void*)		thunk	
+method	CPed::SetPedPositionInCar	sdk:SetPedPositionInCar()		thunk	
+method	CPed::SetPedPositionInTrain	sdk:SetPedPositionInTrain()		thunk	
+method	CPed::SetPedState	-	void SetPedState(PedState)	inline.h	HAND
+method	CPed::SetWaitState	sdk:SetWaitState(eWaitState,void*)		thunk	
+method	CPed::SetWanderPath	sdk:SetWanderPath(char)		thunk	
+method	CPed::SetWeaponLockOnTarget	-	void SetWeaponLockOnTarget(CEntity *)	inline.h	HAND
+method	CPed::StartFightDefend	sdk:StartFightDefend(unsignedchar,unsignedchar,unsignedchar)		thunk	
+method	CPed::StopNonPartialAnims	sdk:StopNonPartialAnims()		thunk	
+method	CPed::Teleport	sdk:Teleport(CVector)		thunk	
+method	CPed::TransformToNode	-	void TransformToNode(CVector &, int32)	inline.h	HAND
+method	CPed::WarpPedIntoCar	sdk:WarpPedIntoCar(CVehicle*)		thunk	
+static	CPed::bNastyLimbsCheat	sdk		thunk	
+method	CPedIK::GetComponentPosition	sdk:GetComponentPosition(RwV3d&,unsignedint)		thunk	
+method	CPedType::GetFlag	-	static uint32 GetFlag(int)	inline.h	HAND
+static	CPedType::ms_apPedType	sdk		thunk	
+method	CPhoneInfo::GrabPhone	sdk:GrabPhone(float,float)		thunk	
+method	CPhoneInfo::SetPhoneMessage_Repeatedly	sdk:SetPhoneMessage_Repeatedly(int,wchar_t*,wchar_t*,wchar_t*,wchar_t*,wchar_t*,wchar_t*)		thunk	
+static	CPhoneInfo::bDisplayingPhoneMessage	-	bool &	thunk	HAND
+static	CPhoneInfo::bPickingUpPhone	-	bool &	thunk	HAND
+method	CPhysical::AddToMovingList	sdk:AddToMovingList()		thunk	
+method	CPhysical::ApplyMoveForce	sdk:ApplyMoveForce(CVector&)		inline.h	
+method	CPhysical::ApplyMoveForce	sdk:ApplyMoveForce(float,float,float)		thunk	
+method	CPhysical::GetHasCollidedWith	sdk:GetHasCollidedWith(CEntity*)		thunk	
+method	CPhysical::GetMoveSpeed	-	const CVector & GetMoveSpeed()	inline.h	HAND
+method	CPhysical::GetSpeed	-	CVector GetSpeed()	inline.h	HAND
+method	CPhysical::GetSpeed	-	CVector GetSpeed(const CVector &)	none	HAND
+method	CPhysical::RemoveFromMovingList	sdk:RemoveFromMovingList()		thunk	
+method	CPhysical::SetDamagedPieceRecord	-	void SetDamagedPieceRecord(uint16, float, CEntity *, CVector)	inline.h	HAND
+method	CPhysical::SetMoveSpeed	-	void SetMoveSpeed(float, float, float)	inline.h	HAND
+method	CPhysical::SetTurnSpeed	-	void SetTurnSpeed(float, float, float)	inline.h	HAND
+method	CPickups::AddToCollectedPickupsArray	sdk:AddToCollectedPickupsArray(int)		thunk	
+method	CPickups::GenerateNewOne	sdk:GenerateNewOne(CVector,unsignedint,unsignedchar,unsignedint)		thunk	
+method	CPickups::GivePlayerGoodiesWithPickUpMI	sdk:GivePlayerGoodiesWithPickUpMI(unsignedshort,int)		thunk	
+method	CPickups::ModelForWeapon	sdk:ModelForWeapon(eWeaponType)		thunk	
+method	CPickups::RemovePickUp	sdk:RemovePickUp(int)		thunk	
+method	CPickups::WeaponForModel	sdk:WeaponForModel(int)		thunk	
+static	CPickups::aPickUps	sdk		thunk	
+method	CPlaceable::GetForward	sdk:GetForward()		inline.h	
+method	CPlaceable::GetMatrix	sdk:GetMatrix()		inline.h	
+method	CPlaceable::GetPosition	sdk:GetPosition()		thunk	
+method	CPlaceable::GetRight	sdk:GetRight()		inline.h	
+method	CPlaceable::GetUp	sdk:GetUp()		inline.h	
+method	CPlaceable::SetHeading	sdk:SetHeading(float)		thunk	
+method	CPlaceable::SetOrientation	sdk:SetOrientation(float,float,float)		inline.h	
+method	CPlaceable::SetPosition	-	void SetPosition(const CVector &)	inline.h	HAND
+method	CPlane::CoopApply	-	static void CoopApply(const int32 *)	none	HAND
+method	CPlane::CoopState	-	static void CoopState(int32 *)	none	HAND
+method	CPlane::CreateIncomingCesna	-	static void CreateIncomingCesna()	thunk	HAND
+method	CPlane::FindDrugPlaneCoordinates	sdk:FindDrugPlaneCoordinates()		thunk	
+method	CPlane::TestRocketCollision	sdk:TestRocketCollision(CVector*)		thunk	
+method	CPlayerInfo::BlowUpRCBuggy	sdk:BlowUpRCBuggy()		thunk	
+method	CPlayerInfo::GetPos	-	const CVector & GetPos()	inline.h	HAND
+method	CPlayerInfo::MakePlayerSafe	sdk:MakePlayerSafe(bool)		thunk	
+method	CPlayerInfo::PlayerFailedCriticalMission	sdk:PlayerFailedCriticalMission()		thunk	
+method	CPlayerPed::CPlayerPed	sdk:CPlayerPed()		thunk	
+method	CPlayerPed::ClearAdrenaline	sdk:ClearAdrenaline()		thunk	
+method	CPlayerPed::MakeChangesForNewWeapon	sdk:MakeChangesForNewWeapon(char)		thunk	
+method	CPlayerPed::SetWantedLevel	sdk:SetWantedLevel(int)		thunk	
+method	CPlayerPed::SetWantedLevelNoDrop	sdk:SetWantedLevelNoDrop(int)		thunk	
+method	CPointLights::AddLight	sdk:AddLight(unsignedchar,CVector,CVector,float,float,float,float,unsignedchar,bool)		thunk	
+method	CPools::GetAudioScriptObjectPool	-	static CAudioScriptObjectPool * GetAudioScriptObjectPool()	inline.h	HAND
+method	CPools::GetBuildingPool	sdk:GetBuildingPool()		thunk	
+method	CPools::GetDummyPool	-	static CDummyPool * GetDummyPool()	inline.h	HAND
+method	CPools::GetEntryInfoNodePool	-	static CEntryInfoNodePool * GetEntryInfoNodePool()	inline.h	HAND
+method	CPools::GetObject	sdk:GetObject(int)		thunk	
+method	CPools::GetObjectPool	-	static CObjectPool * GetObjectPool()	thunk	as ms_pObjectPool
+method	CPools::GetObjectRef	sdk:GetObjectRef(CObject*)		thunk	
+method	CPools::GetPed	sdk:GetPed(int)		thunk	
+method	CPools::GetPedPool	-	static CPedPool * GetPedPool()	inline.h	HAND
+method	CPools::GetPedRef	sdk:GetPedRef(CPed*)		thunk	
+method	CPools::GetPtrNodePool	-	static CCPtrNodePool * GetPtrNodePool()	inline.h	HAND
+method	CPools::GetTreadablePool	-	static CTreadablePool * GetTreadablePool()	inline.h	HAND
+method	CPools::GetVehicle	sdk:GetVehicle(int)		thunk	
+method	CPools::GetVehiclePool	sdk:GetVehiclePool()		thunk	
+method	CPools::GetVehicleRef	sdk:GetVehicleRef(CVehicle*)		thunk	
+static	CPools::ms_pAudioScriptObjectPool	sdk		thunk	
+static	CPools::ms_pDummyPool	sdk	CDummyPool *	thunk	exe 0x4A3B21 imul 0x70: slots of CDummyPed (plugin-sdk: CPool<CDummy>)
+static	CPools::ms_pEntryInfoNodePool	sdk		thunk	
+static	CPools::ms_pPedPool	sdk		thunk	
+static	CPools::ms_pPtrNodePool	sdk		thunk	
+static	CPools::ms_pTreadablePool	sdk		thunk	
+method	CPopulation::AddPed	sdk:AddPed(ePedType,unsignedint,CVector&)		thunk	
+method	CPopulation::RemovePed	sdk:RemovePed(CPed*)		thunk	
+static	CPopulation::MaxNumberOfPedsInUse	sdk		thunk	
+static	CPopulation::ms_nNumCop	sdk		thunk	
+static	CPopulation::ms_nTotalMissionPeds	sdk		thunk	
+method	CProjectileInfo::AddProjectile	sdk:AddProjectile(CEntity*,eWeaponType,CVector,float)		thunk	
+method	CProjectileInfo::GetProjectileInfo	sdk:GetProjectileInfo(int)		thunk	
+method	CProjectileInfo::IsProjectileInRange	sdk:IsProjectileInRange(float,float,float,float,float,float,bool)		thunk	
+static	CProjectileInfo::ms_apProjectile	sdk	[32]	thunk	plugin-sdk: // [32]
+method	CRadar::ChangeBlipBrightness	sdk:ChangeBlipBrightness(int,int)		thunk	
+method	CRadar::ChangeBlipColour	sdk:ChangeBlipColour(int,unsignedint)		thunk	
+method	CRadar::ChangeBlipScale	sdk:ChangeBlipScale(int,int)		thunk	
+method	CRadar::ClearBlip	sdk:ClearBlip(int)		thunk	
+method	CRadar::GetActualBlipArrayIndex	sdk:GetActualBlipArrayIndex(int)		thunk	
+method	CRadar::LimitRadarPoint	sdk:LimitRadarPoint(CVector2D&)		thunk	
+method	CRadar::SetCoordBlip	sdk:SetCoordBlip(eBlipType,CVector,unsignedint,eBlipDisplay)		thunk	
+method	CRadar::SetEntityBlip	-	static int32 SetEntityBlip(eBlipType, int32, int32, eBlipDisplay)	thunk	exe returns the blip index in eax (plugin-sdk: void)
+method	CRadar::TransformRadarPointToScreenSpace	sdk:TransformRadarPointToScreenSpace(CVector2D&,CVector2D&)		thunk	
+method	CRadar::TransformRealWorldPointToRadarSpace	sdk:TransformRealWorldPointToRadarSpace(CVector2D&,CVector2D&)		thunk	
+static	CRadar::CentreSprite	sdk		thunk	
+static	CRadar::ms_RadarTrace	sdk		thunk	
+static	CReferences::pEmptyList	sdk		thunk	
+method	CRemote::GivePlayerRemoteControlledCar	sdk:GivePlayerRemoteControlledCar(float,float,float,float,unsignedshort)		thunk	
+method	CRemote::MakeRemoteCar	-	static CAutomobile * MakeRemoteCar(float, float, float, float, uint16)	none	HAND
+method	CRemote::PutPlayerInRemoteCar	-	static void PutPlayerInRemoteCar(CAutomobile *)	none	HAND
+method	CRemote::TakeRemoteControlledCarFromPlayer	sdk:TakeRemoteControlledCarFromPlayer()		thunk	
+static	CRenderer::ms_lodDistScale	sdk		thunk	
+method	CRestart::CancelOverrideRestart	sdk:CancelOverrideRestart()		thunk	
+method	CRestart::OverrideNextRestart	sdk:OverrideNextRestart(CVector&,float)		thunk	
+static	CRestart::HospitalRestartHeadings	sdk		thunk	
+static	CRestart::HospitalRestartPoints	sdk		thunk	
+static	CRestart::NumberOfHospitalRestarts	sdk		thunk	
+static	CRestart::NumberOfPoliceRestarts	sdk		thunk	
+static	CRestart::OverrideHospitalLevel	sdk		thunk	
+static	CRestart::OverridePoliceStationLevel	sdk		thunk	
+static	CRestart::PoliceRestartHeadings	sdk		thunk	
+static	CRestart::PoliceRestartPoints	sdk		thunk	
+method	CRubbish::SetVisibility	sdk:SetVisibility(bool)		thunk	
+method	CRunningScript::AddScriptToList	-	void AddScriptToList(CRunningScript **)	inline.h	HAND
+method	CRunningScript::CRunningScript	-	CRunningScript()	none	HAND
+method	CRunningScript::CollectParameters	sdk:CollectParameters(unsignedint*,short)		thunk	
+method	CRunningScript::GetNext	-	CRunningScript * GetNext() const	inline.h	HAND
+method	CRunningScript::ProcessOneCommand	sdk:ProcessOneCommand()		thunk	
+method	CRunningScript::ProcessOneCommandInner	-	int8 ProcessOneCommandInner()	none	HAND
+method	CRunningScript::RemoveScriptFromList	-	void RemoveScriptFromList(CRunningScript **)	inline.h	HAND
+method	CShadows::StoreShadowToBeRendered	sdk:StoreShadowToBeRendered(unsignedchar,CVector*,float,float,float,float,short,unsignedchar,unsignedchar,unsignedchar)		thunk	
+method	CShotInfo::AddShot	sdk:AddShot(CEntity*,eWeaponType,CVector,CVector)		thunk	
+method	CSpecialParticleStuff::UpdateBoatFoamAnimation	sdk:UpdateBoatFoamAnimation(CMatrix*)		thunk	
+method	CSprite2d::Delete	sdk:Delete()		thunk	
+method	CSprite2d::Draw	sdk:Draw(float,float,float,float,float,float,float,float,CRGBA&)		thunk	
+method	CSprite2d::Draw2DPolygon	-	static void Draw2DPolygon(float, float, float, float, float, float, float, float, const CRGBA &)	none	HAND
+method	CSprite2d::DrawRect	sdk:DrawRect(CRect&,CRGBA&)		thunk	
+method	CSprite2d::SetTexture	sdk:SetTexture(char*)		thunk	
+method	CStats::LoadStats	sdk:LoadStats(unsignedchar*,unsignedint)		thunk	
+method	CStats::SaveStats	sdk:SaveStats(unsignedchar*,unsignedint*)		thunk	
+static	CStats::BestStuntJump	sdk		thunk	
+static	CStats::BestTimeBombDefusal	-	int32 &	thunk	HAND
+static	CStats::CommercialPassed	sdk		thunk	
+static	CStats::CriminalsCaught	sdk		thunk	
+static	CStats::DaysPassed	sdk		thunk	
+static	CStats::ElBurroTime	sdk		thunk	
+static	CStats::FastestTimes	sdk	[16]	thunk	plugin-sdk: // [16]
+static	CStats::FiresExtinguished	sdk		thunk	
+static	CStats::HeadsPopped	sdk		thunk	
+static	CStats::HighestLevelAmbulanceMission	sdk		thunk	
+static	CStats::HighestScores	sdk	[16]	thunk	plugin-sdk: // [16]
+static	CStats::IndustrialPassed	sdk		thunk	
+static	CStats::LastMissionPassedName	sdk	[8]	thunk	plugin-sdk: // [8]
+static	CStats::LivesSavedWithAmbulance	sdk		thunk	
+static	CStats::LongestFlightInDodo	sdk		thunk	
+static	CStats::MaximumJumpDistance	sdk		thunk	
+static	CStats::MaximumJumpFlips	sdk		thunk	
+static	CStats::MaximumJumpHeight	sdk		thunk	
+static	CStats::MaximumJumpSpins	sdk		thunk	
+static	CStats::MissionsGiven	sdk		thunk	
+static	CStats::MissionsPassed	sdk		thunk	
+static	CStats::MoneyMadeWithTaxi	sdk		thunk	
+static	CStats::NumberKillFrenziesPassed	sdk		thunk	
+static	CStats::NumberOfUniqueJumpsFound	sdk		thunk	
+static	CStats::PassengersDroppedOffWithTaxi	sdk		thunk	
+static	CStats::PedsKilledOfThisType	sdk	[23]	thunk	plugin-sdk: // [23]
+static	CStats::PeopleKilledByPlayer	sdk		thunk	
+static	CStats::ProgressMade	sdk		thunk	
+static	CStats::Record4x4Mayhem	sdk		thunk	
+static	CStats::Record4x4One	sdk		thunk	
+static	CStats::Record4x4Three	sdk		thunk	
+static	CStats::Record4x4Two	sdk		thunk	
+static	CStats::SuburbanPassed	sdk		thunk	
+static	CStats::TimeTakenDefuseMission	sdk		thunk	
+static	CStats::TotalNumberKillFrenzies	sdk		thunk	
+static	CStats::TotalNumberMissions	sdk		thunk	
+static	CStats::TotalNumberOfUniqueJumps	sdk		thunk	
+static	CStats::TotalProgressInGame	sdk		thunk	
+method	CStreaming::HasModelLoaded	-	static bool HasModelLoaded(int32)	thunk	HAND
+method	CStreaming::LoadAllRequestedModels	sdk:LoadAllRequestedModels(bool)		thunk	
+method	CStreaming::LoadScene	sdk:LoadScene(CVector&)		thunk	
+method	CStreaming::RemoveUnusedBigBuildings	sdk:RemoveUnusedBigBuildings(eLevelName)		thunk	
+method	CStreaming::RemoveUnusedBuildings	sdk:RemoveUnusedBuildings(eLevelName)		thunk	
+method	CStreaming::RequestIslands	sdk:RequestIslands(eLevelName)		thunk	
+method	CStreaming::RequestModel	sdk:RequestModel(int,int)		thunk	
+method	CStreaming::RequestSpecialChar	sdk:RequestSpecialChar(int,char*,int)		thunk	
+method	CStreaming::RequestSpecialModel	sdk:RequestSpecialModel(int,char*,int)		thunk	
+method	CStreaming::SetMissionDoesntRequireSpecialChar	sdk:SetMissionDoesntRequireSpecialChar(int)		thunk	
+static	CStreaming::ms_aInfoForModel	sdk	[6350]	thunk	5500 models and 850 texture dictionaries (checked: ends before the next global)
+static	CStreaming::ms_memoryAvailable	sdk		thunk	
+static	CStreaming::ms_memoryUsed	sdk		thunk	
+static	CStreaming::ms_pExtraObjectsDir	sdk	CDirectory *	thunk	plugin-sdk declares the address of the pointer (CDirectory **)
+static	CStreaming::ms_streamingBufferSize	sdk		thunk	
+method	CStreamingInfo::GetCdPosnAndSize	sdk:GetCdPosnAndSize(unsignedint&,unsignedint&)		thunk	
+method	CStreamingInfo::SetCdPosnAndSize	sdk:SetCdPosnAndSize(unsignedint,unsignedint)		thunk	
+method	CText::Get	sdk:Get(char*)		thunk	
+method	CTheScripts::AddScriptSphere	-	static int32 AddScriptSphere(int32, CVector, float)	none	HAND
+method	CTheScripts::AddToBuildingSwapArray	-	static void AddToBuildingSwapArray(CBuilding *, int32, int32)	none	HAND
+method	CTheScripts::AddToInvisibilitySwapArray	-	static void AddToInvisibilitySwapArray(CEntity *, bool)	none	HAND
+method	CTheScripts::ClearSpaceForMissionEntity	sdk:ClearSpaceForMissionEntity(CVector&,CEntity*)		thunk	
+method	CTheScripts::DrawScriptSpheres	-	static void DrawScriptSpheres()	none	HAND
+method	CTheScripts::GetPointerToScriptVariable	-	static int32 * GetPointerToScriptVariable(int32)	inline.h	HAND
+method	CTheScripts::GetSizeOfVariableSpace	-	static int32 GetSizeOfVariableSpace()	inline.h	HAND
+method	CTheScripts::HighlightImportantArea	-	static void HighlightImportantArea(uint32, float, float, float, float, float)	thunk	HAND
+method	CTheScripts::IsPlayerOnAMission	sdk:IsPlayerOnAMission()		thunk	
+method	CTheScripts::IsPlayerStopped	sdk:IsPlayerStopped(CPlayerInfo*)		thunk	
+method	CTheScripts::Read2BytesFromScript	-	static int16 Read2BytesFromScript(uint32 *)	inline.h	HAND
+method	CTheScripts::Read4BytesFromScript	-	static int32 Read4BytesFromScript(uint32 *)	none	HAND
+method	CTheScripts::RemoveScriptSphere	-	static void RemoveScriptSphere(int32)	none	HAND
+method	CTheScripts::StartNewScript	-	static CRunningScript * StartNewScript(uint32)	inline.h	HAND
+static	CTheScripts::BuildingSwapArray	-	tBuildingSwap (&)[25]	thunk	HAND
+static	CTheScripts::FailCurrentMission	sdk		thunk	
+static	CTheScripts::IntroRectangles	sdk		thunk	
+static	CTheScripts::IntroTextLines	sdk		thunk	
+static	CTheScripts::InvisibilitySettingArray	sdk	CEntity *[20]	thunk	plugin-sdk: int *; entities the scripts hid
+static	CTheScripts::MissionCleanUp	sdk		thunk	
+static	CTheScripts::MultiScriptArray	-	int32 (&)[120]	thunk	HAND
+static	CTheScripts::NumberOfIntroRectanglesThisFrame	sdk		thunk	
+static	CTheScripts::OnAMissionFlag	sdk		thunk	
+static	CTheScripts::ScriptSpace	sdk	[163840]	thunk	plugin-sdk: // MAX_SCRIPT_SPACE_SIZE: main.scm 128 KB and a mission 32 KB
+static	CTheScripts::ScriptSphereArray	sdk	script_sphere_struct[16]	thunk	plugin-sdk: unsigned short &; 16 spheres of 0x18
+static	CTheScripts::ScriptSprites	sdk		thunk	
+static	CTheScripts::bAlreadyRunningAMissionScript	sdk		thunk	
+static	CTheScripts::pActiveScripts	sdk		thunk	
+static	CTheScripts::pIdleScripts	sdk		thunk	
+method	CTheZones::FindSmallestZonePositionType	-	static CZone *FindSmallestZonePositionType(const CVector *, eZoneType)	thunk	same argument bytes as plugin-sdk's CVector &
+method	CTheZones::FindZoneForPoint	sdk:FindZoneForPoint(CVector&)		thunk	
+method	CTheZones::GetLevelFromPosition	-	static eLevelName GetLevelFromPosition(const CVector *)	thunk	same argument bytes as plugin-sdk's const CVector &
+static	CTheZones::m_CurrLevel	-	eLevelName &	thunk	HAND
+method	CTimeCycle::GetSkyTopBlue	-	static int32 GetSkyTopBlue()	inline.h	HAND
+method	CTimeCycle::GetSkyTopGreen	-	static int32 GetSkyTopGreen()	inline.h	HAND
+method	CTimeCycle::GetSkyTopRed	-	static int32 GetSkyTopRed()	inline.h	HAND
+static	CTimeCycle::m_nCurrentSkyTopBlue	sdk		thunk	
+static	CTimeCycle::m_nCurrentSkyTopGreen	sdk		thunk	
+static	CTimeCycle::m_nCurrentSkyTopRed	sdk		thunk	
+method	CTimer::GetFrameCounter	-	static const uint32 & GetFrameCounter()	inline.h	HAND
+method	CTimer::GetTimeInMilliseconds	-	static const uint32 & GetTimeInMilliseconds()	inline.h	HAND
+method	CTimer::GetTimeScale	-	static const float & GetTimeScale()	inline.h	HAND
+method	CTimer::GetTimeStep	-	static const float & GetTimeStep()	inline.h	HAND
+method	CTimer::Resume	sdk:Resume()		thunk	
+method	CTimer::SetTimeScale	-	static void SetTimeScale(float)	inline.h	HAND
+method	CTimer::Stop	sdk:Stop()		thunk	
+method	CTimer::Suspend	sdk:Suspend()		thunk	
+method	CTimer::Update	sdk:Update()		thunk	
+static	CTimer::m_FrameCounter	sdk		thunk	
+static	CTimer::m_snTimeInMilliseconds	sdk		thunk	
+static	CTimer::ms_fTimeScale	sdk		thunk	
+static	CTimer::ms_fTimeStep	sdk		thunk	
+method	CTrafficLights::LightForCars1	sdk:LightForCars1()		thunk	
+method	CTrafficLights::LightForCars2	sdk:LightForCars2()		thunk	
+method	CTrafficLights::LightForPeds	sdk:LightForPeds()		thunk	
+method	CTrain::AddPassenger	sdk:AddPassenger(CPed*)		thunk	
+static	CTrain::aStationCoors	sdk		thunk	
+method	CTrainDoor::IsFullyOpen	sdk:IsFullyOpen()		thunk	
+method	CTxdStore::AddRef	sdk:AddRef(int)		thunk	
+method	CTxdStore::AddTxdSlot	sdk:AddTxdSlot(char*)		thunk	
+method	CTxdStore::FindTxdSlot	sdk:FindTxdSlot(char*)		thunk	
+method	CTxdStore::GetNumFreeSlots	-	static int32 GetNumFreeSlots()	inline.h	HAND
+method	CTxdStore::LoadTxd	sdk:LoadTxd(int,char*)		thunk	
+method	CTxdStore::PopCurrentTxd	sdk:PopCurrentTxd()		thunk	
+method	CTxdStore::PushCurrentTxd	sdk:PushCurrentTxd()		thunk	
+method	CTxdStore::RemoveTxd	sdk:RemoveTxd(int)		thunk	
+method	CTxdStore::SetCurrentTxd	sdk:SetCurrentTxd(int)		thunk	
+static	CTxdStore::ms_pTxdPool	sdk		thunk	
+static	CUserDisplay::OnscnTimer	sdk		thunk	
+static	CUserDisplay::Pager	sdk		thunk	
+method	CVehicle::AddPassenger	sdk:AddPassenger(CPed*)		thunk	
+method	CVehicle::AddPassenger	sdk:AddPassenger(CPed*,unsignedchar)		thunk	
+method	CVehicle::BlowUpCar	sdk:BlowUpCar(CEntity*)		thunk	
+method	CVehicle::BurstTyre	sdk:BurstTyre(unsignedchar)		thunk	
+method	CVehicle::CanBeDeleted	sdk:CanBeDeleted()		thunk	
+method	CVehicle::CanPedExitCar	sdk:CanPedExitCar()		thunk	
+method	CVehicle::ChangeLawEnforcerState	sdk:ChangeLawEnforcerState(unsignedchar)		thunk	
+method	CVehicle::GetDriverAnim	-	AnimationId GetDriverAnim()	none	HAND
+method	CVehicle::GetModelInfo	-	CVehicleModelInfo * GetModelInfo()	inline.h	HAND
+method	CVehicle::InflictDamage	sdk:InflictDamage(CEntity*,eWeaponType,float)		thunk	
+method	CVehicle::IsBike	-	bool IsBike()	inline.h	HAND
+method	CVehicle::IsBoat	-	bool IsBoat()	inline.h	HAND
+method	CVehicle::IsCar	-	bool IsCar()	inline.h	HAND
+method	CVehicle::IsHeli	-	bool IsHeli()	inline.h	HAND
+method	CVehicle::IsPlane	-	bool IsPlane()	inline.h	HAND
+method	CVehicle::IsRoomForPedToLeaveCar	sdk:IsRoomForPedToLeaveCar(unsignedint,CVector*)		thunk	
+method	CVehicle::IsTaxi	-	bool IsTaxi()	inline.h	HAND
+method	CVehicle::IsTrain	-	bool IsTrain()	inline.h	HAND
+method	CVehicle::IsVehicleNormal	sdk:IsVehicleNormal()		thunk	
+method	CVehicle::RemoveDriver	sdk:RemoveDriver()		thunk	
+method	CVehicle::RemovePassenger	sdk:RemovePassenger(CPed*)		thunk	
+static	CVehicle::bAllDodosCheat	sdk		thunk	
+static	CVehicle::bCheat3	sdk		thunk	
+static	CVehicle::bWheelsOnlyCheat	sdk		thunk	
+method	CVehicleModelInfo::GetFrontSeatPosn	-	const CVector & GetFrontSeatPosn()	inline.h	HAND
+method	CVehicleModelInfo::GetMaximumNumberOfPassengersFromNumberOfDoors	sdk:GetMaximumNumberOfPassengersFromNumberOfDoors(int)		thunk	
+method	CVehicleModelInfo::SetComponentsToUse	-	static void SetComponentsToUse(int8, int8)	thunk	HAND
+method	CVisibilityPlugins::GetClumpAlpha	sdk:GetClumpAlpha(RpClump*)		thunk	
+method	CVisibilityPlugins::SetClumpAlpha	sdk:SetClumpAlpha(RpClump*,int)		thunk	
+method	CWanted::GetWantedLevel	-	int32 GetWantedLevel()	inline.h	HAND
+method	CWanted::IsIgnored	-	bool IsIgnored()	inline.h	HAND
+method	CWanted::NumOfHelisRequired	sdk:NumOfHelisRequired()		thunk	
+method	CWanted::RegisterCrime_Immediately	sdk:RegisterCrime_Immediately(eCrimeType,CVector&,unsignedint,bool)		thunk	
+method	CWanted::Reset	sdk:Reset()		thunk	
+method	CWanted::SetMaximumWantedLevel	sdk:SetMaximumWantedLevel(int)		thunk	
+method	CWanted::Update	sdk:Update()		thunk	
+static	CWanted::MaximumWantedLevel	sdk		thunk	
+static	CWanted::nMaximumWantedLevel	sdk		thunk	
+method	CWaterCannons::UpdateOne	sdk:UpdateOne(unsignedint,CVector*,CVector*)		thunk	
+static	CWaterCannons::aCannons	sdk		thunk	
+method	CWaterLevel::GetWaterLevelNoWaves	-	static bool GetWaterLevelNoWaves(float, float, float, float *)	thunk	HAND
+method	CWeapon::Fire	sdk:Fire(CEntity*,CVector*)		thunk	
+method	CWeapon::IsTypeMelee	sdk:IsTypeMelee()		thunk	
+method	CWeaponInfo::GetWeaponInfo	sdk:GetWeaponInfo(eWeaponType)		thunk	
+method	CWeather::ForceWeatherNow	sdk:ForceWeatherNow(short)		thunk	
+static	CWeather::CloudCoverage	sdk		thunk	
+static	CWeather::Foggyness	sdk		thunk	
+static	CWeather::InterpolationValue	sdk		thunk	
+static	CWeather::LightningBurst	sdk		thunk	
+static	CWeather::LightningDuration	sdk		thunk	
+static	CWeather::LightningFlash	sdk		thunk	
+static	CWeather::LightningFlashLastChange	sdk		thunk	
+static	CWeather::LightningStart	sdk		thunk	
+static	CWeather::NewWeatherType	sdk		thunk	
+static	CWeather::OldWeatherType	sdk		thunk	
+static	CWeather::Rain	sdk		thunk	
+static	CWeather::WetRoads	sdk		thunk	
+static	CWeather::WhenToPlayLightningSound	sdk		thunk	
+static	CWeather::Wind	sdk		thunk	
+static	CWeather::bScriptsForceRain	sdk		thunk	
+method	CWorld::Add	sdk:Add(CEntity*)		thunk	
+method	CWorld::ClearCarsFromArea	sdk:ClearCarsFromArea(float,float,float,float,float,float)		thunk	
+method	CWorld::ClearExcitingStuffFromArea	sdk:ClearExcitingStuffFromArea(CVector&,float,unsignedchar)		thunk	
+method	CWorld::FindGroundZFor3DCoord	sdk:FindGroundZFor3DCoord(float,float,float,bool*)		thunk	
+method	CWorld::FindGroundZForCoord	sdk:FindGroundZForCoord(float,float)		thunk	
+method	CWorld::FindMissionEntitiesIntersectingCube	sdk:FindMissionEntitiesIntersectingCube(CVector&,CVector&,short*,short,CEntity**,bool,bool,bool)		thunk	
+method	CWorld::FindObjectsOfTypeInRange	sdk:FindObjectsOfTypeInRange(unsignedint,CVector&,float,bool,short*,short,CEntity**,bool,bool,bool,bool,bool)		thunk	
+method	CWorld::FindObjectsOfTypeInRangeSectorList	sdk:FindObjectsOfTypeInRangeSectorList(unsignedint,CPtrList&,CVector&,float,bool,short*,short,CEntity**)		thunk	
+method	CWorld::GetBigBuildingList	-	static CPtrList & GetBigBuildingList(eLevelName)	inline.h	HAND
+method	CWorld::GetIsLineOfSightClear	-	static bool GetIsLineOfSightClear(const CVector &, const CVector &, bool, bool, bool, bool, bool, bool, bool = false)	thunk	plugin-sdk's, a default on the camera-ignore check
+method	CWorld::GetSectorIndexX	sdk:GetSectorIndexX(float)		inline.h	
+method	CWorld::GetSectorIndexY	sdk:GetSectorIndexY(float)		inline.h	
+method	CWorld::GetSectorX	sdk:GetSectorX(float)		none	
+method	CWorld::GetSectorY	sdk:GetSectorY(float)		none	
+method	CWorld::ProcessLineOfSight	-	static bool ProcessLineOfSight(const CVector &, const CVector &, CColPoint &, CEntity *&, bool, bool, bool, bool, bool, bool, bool = false)	thunk	plugin-sdk's, a default on the camera-ignore check
+method	CWorld::ProcessVerticalLine	sdk:ProcessVerticalLine(CVector&,float,CColPoint&,CEntity*&,bool,bool,bool,bool,bool,bool,CStoredCollPoly*)		thunk	
+method	CWorld::Remove	sdk:Remove(CEntity*)		thunk	
+method	CWorld::RemoveReferencesToDeletedObject	sdk:RemoveReferencesToDeletedObject(CEntity*)		thunk	
+method	CWorld::StopAllLawEnforcersInTheirTracks	sdk:StopAllLawEnforcersInTheirTracks()		thunk	
+method	CWorld::TestSphereAgainstWorld	sdk:TestSphereAgainstWorld(CVector,float,CEntity*,bool,bool,bool,bool,bool,bool)		thunk	
+method	CWorld::UseDetonator	sdk:UseDetonator(CEntity*)		thunk	
+static	CWorld::PlayerInFocus	sdk		thunk	
+static	CWorld::Players	sdk	[1]	thunk	one player on PC
+static	CWorld::bProcessCutsceneOnly	sdk		thunk	
+static	CWorld::ms_bigBuildingsList	sdk	[4]	thunk	one list per level
+method	C_PcSave::PopulateSlotInfo	sdk:PopulateSlotInfo()		thunk	
+method	C_PcSave::SaveSlot	sdk:SaveSlot(int)		thunk	
+method	cAudioScriptObject::cAudioScriptObject	sdk:cAudioScriptObject()		thunk	
+method	cDMAudio::ChangeMusicMode	sdk:ChangeMusicMode(unsignedchar)		thunk	
+method	cDMAudio::ClearMissionAudio	sdk:ClearMissionAudio()		thunk	
+method	cDMAudio::CreateLoopingScriptObject	sdk:CreateLoopingScriptObject(cAudioScriptObject*)		thunk	
+method	cDMAudio::CreateOneShotScriptObject	sdk:CreateOneShotScriptObject(cAudioScriptObject*)		thunk	
+method	cDMAudio::DestroyLoopingScriptObject	sdk:DestroyLoopingScriptObject(int)		thunk	
+method	cDMAudio::IsAudioInitialised	sdk:IsAudioInitialised()		thunk	CHECK return unsigned char / bool
+method	cDMAudio::PlayFrontEndSound	sdk:PlayFrontEndSound(unsignedshort,unsignedint)		thunk	
+method	cDMAudio::PlayFrontEndTrack	sdk:PlayFrontEndTrack(unsignedchar,unsignedchar)		thunk	
+method	cDMAudio::PlayLoadedMissionAudio	sdk:PlayLoadedMissionAudio()		thunk	
+method	cDMAudio::PlayOneShot	sdk:PlayOneShot(int,unsignedshort,float)		thunk	
+method	cDMAudio::PlayPreloadedCutSceneMusic	sdk:PlayPreloadedCutSceneMusic()		thunk	
+method	cDMAudio::PlayRadioAnnouncement	sdk:PlayRadioAnnouncement(unsignedchar)		thunk	
+method	cDMAudio::PlaySuspectLastSeen	sdk:PlaySuspectLastSeen(float,float,float)		thunk	
+method	cDMAudio::PreloadCutSceneMusic	sdk:PreloadCutSceneMusic(unsignedchar)		thunk	
+method	cDMAudio::PreloadMissionAudio	sdk:PreloadMissionAudio(char*)		thunk	
+method	cDMAudio::ReportCrime	sdk:ReportCrime(eCrimeType,CVector&)		thunk	
+method	cDMAudio::SetEffectsFadeVol	sdk:SetEffectsFadeVol(unsignedchar)		thunk	
+method	cDMAudio::SetMissionAudioLocation	sdk:SetMissionAudioLocation(float,float,float)		thunk	
+method	cDMAudio::SetMusicFadeVol	sdk:SetMusicFadeVol(unsignedchar)		thunk	
+method	cDMAudio::SetRadioChannel	sdk:SetRadioChannel(unsignedchar,int)		thunk	
+method	cDMAudio::StopCutSceneMusic	sdk:StopCutSceneMusic()		thunk	
+method	cMusicManager::RadioPosNow	-	uint32 RadioPosNow(uint8)	none	HAND
+method	cMusicManager::RetuneToCar	-	void RetuneToCar()	none	HAND
+method	cMusicManager::SyncRadioPosition	-	void SyncRadioPosition(uint8, uint32)	none	HAND
+method	intro_text_line::Reset	-	void Reset()	none	HAND
+func	AsiMessageFor	-	uint8 & AsiMessageFor(const void *)	none	HAND
+func	AsciiToUnicode	sdk:AsciiToUnicode(char*,wchar_t*)		thunk	
+func	CamShakeNoPos	sdk:CamShakeNoPos(CCamera*,float)		thunk	
+func	CheckSlotDataValid	sdk:CheckSlotDataValid(int)		thunk	
+func	FindPlayerCoors	-	CVector FindPlayerCoors()	thunk	exe 0x4A1030 returns the vector through a hidden pointer (plugin-sdk: CVector &)
+func	FindPlayerHeading	sdk:FindPlayerHeading()		thunk	
+func	FindPlayerPed	sdk:FindPlayerPed()		thunk	
+func	FindPlayerSpeed	sdk:FindPlayerSpeed()		thunk	
+func	FindPlayerTrain	sdk:FindPlayerTrain()		thunk	
+func	FindPlayerVehicle	sdk:FindPlayerVehicle()		thunk	
+func	FireOneInstantHitRound	sdk:FireOneInstantHitRound(CVector*,CVector*,int)		thunk	
+func	IsPlayerCheckCommand	-	bool IsPlayerCheckCommand(int32)	none	HAND
+func	IsPlayerKindCommand	-	bool IsPlayerKindCommand(int32)	none	HAND
+func	MakeValidSaveName	sdk:MakeValidSaveName(int)		thunk	
+func	RpAnimBlendClumpGetAssociation	sdk:RpAnimBlendClumpGetAssociation(RpClump*,unsignedint)		thunk	
+func	RpAnimBlendClumpGetFirstAssociation	sdk:RpAnimBlendClumpGetFirstAssociation(RpClump*)		thunk	
+func	RpAnimBlendClumpRemoveAllAssociations	sdk:RpAnimBlendClumpRemoveAllAssociations(RpClump*)		thunk	
+func	RpAnimBlendGetNextAssociation	sdk:RpAnimBlendGetNextAssociation(CAnimBlendAssociation*)		thunk	
+func	RpClumpForAllAtomics	sdk:RpClumpForAllAtomics(RpClump*,RpAtomic*(*)(RpAtomic*,void*),void*)		thunk	
+func	RwFrameGetLTM	sdk:RwFrameGetLTM(RwFrame*)		thunk	
+func	RwFrameGetParent	-	RwFrame * RwFrameGetParent(const RwFrame *)	none	HAND
+func	RwV3dTransformPoints	sdk:RwV3dTransformPoints(RwV3d*,RwV3d*,int,RwMatrixTag*)		thunk	
+func	ScriptCancelOverrideRestart	-	void ScriptCancelOverrideRestart()	none	HAND
+func	ScriptEnablePlayerControlCamera	-	void ScriptEnablePlayerControlCamera()	none	HAND
+func	ScriptEnterCarAsDriver	-	void ScriptEnterCarAsDriver(CPed *, CVehicle *)	none	HAND
+func	ScriptEnterCarAsPassenger	-	void ScriptEnterCarAsPassenger(CPed *, CVehicle *)	none	HAND
+func	ScriptOverrideNextRestart	-	void ScriptOverrideNextRestart(CVector, float)	none	HAND
+func	ScriptPlayerFacesChar	-	void ScriptPlayerFacesChar(CPed *, CPed *)	none	HAND
+func	ScriptPlayerLooksAtChar	-	void ScriptPlayerLooksAtChar(CPed *, CPed *)	none	HAND
+func	ScriptPlayerStopsLooking	-	void ScriptPlayerStopsLooking(CPed *)	none	HAND
+func	ScriptRestartCriticalMission	-	void ScriptRestartCriticalMission(CVector, float)	none	HAND
+func	ScriptWarpPlayerFromCarToCoord	-	void ScriptWarpPlayerFromCarToCoord(int32, CVector)	none	HAND
+func	_stricmp	-	int _stricmp(const char *, const char *)	none	HAND
+func	myrand	-	int myrand()	none	HAND
+func	operator*	sdk:operator*(CMatrix&,CVector&)		inline.h	
+global	AudioManager	sdk		thunk	
+global	DMAudio	sdk		thunk	
+global	DropOffCesnaMissionStartTime	sdk		thunk	
+global	FrontEndMenuManager	sdk		thunk	
+global	MI_BODYCAST	-	int16 &	thunk	HAND
+global	MI_BULLION	-	int16 &	thunk	HAND
+global	MI_MAGNET	-	int16 &	thunk	HAND
+global	MI_MONEY	-	int16 &	thunk	HAND
+global	MI_PICKUP_ADRENALINE	-	int16 &	thunk	HAND
+global	MI_PICKUP_BODYARMOUR	-	int16 &	thunk	HAND
+global	MI_PICKUP_BRIBE	-	int16 &	thunk	HAND
+global	MI_PICKUP_HEALTH	-	int16 &	thunk	HAND
+global	MusicManager	-	cMusicManager &	thunk	HAND
+global	PcSaveHelper	sdk		thunk	
+global	RsGlobal	sdk		thunk	
+global	Scene	sdk		thunk	
+global	ScriptParams	-	int32 (&)[32]	thunk	HAND
+global	TheCamera	sdk		thunk	
+global	ThePaths	sdk		thunk	
+global	TheText	sdk		thunk	
+global	ValidSaveName	sdk		thunk	
+global	frame	-	RwFrame *	none	HAND
+global	gFireManager	sdk		thunk	
+global	gGameState	sdk		thunk	
+global	gPObjectArray	-	CParticleObject (&)[100]	thunk	HAND
+global	gPhoneInfo	sdk		thunk	
+global	gaProjectileInfo	sdk	[32]	thunk	plugin-sdk: // [32]
+global	pos	-	CVector	none	HAND
+global	retval	-	int16	none	HAND
+global	tmp	-	uint32	none	HAND
+enum	<anon@176>	eAnimationFlags			
+const	ASSOC_RUNNING	sdk			
+const	ASSOC_REPEAT	sdk			
+const	ASSOC_DELETEFADEDOUT	sdk			
+const	ASSOC_FADEOUTWHENDONE	sdk			
+const	ASSOC_PARTIAL	sdk			
+const	ASSOC_MOVEMENT	sdk			
+const	ASSOC_BLOCK	sdk			
+const	ASSOC_FRONTAL	sdk			
+enum	<anon@177>	-	int		HAND
+const	NUM_CHANNELS_GENERIC	-	27		HAND
+enum	<anon@178>	eDarkelStatus			
+const	KILLFRENZY_ONGOING	sdk			
+const	KILLFRENZY_PASSED	sdk			
+enum	<anon@179>	-	int		HAND
+const	COUNTER_DISPLAY_NUMBER	-	0		HAND
+enum	<anon@180>	ePathType			
+const	PATH_CAR	sdk			
+const	PATH_PED	sdk			
+enum	<anon@181>	-	int		HAND
+const	NUM_LOCAL_VARS	-	16		HAND
+enum	<anon@182>	-	int		HAND
+const	SIZE_MISSION_SCRIPT	-	32768		HAND
+const	SIZE_MAIN_SCRIPT	-	131072		HAND
+enum	<anon@183>	-	int		HAND
+const	MAX_NUM_INTRO_TEXT_LINES	-	2		HAND
+const	MAX_NUM_INTRO_RECTANGLES	-	16		HAND
+const	MAX_NUM_SCRIPT_SPHERES	-	16		HAND
+const	MAX_NUM_SCRIPT_SRPITES	-	16		HAND
+const	MAX_NUM_INVISIBILITY_SETTINGS	-	20		HAND
+const	MAX_NUM_BUILDING_SWAPS	-	25		HAND
+enum	<anon@184>	-	int		HAND
+const	SCRIPT_TEXT_MAX_LENGTH	-	500		HAND
+enum	<anon@185>	eScriptCommands			
+const	COMMAND_GOTO_IF_FALSE	sdk			
+const	COMMAND_TERMINATE_THIS_SCRIPT	sdk			
+const	COMMAND_CREATE_PLAYER	sdk			
+const	COMMAND_IS_PLAYER_IN_AREA_2D	sdk			
+const	COMMAND_IS_PLAYER_IN_AREA_3D	sdk			
+const	COMMAND_PRINT_NOW	sdk			
+const	COMMAND_STORE_CAR_PLAYER_IS_IN	sdk			
+const	COMMAND_IS_PLAYER_IN_CAR	sdk			
+const	COMMAND_IS_PLAYER_IN_MODEL	sdk			
+const	COMMAND_IS_PLAYER_IN_ANY_CAR	sdk			
+const	COMMAND_LOCATE_PLAYER_IN_CAR_3D	sdk			
+const	COMMAND_LOCATE_PLAYER_IN_CAR_CHAR_3D	sdk			
+const	COMMAND_SET_CAR_DENSITY_MULTIPLIER	sdk			
+const	COMMAND_STORE_CAR_PLAYER_IS_IN_NO_SAVE	sdk			
+enum	<anon@186>	-	int		HAND
+const	FADE_0	-	0		HAND
+const	FADE_OUT	-	0		HAND
+const	FADE_IN	-	1		HAND
+const	FADE_2	-	2		HAND
+enum	<anon@187>	eMBlurType			
+const	MOTION_BLUR_NONE	sdk			
+const	MOTION_BLUR_SECURITY_CAM	sdk			
+const	MOTION_BLUR_CUT_SCENE	sdk			
+const	MOTION_BLUR_INTRO	sdk			
+const	MOTION_BLUR_INTRO2	sdk			
+const	MOTION_BLUR_INTRO3	sdk			
+const	MOTION_BLUR_INTRO4	sdk			
+enum	<anon@188>	-	int		HAND
+const	JUMP_CUT	-	2		HAND
+enum	<anon@189>	eCamControl			
+const	CAMCONTROL_SCRIPT	sdk			
+enum	<anon@190>	-	int		HAND
+const	PLAYERCONTROL_ENABLED	-	0		HAND
+const	PLAYERCONTROL_CAMERA	-	1		HAND
+const	PLAYERCONTROL_GARAGE	-	4		HAND
+const	PLAYERCONTROL_UNK8	-	8		HAND
+const	PLAYERCONTROL_UNK10	-	16		HAND
+const	PLAYERCONTROL_PLAYERINFO	-	32		HAND
+const	PLAYERCONTROL_CUTSCENE	-	128		HAND
+enum	<anon@191>	-	int		HAND
+const	RADAR_TRACE_RED	-	0		HAND
+enum	<anon@192>	-	int		HAND
+const	STREAM_OFFSET_TXD	-	5500		HAND
+enum	<anon@193>	-	int		HAND
+const	MI_PLAYER	-	0		HAND
+const	MI_COP	-	1		HAND
+const	MI_SWAT	-	2		HAND
+const	MI_FBI	-	3		HAND
+const	MI_ARMY	-	4		HAND
+const	MI_MEDIC	-	5		HAND
+const	MI_FIREMAN	-	6		HAND
+const	MI_MALE01	-	7		HAND
+const	MI_SPECIAL01	-	26		HAND
+const	MI_PROSTITUTE	-	39		HAND
+const	MI_PROSTITUTE2	-	40		HAND
+const	MI_FIRETRUCK	-	97		HAND
+const	MI_FBICAR	-	107		HAND
+const	MI_TAXI	-	110		HAND
+const	MI_POLICE	-	116		HAND
+const	MI_ENFORCER	-	117		HAND
+const	MI_RHINO	-	122		HAND
+const	MI_BARRACKS	-	123		HAND
+const	MI_CHOPPER	-	125		HAND
+const	MI_CABBIE	-	128		HAND
+const	MI_STALLION	-	129		HAND
+const	MI_RCBANDIT	-	131		HAND
+const	MI_DEADDODO	-	141		HAND
+const	MI_SPEEDER	-	142		HAND
+const	MI_REEFER	-	143		HAND
+const	MI_ESCAPE	-	147		HAND
+const	MI_BORGNINE	-	148		HAND
+const	MI_GRENADE	-	170		HAND
+const	MI_MOLOTOV	-	174		HAND
+const	MI_MISSILE	-	179		HAND
+enum	<anon@194>	-	int		HAND
+const	GAME_OBJECT	-	1		HAND
+const	MISSION_OBJECT	-	2		HAND
+enum	<anon@195>	eCharCreatedBy			
+const	RANDOM_CHAR	sdk			
+const	MISSION_CHAR	sdk			
+enum	<anon@196>	-	int		HAND
+const	STAT_ONE_HIT_KNOCKDOWN	-	32		HAND
+enum	<anon@197>	-	int		HAND
+const	PED_FLAG_PLAYER1	-	1		HAND
+enum	<anon@198>	eFontStyle			
+const	FONT_BANK	sdk			
+const	FONT_HEADING	sdk			
+enum	<anon@199>	-	int		HAND
+const	MARKERTYPE_ARROW	-	1		HAND
+const	MARKERTYPE_CYLINDER	-	4		HAND
+enum	<anon@200>	<anon:CWeather.h:12>			
+const	WEATHER_SUNNY	sdk			
+const	WEATHER_FOGGY	sdk			
+enum	<anon@201>	-	int		HAND
+const	HELI_RANDOM0	-	0		HAND
+const	HELI_RANDOM1	-	1		HAND
+const	NUM_HELIS	-	4		HAND
+enum	<anon@202>	eVehicleCreatedBy			
+const	RANDOM_VEHICLE	sdk			
+const	MISSION_VEHICLE	sdk			
+enum	AnimationId	emanAnimGroup			
+const	ANIM_STD_WALK	ANIM_MAN_WALK_CIVI			
+const	ANIM_STD_RUN	ANIM_MAN_RUN_CIVI			
+const	ANIM_STD_RUNFAST	ANIM_MAN_SPRINT_PANIC			
+const	ANIM_STD_IDLE	ANIM_MAN_IDLE_STANCE			
+const	ANIM_STD_IDLE_TIRED	ANIM_MAN_IDLE_TIRED			
+const	ANIM_STD_KO_FRONT	ANIM_MAN_KO_SHOT_FRONT			
+const	ANIM_STD_HIGHIMPACT_FRONT	ANIM_MAN_KO_SKID_FRONT			
+const	ANIM_STD_HIGHIMPACT_RIGHT	ANIM_MAN_KO_SPIN_L			
+const	ANIM_STD_HITBYGUN_FRONT	ANIM_MAN_SHOT_PARTIAL			
+const	ANIM_STD_HIT_FLOOR	ANIM_MAN_FLOOR_HIT			
+const	ANIM_STD_HIT_FLOOR_FRONT	ANIM_MAN_FLOOR_HIT_F			
+const	ANIM_STD_FIGHT_IDLE	ANIM_MAN_FIGHTIDLE			
+const	ANIM_STD_PARTIAL_PUNCH	ANIM_MAN_FIGHTPPUNCH			
+const	ANIM_STD_CAR_ALIGN_DOOR_LHS	ANIM_MAN_CAR_ALIGN_LHS			
+const	ANIM_STD_CAR_SHUFFLE_LO_RHS	ANIM_MAN_CAR_LSHUFFLE_RHS			
+const	ANIM_STD_CAR_SIT	ANIM_MAN_CAR_SIT			
+const	ANIM_STD_CAR_SIT_LO	ANIM_MAN_CAR_LSIT			
+const	ANIM_STD_CAR_SIT_P	ANIM_MAN_CAR_SITP			
+const	ANIM_STD_CAR_SIT_P_LO	ANIM_MAN_CAR_SITPLO			
+const	ANIM_STD_CAR_DRIVE_LEFT	ANIM_MAN_DRIVE_L			
+const	ANIM_STD_CAR_DRIVE_RIGHT	ANIM_MAN_DRIVE_R			
+const	ANIM_STD_CAR_DRIVEBY_LEFT	ANIM_MAN_DRIVEBY_L			
+const	ANIM_STD_CAR_DRIVEBY_RIGHT	ANIM_MAN_DRIVEBY_R			
+const	ANIM_STD_CAR_LOOKBEHIND	ANIM_MAN_CAR_LB			
+const	ANIM_STD_BOAT_DRIVE	ANIM_MAN_DRIVE_BOAT			
+const	ANIM_STD_VAN_OPEN_DOOR_REAR_LHS	ANIM_MAN_VAN_OPENL			
+const	ANIM_STD_VAN_GET_OUT_REAR_RHS	ANIM_MAN_VAN_GETOUT			
+const	ANIM_STD_FALL_COLLAPSE	ANIM_MAN_FALL_COLLAPSE			
+const	ANIM_STD_ARREST	ANIM_MAN_ARRESTGUN			
+const	ANIM_STD_DROWN	ANIM_MAN_DROWN			
+const	ANIM_STD_NUM	-	173		HAND
+enum	AssocGroupId	eAnimGroup			
+const	ASSOCGRP_STD	ANIM_GROUP_MAN			
+const	ASSOCGRP_PLAYER	ANIM_GROUP_PLAYER			
+const	NUM_ANIM_ASSOC_GROUPS	NUM_ANIM_GROUPS			
+enum	AudioEntityHandle	-	int		HAND
+const	AEHANDLE_NONE	-	-5		HAND
+enum	CAnimBlendAssociation::<anon@1591>	eCallbackType			
+const	CB_NONE	sdk			
+enum	CCam::<anon@1244>	eCamMode			
+const	MODE_FOLLOWPED	MODE_FOLLOW_PED			
+const	MODE_FLYBY	sdk			
+const	MODE_CAM_ON_A_STRING	sdk			
+enum	CMenuManager::<anon@1106>	-	int		HAND
+const	ISLAND_LOADING_LOW	-	0		HAND
+const	ISLAND_LOADING_MEDIUM	-	1		HAND
+const	ISLAND_LOADING_HIGH	-	2		HAND
+enum	CPedIK::<anon@563>	-	int		HAND
+const	GUN_POINTED_SUCCESSFULLY	-	1		HAND
+const	AIMS_WITH_ARM	-	4		HAND
+enum	CStats::<anon@1742>	-	int		HAND
+const	TOTAL_FASTEST_TIMES	-	16		HAND
+const	TOTAL_HIGHEST_SCORES	-	16		HAND
+enum	CWaterCannon::<anon@2525>	-	int		HAND
+const	NUM_SEGMENTPOINTS	-	16		HAND
+enum	Config	-	int		HAND
+const	NUM_WATERCANNONS	-	3		HAND
+const	NUM_CRANES	-	8		HAND
+const	NUM3DMARKERS	-	32		HAND
+const	NUMRADARBLIPS	-	32		HAND
+const	NUM_GARAGES	-	32		HAND
+const	NUM_PROJECTILES	-	32		HAND
+const	NUM_FIRES	-	40		HAND
+const	NUMPHONES	-	50		HAND
+const	NUM_AUDIOENTITIES	-	200		HAND
+const	NUMPICKUPS	-	336		HAND
+const	MODELINFOSIZE	-	5500		HAND
+enum	EmergencyPedState	eEmergencyPedState			
+const	EMERGENCY_PED_READY	sdk			
+enum	FightMoveHitLevel	eFightMoveHitLevel			
+const	HITLEVEL_MEDIUM	sdk			
+const	HITLEVEL_HIGH	sdk			
+enum	ModelInfoType	ModelInfoType			
+const	MITYPE_VEHICLE	MODEL_INFO_VEHICLE			
+const	MITYPE_PED	MODEL_INFO_PED			
+enum	PedNode	-	int		HAND
+const	PED_MID	-	1		HAND
+const	PED_HANDR	-	6		HAND
+const	PED_NODE_MAX	-	12		HAND
+enum	PedState	ePedState			
+const	PED_NONE	PEDSTATE_NONE			
+const	PED_IDLE	PEDSTATE_IDLE			
+const	PED_LOOK_ENTITY	PEDSTATE_LOOK_ENTITY			
+const	PED_LOOK_HEADING	PEDSTATE_LOOK_HEADING			
+const	PED_WANDER_PATH	PEDSTATE_WANDER_PATH			
+const	PED_SEEK_POS	PEDSTATE_SEEK_POSITION			
+const	PED_SEEK_ENTITY	PEDSTATE_SEEK_ENTITY			
+const	PED_FLEE_POS	PEDSTATE_FLEE_POSITION			
+const	PED_FLEE_ENTITY	PEDSTATE_FLEE_ENTITY			
+const	PED_SNIPER_MODE	PEDSTATE_SNIPER_MODE			
+const	PED_CHAT	PEDSTATE_CHAT			
+const	PED_SEEK_CAR	PEDSTATE_SEEK_CAR			
+const	PED_SOLICIT	PEDSTATE_SOLICIT			
+const	PED_INVESTIGATE	PEDSTATE_INVESTIGATE			
+const	PED_FALL	PEDSTATE_FALL			
+const	PED_ENTER_TRAIN	PEDSTATE_ENTER_TRAIN			
+const	PED_EXIT_TRAIN	PEDSTATE_EXIT_TRAIN			
+const	PED_ARREST_PLAYER	PEDSTATE_ARREST_PLAYER			
+const	PED_DRIVING	PEDSTATE_DRIVING			
+const	PED_OPEN_DOOR	PEDSTATE_OPEN_DOOR			
+const	PED_DIE	PEDSTATE_DIE			
+const	PED_DEAD	PEDSTATE_DEAD			
+const	PED_CARJACK	PEDSTATE_CARJACK			
+const	PED_DRAG_FROM_CAR	PEDSTATE_DRAG_FROM_CAR			
+const	PED_ENTER_CAR	PEDSTATE_ENTER_CAR			
+const	PED_STEAL_CAR	PEDSTATE_STEAL_CAR			
+const	PED_EXIT_CAR	PEDSTATE_EXIT_CAR			
+const	PED_ARRESTED	PEDSTATE_ARRESTED			
+enum	PhoneState	ePhoneState			HAND
+const	PHONE_STATE_9	-	9		HAND
+enum	StreamFlags	eStreamingFlags			
+const	STREAMFLAGS_DONT_REMOVE	-	1		HAND
+const	STREAMFLAGS_SCRIPTOWNED	GAME_REQUIRED			
+const	STREAMFLAGS_DEPENDENCY	MISSION_REQUIRED			
+const	STREAMFLAGS_PRIORITY	KEEP_IN_MEMORY			
+enum	eAudioType	eAudioType			
+const	AUDIOTYPE_PHYSICAL	sdk			
+enum	eBlipDisplay	eBlipDisplay			
+const	BLIP_DISPLAY_NEITHER	sdk			
+const	BLIP_DISPLAY_BLIP_ONLY	sdk			
+const	BLIP_DISPLAY_BOTH	sdk			
+enum	eBlipType	eBlipType			
+const	BLIP_NONE	sdk			
+const	BLIP_CAR	sdk			
+const	BLIP_CHAR	sdk			
+const	BLIP_OBJECT	sdk			
+const	BLIP_COORD	sdk			
+enum	eBoatPositions	-	int		HAND
+const	BOAT_POS_FRONTSEAT	-	0		HAND
+enum	eBombType	eBombState			
+const	CARBOMB_TIMED	BOMB_TIMED_NOT_ACTIVATED			
+const	CARBOMB_ONIGNITION	BOMB_IGNITION			
+const	CARBOMB_REMOTE	BOMB_STICKY			
+const	CARBOMB_TIMEDACTIVE	BOMB_TIMED_ACTIVATED			
+enum	eCarDrivingStyle	eCarDrivingStyle			
+const	DRIVINGSTYLE_STOP_FOR_CARS	sdk			
+const	DRIVINGSTYLE_AVOID_CARS	sdk			
+enum	eCarLock	eDoorLock			
+const	CARLOCK_UNLOCKED	sdk			
+const	CARLOCK_LOCKED	sdk			
+enum	eCarMission	eCarMission			
+const	MISSION_NONE	sdk			
+const	MISSION_CRUISE	sdk			
+const	MISSION_RAMPLAYER_FARAWAY	sdk			
+const	MISSION_BLOCKPLAYER_HANDBRAKESTOP	sdk			
+const	MISSION_GOTOCOORDS	sdk			
+const	MISSION_GOTOCOORDS_STRAIGHT	sdk			
+const	MISSION_GOTOCOORDS_ACCURATE	sdk			
+enum	eCarNodes	eCarNodes			
+const	CAR_BUMP_FRONT	sdk			
+const	CAR_BUMP_REAR	sdk			
+const	CAR_WING_RF	sdk			
+const	CAR_WING_RR	sdk			
+const	CAR_DOOR_RF	sdk			
+const	CAR_DOOR_RR	sdk			
+const	CAR_WING_LF	sdk			
+const	CAR_WING_LR	sdk			
+const	CAR_DOOR_LF	sdk			
+const	CAR_DOOR_LR	sdk			
+const	CAR_BONNET	sdk			
+const	CAR_BOOT	sdk			
+const	CAR_WINDSCREEN	sdk			
+enum	eCarPositions	-	int		HAND
+const	CAR_POS_FRONTSEAT	-	2		HAND
+const	CAR_POS_BACKSEAT	-	3		HAND
+enum	eCarTempAction	eCarTempAction			
+const	TEMPACT_NONE	sdk			
+enum	eCopType	eCopType			
+const	COP_STREET	COP_TYPE_COP			
+const	COP_FBI	COP_TYPE_FBI			
+const	COP_SWAT	COP_TYPE_SWAT			
+const	COP_ARMY	COP_TYPE_ARMY			
+enum	eCrimeType	eCrimeType			
+const	CRIME_NONE	-	0		HAND
+const	CRIME_HIT_COP	-	3		HAND
+const	NUM_CRIME_TYPES	-	17		HAND
+enum	eDoorStatus	eDoorStatus			
+const	DOOR_STATUS_SWINGING	DAMSTATE_OPENED_DAMAGED			
+const	DOOR_STATUS_MISSING	DAMSTATE_NOTPRESENT			
+enum	eDoors	eDoors			
+const	DOOR_BONNET	sdk			
+const	DOOR_BOOT	sdk			
+const	DOOR_FRONT_LEFT	sdk			
+const	DOOR_FRONT_RIGHT	sdk			
+const	DOOR_REAR_LEFT	sdk			
+const	DOOR_REAR_RIGHT	sdk			
+enum	eEntityStatus	eEntityStatus			
+const	STATUS_PLAYER	sdk			
+const	STATUS_SIMPLE	sdk			
+const	STATUS_PHYSICS	sdk			
+const	STATUS_ABANDONED	sdk			
+const	STATUS_WRECKED	sdk			
+const	STATUS_TRAIN_NOT_MOVING	sdk			
+const	STATUS_PLAYER_REMOTE	sdk			
+const	STATUS_PLAYER_DISABLED	sdk			
+enum	eEntityType	eEntityType			
+const	ENTITY_TYPE_BUILDING	sdk			
+const	ENTITY_TYPE_VEHICLE	sdk			
+const	ENTITY_TYPE_PED	sdk			
+const	ENTITY_TYPE_OBJECT	sdk			
+const	ENTITY_TYPE_DUMMY	sdk			
+enum	eEventEntity	eEventEntity			
+const	EVENT_ENTITY_PED	sdk			
+enum	eEventType	eEventType			
+const	EVENT_ASSAULT	sdk			
+const	EVENT_ASSAULT_POLICE	sdk			
+const	EVENT_STEAL_CAR	sdk			
+const	EVENT_HIT_AND_RUN	sdk			
+const	EVENT_HIT_AND_RUN_COP	sdk			
+const	EVENT_SHOOT_PED	sdk			
+const	EVENT_SHOOT_COP	sdk			
+const	EVENT_EXPLOSION	sdk			
+enum	eExplosionType	eExplosionType			
+const	EXPLOSION_GRENADE	sdk			
+const	EXPLOSION_MOLOTOV	sdk			
+const	EXPLOSION_ROCKET	sdk			
+const	EXPLOSION_CAR	EXPLOSION_WEAK_ROCKET			
+const	EXPLOSION_HELI_BOMB	EXPLOSION_OBJECT			
+enum	eGameState	-	int		HAND
+const	GS_PLAYING_GAME	-	9		HAND
+enum	eGarageState	eGarageState			
+const	GS_FULLYCLOSED	GARAGE_STATE_CLOSED			
+const	GS_OPENED	GARAGE_STATE_OPEN			
+const	GS_CLOSING	GARAGE_STATE_CLOSING			
+const	GS_OPENING	GARAGE_STATE_OPENING			
+const	GS_OPENEDCONTAINSCAR	GARAGE_STATE_WAITING_PLAYER_TO_EXIT			
+enum	eGarageType	eGarageType			
+const	GARAGE_NONE	-	0		HAND
+const	GARAGE_BOMBSHOP1	GARAGE_TYPE_STAUNTON_BOMSHOP			
+const	GARAGE_BOMBSHOP2	GARAGE_TYPE_PORTLAND_BOMBSHOP			
+const	GARAGE_BOMBSHOP3	GARAGE_TYPE_SHORESIDE_BOMBSHOP			
+const	GARAGE_RESPRAY	GARAGE_TYPE_PAYNSPRAY			
+const	GARAGE_CRUSHER	GARAGE_TYPE_CRUSHER			
+const	GARAGE_MISSION_KEEPCAR_REMAINCLOSED	GARAGE_TYPE_SALVATORES			
+enum	eLevelName	eLevelName			
+const	LEVEL_GENERIC	GENERIC			
+const	NUM_LEVELS	-	4		HAND
+enum	eLightStatus	eLightStatus			
+const	LIGHT_STATUS_BROKEN	sdk			
+enum	eLights	eLights			
+const	VEHLIGHT_FRONT_LEFT	LIGHT_FRONT_LEFT			
+enum	eMenuScreen	eMenuScreen			
+const	MENUPAGE_CHOOSE_LOAD_SLOT	sdk			
+const	MENUPAGE_NEW_GAME_RELOAD	sdk			
+const	MENUPAGE_LOAD_SLOT_CONFIRM	sdk			
+const	MENUPAGE_LOADING_IN_PROGRESS	sdk			
+const	MENUPAGE_PAUSE_MENU	sdk			
+enum	eMoveState	eMoveState			
+const	PEDMOVE_NONE	sdk			
+const	PEDMOVE_STILL	sdk			
+const	PEDMOVE_WALK	sdk			
+const	PEDMOVE_RUN	sdk			
+const	PEDMOVE_SPRINT	sdk			
+enum	eMusicMode	-	int		HAND
+const	MUSICMODE_FRONTEND	-	0		HAND
+const	MUSICMODE_GAME	-	1		HAND
+const	MUSICMODE_CUTSCENE	-	2		HAND
+enum	eObjective	eObjective			
+const	OBJECTIVE_NONE	sdk			
+const	OBJECTIVE_WAIT_ON_FOOT	sdk			
+const	OBJECTIVE_KILL_CHAR_ON_FOOT	sdk			
+const	OBJECTIVE_KILL_CHAR_ANY_MEANS	sdk			
+const	OBJECTIVE_FLEE_CHAR_ON_FOOT_TILL_SAFE	sdk			
+const	OBJECTIVE_FLEE_CHAR_ON_FOOT_ALWAYS	sdk			
+const	OBJECTIVE_GOTO_CHAR_ON_FOOT	sdk			
+const	OBJECTIVE_FOLLOW_CHAR_IN_FORMATION	sdk			
+const	OBJECTIVE_LEAVE_CAR	sdk			
+const	OBJECTIVE_ENTER_CAR_AS_PASSENGER	sdk			
+const	OBJECTIVE_ENTER_CAR_AS_DRIVER	sdk			
+const	OBJECTIVE_DESTROY_CAR	sdk			
+const	OBJECTIVE_GOTO_AREA_ON_FOOT	sdk			
+const	OBJECTIVE_GUARD_ATTACK	sdk			
+const	OBJECTIVE_SET_LEADER	sdk			
+const	OBJECTIVE_SOLICIT_VEHICLE	sdk			
+const	OBJECTIVE_BUY_ICE_CREAM	sdk			
+const	OBJECTIVE_MUG_CHAR	sdk			
+const	OBJECTIVE_FLEE_CAR	sdk			
+enum	ePanelStatus	ePanelStatus			
+const	PANEL_STATUS_SMASHED1	sdk			
+const	PANEL_STATUS_SMASHED2	sdk			
+enum	ePanels	ePanels			
+const	VEHPANEL_FRONT_RIGHT	WING_FRONT_RIGHT			
+const	VEHBUMPER_FRONT	BUMP_FRONT			
+enum	eParticleObjectState	-	int		HAND
+const	POBJECTSTATE_FREE	-	3		HAND
+enum	eParticleObjectType	eParticleObjectType			
+const	POBJECT_WALL_STEAM_SLOWMOTION	sdk			
+const	POBJECT_DARK_SMOKE	sdk			
+const	POBJECT_FIRE_HYDRANT	sdk			
+const	POBJECT_SMALL_FIRE	sdk			
+const	POBJECT_BIG_FIRE	sdk			
+const	POBJECT_DRY_ICE	sdk			
+const	POBJECT_DRY_ICE_SLOWMOTION	sdk			
+const	POBJECT_SMOKE_TRAIL	sdk			
+const	POBJECT_CATALINAS_SHOTGUNFLASH	sdk			
+enum	ePedPieceTypes	ePedPieceTypes			
+const	PEDPIECE_TORSO	sdk			
+const	PEDPIECE_HEAD	sdk			
+enum	ePedStats	ePedStats			
+enum	ePedType	ePedType			
+const	PEDTYPE_PLAYER2	sdk			
+const	PEDTYPE_CIVMALE	sdk			
+const	PEDTYPE_COP	sdk			
+const	PEDTYPE_GANG6	sdk			
+const	PEDTYPE_EMERGENCY	sdk			
+const	PEDTYPE_FIREMAN	sdk			
+const	PEDTYPE_CRIMINAL	sdk			
+const	PEDTYPE_PROSTITUTE	sdk			
+const	NUM_PEDTYPES	PEDTYPE_UNUSED2			
+enum	ePickupType	ePickupType			
+const	PICKUP_NONE	sdk			
+const	PICKUP_IN_SHOP	sdk			
+const	PICKUP_ON_STREET	sdk			
+const	PICKUP_ONCE	sdk			
+const	PICKUP_ONCE_TIMEOUT	sdk			
+const	PICKUP_COLLECTABLE1	sdk			
+const	PICKUP_IN_SHOP_OUT_OF_STOCK	sdk			
+const	PICKUP_FLOATINGPACKAGE_FLOATING	sdk			
+const	PICKUP_ON_STREET_SLOW	sdk			
+enum	eRadarSprite	eRadarSprite			
+const	RADAR_SPRITE_NONE	sdk			
+const	RADAR_SPRITE_COUNT	sdk			
+enum	eRadioStation	eRadioStations			
+const	NUM_RADIOS	POLICE_RADIO			
+const	RADIO_OFF	sdk			
+enum	eScriptSounds	-	int		HAND
+const	SCRIPT_SOUND_EVIDENCE_PICKUP	-	82		HAND
+const	SCRIPT_SOUND_UNLOAD_GOLD	-	83		HAND
+const	SCRIPT_SOUND_PART_MISSION_COMPLETE	-	94		HAND
+const	SCRIPT_SOUND_RACE_START_3	-	97		HAND
+const	SCRIPT_SOUND_RACE_START_2	-	98		HAND
+const	SCRIPT_SOUND_RACE_START_1	-	99		HAND
+const	SCRIPT_SOUND_RACE_START_GO	-	100		HAND
+enum	eSfxSample	-	int		HAND
+const	NO_SAMPLE	-	3033		HAND
+enum	eSound	-	int		HAND
+const	SOUND_WEAPON_SHOT_FIRED	-	47		HAND
+const	SOUND_RAMPAGE_FAILED	-	91		HAND
+const	SOUND_EVIDENCE_PICKUP	-	94		HAND
+const	SOUND_UNLOAD_GOLD	-	95		HAND
+const	SOUND_PED_DEATH	-	97		HAND
+const	SOUND_PED_DAMAGE	-	98		HAND
+const	SOUND_RACE_START_3	-	139		HAND
+const	SOUND_RACE_START_2	-	140		HAND
+const	SOUND_RACE_START_1	-	141		HAND
+const	SOUND_RACE_START_GO	-	142		HAND
+const	SOUND_PART_MISSION_COMPLETE	-	148		HAND
+const	SOUND_TOTAL_SOUNDS	-	166		HAND
+const	SOUND_NO_SOUND	-	167		HAND
+enum	eStreamedSounds	-	int		HAND
+const	STREAMED_SOUND_ANNOUNCE_COMMERCIAL_OPEN	-	13		HAND
+const	STREAMED_SOUND_ANNOUNCE_SUBURBAN_OPEN	-	14		HAND
+const	STREAMED_SOUND_MISSION_COMPLETED	-	93		HAND
+const	STREAMED_SOUND_GAME_COMPLETED	-	94		HAND
+enum	eVehicleType	eVehicleType			
+const	VEHICLE_TYPE_CAR	VEHICLE_AUTOMOBILE			
+const	VEHICLE_TYPE_BOAT	VEHICLE_BOAT			
+const	VEHICLE_TYPE_TRAIN	VEHICLE_TRAIN			
+const	VEHICLE_TYPE_HELI	VEHICLE_HELI			
+const	VEHICLE_TYPE_PLANE	VEHICLE_PLANE			
+const	VEHICLE_TYPE_BIKE	VEHICLE_BIKE			
+enum	eWaitState	eWaitState			
+const	WAITSTATE_FALSE	sdk			
+const	WAITSTATE_FINISH_FLEE	sdk			
+enum	eWastedBustedState	-	int		HAND
+const	WBSTATE_PLAYING	-	0		HAND
+enum	eWeaponFire	eWeaponFire			
+const	WEAPON_FIRE_MELEE	sdk			
+const	WEAPON_FIRE_INSTANT_HIT	sdk			
+const	WEAPON_FIRE_PROJECTILE	sdk			
+enum	eWeaponState	eWeaponState			
+const	WEAPONSTATE_READY	sdk			
+const	WEAPONSTATE_FIRING	sdk			
+enum	eWeaponType	eWeaponType			
+const	WEAPONTYPE_UNARMED	sdk			
+const	WEAPONTYPE_BASEBALLBAT	sdk			
+const	WEAPONTYPE_COLT45	sdk			
+const	WEAPONTYPE_UZI	sdk			
+const	WEAPONTYPE_AK47	sdk			
+const	WEAPONTYPE_M16	sdk			
+const	WEAPONTYPE_SNIPERRIFLE	sdk			
+const	WEAPONTYPE_ROCKETLAUNCHER	sdk			
+const	WEAPONTYPE_FLAMETHROWER	sdk			
+const	WEAPONTYPE_MOLOTOV	sdk			
+const	WEAPONTYPE_GRENADE	sdk			
+const	WEAPONTYPE_DETONATOR	sdk			
+const	WEAPONTYPE_TOTAL_INVENTORY_WEAPONS	WEAPONTYPE_HELICANNON			
+const	WEAPONTYPE_TOTALWEAPONS	WEAPONTYPE_LAST_WEAPONTYPE			
+const	WEAPONTYPE_RAMMEDBYCAR	sdk			
+const	WEAPONTYPE_RUNOVERBYCAR	sdk			
+const	WEAPONTYPE_EXPLOSION	sdk			
+const	WEAPONTYPE_DROWNING	sdk			
+const	WEAPONTYPE_FALL	sdk			
+const	WEAPONTYPE_UNIDENTIFIED	sdk			
+enum	eZoneType	eZoneType			
+const	ZONE_DEFAULT	sdk			
+enum	tParticleType	tParticleType			
+const	MAX_PARTICLES	-	68		HAND

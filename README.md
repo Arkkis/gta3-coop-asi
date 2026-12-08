@@ -1,0 +1,39 @@
+# GTA III Co-op
+
+Two-player co-op for the original PC version of GTA III, as an ASI plugin. One player hosts and plays the story;
+the other joins and plays in the same world. Works beside other ASI mods (both players need the same mods and settings: the
+game warns and names any that differ).
+
+## Requirements
+
+- **The 1.0 exe** of GTA III: the co-op plugin only knows that build. Steam and other later releases ship a newer exe: downgrade it
+  first. Downgrade guide: [GTA III](https://www.google.com/search?q=gta3+downgrade)
+
+  This project does not distribute game files or exes.
+- **ASI Loader**: download the [Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases) by ThirteenAG.
+  From the release assets, grab `dinput8.dll` and place it in your game's installation root directory (the folder containing the game exe).
+
+## Installation
+
+1. Download `GTA3-Coop-<version>.zip`.
+2. Unzip it into the game folder (the one with the game exe and `dinput8.dll`). It adds a `scripts` folder (created if missing) holding
+   the plugin `coop3.asi` and `coop3.ini.example` beside it; `README.txt`, `LICENSE.txt` and `CHANGELOG.txt` land in the game folder.
+3. Optional: copy `coop3.ini.example` to `coop3.ini` (same folder) to change the keys: `host`, `join`,
+   `online` (F1-F12, a letter or a digit; defaults F9, F10, F11) and `paste` (a letter or digit used with Ctrl; default V).
+
+Both players need the same plugin version, and the same other mods.
+
+## Playing
+
+From the main menu's CO-OP page, or in game: **F9** hosts, **F10** joins the address in `coop.txt`, **F11** hosts online (Ctrl+V pastes an address into
+the join box). The keys can be changed in the ini file.
+
+## Building from source
+
+The shared co-op core is a git submodule at `core/` (repo `gta-coop-core`): clone with it, `git clone --recursive <url of gta3-coop-asi>`
+(after a plain clone: `git submodule update --init`). Build with `core/tools/asi-lock-build.sh release` (clang-cl and the MSVC SDK, see
+`core/AGENTS.md`); the plugin lands in `build-release/coop3.asi`.
+
+## Licence
+
+MIT, see `LICENSE`. GTA III is Rockstar Games' property; this project contains none of its code or files.

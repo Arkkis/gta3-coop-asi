@@ -1,0 +1,40 @@
+kind	name	1.0	1.1	steam	vt	source
+data	CCollision::ms_collisionInMemory	0x8f6250				exe: written by CCollision::LoadCollisionWhenINeedIt (0x40B87B) and CCollision::SortOutCollisionAfterLoad (0x40B951), read by CCollision::Update (0x40B4B8), all plugin-sdk functions: the level whose collision is loaded
+data	CGarages::bCamShouldBeOutisde	0x95cdb2				sdk=CGarages::bCamShouldBeOutside
+fn	CHud::SetHelpMessage	0x5051e0				sdk plugin_III/game_III/CHud.cpp:80
+fn	CMenuManager::DoSettingsBeforeStartingAGame	0x48ab40				sdk plugin_III/game_III/CMenuManager.cpp:69
+fn	CMenuManager::RequestFrontEndStartUp	0x488770				sdk plugin_III/game_III/CMenuManager.cpp:161
+data	CMenuManager::m_PrefsFrameLimiter	0x5f2e60				sdk=CMenuManager::m_bPrefsFrameLimiter
+data	CMenuManager::m_PrefsLOD	0x8f42c4				sdk=CMenuManager::m_fPrefsLOD
+data	CMenuManager::m_PrefsUseWideScreen	0x95cd23				sdk=CMenuManager::m_bPrefsUseWideScreen
+data	CModelInfo::ms_modelInfoPtrs	0x83d408				sdk plugin_III/game_III/CModelInfo.h:27
+data	CPhoneInfo::bDisplayingPhoneMessage	0x6283ac				sdk=bDisplayingPhoneMessage
+data	CPhoneInfo::bPickingUpPhone	0x6283b4				sdk=bPickingUpPhone
+fn	CPlane::CreateIncomingCesna	0x54e000				sdk=CreateIncomingCesna
+data	CRenderer::ms_lodDistScale	0x5f726c				sdk plugin_III/game_III/CRenderer.cpp:11
+data	CStats::BestTimeBombDefusal	0x880e24				sdk=CStats::TimeTakenDefuseMission
+fn	CStreaming::HasModelLoaded	0x54a5f0				exe: cdecl (id): returns byte [0x6C7090 + id*20] == 1, the load state of CStreaming::ms_aInfoForModel[id] (plugin-sdk 0x6C7088, 20-byte entries); called by CHeli::UpdateHelis
+data	CTheScripts::BuildingSwapArray	0x880e30				exe: cleared in 12-byte steps by CTheScripts::Init (plugin-sdk); searched and filled by 0x44FBD0, which the SWAP_NEAREST_BUILDING_MODEL case (0x44E461) of ProcessCommands900To999 calls at 0x44E732
+data	CTheScripts::MultiScriptArray	0x6f0558				exe: the LOAD_AND_LAUNCH_MISSION_INTERNAL case (0x588DE0) reads entry ScriptParams[0] (plugin-sdk) as the offset it reads the mission from main.scm at (CFileMgr::OpenFile); cleared by CTheScripts::Init
+data	CTheScripts::NumberOfIntroRectanglesThisFrame	0x95cc32				sdk plugin_III/game_III/CTheScripts.cpp:39
+fn	CTheZones::FindSmallestZonePositionType	0x4b6790				sdk plugin_III/game_III/CTheZones.cpp:26
+fn	CTheZones::FindZoneForPoint	0x4b8430				sdk plugin_III/game_III/CTheZones.cpp:92
+fn	CTheZones::GetLevelFromPosition	0x4b6910				sdk plugin_III/game_III/CTheZones.cpp:46
+data	CTheZones::m_CurrLevel	0x8f2bc8				exe: written by 0x4B61D0 (called from CGame::Process at 0x48C8C8) with CTheZones::GetLevelFromPosition (plugin-sdk 0x4B6910) of FindPlayerCoors; read by CStreaming::RequestSubway and CCollision::Update (plugin-sdk)
+fn	CVehicleModelInfo::SetComponentsToUse	0x427820				sdk=CStoredCar::SetExtras
+fn	CWaterLevel::GetWaterLevelNoWaves	0x555440				exe: cdecl (x, y, z, float *out): grid byte at 0x775058 (128 per row) from x and y, 0x80 = no water (returns false), else *out = the height table 0x665488[byte], no wave term; called by CPed::PlacePedOnDryLand and CWorld::RepositionOneObject (plugin-sdk)
+data	MI_BODYCAST	0x5f5b50				exe: 0x48F030 (called by CFileLoader::LoadObject, plugin-sdk) stores here (0x490807) the index of the model whose name equals "bodycast" (string 0x5F62C8)
+data	MI_BULLION	0x5f5a9c				exe: 0x48F030 (called by CFileLoader::LoadObject, plugin-sdk) stores here (0x48FF97) the index of the model whose name equals "bullion" (string 0x5F6068)
+data	MI_MAGNET	0x5f5b34				exe: 0x48F030 (called by CFileLoader::LoadObject, plugin-sdk) stores here (0x4906B7) the index of the model whose name equals "magnet" (string 0x5F626C)
+data	MI_MONEY	0x5f5a08				exe: 0x48F030 (called by CFileLoader::LoadObject, plugin-sdk) stores here (0x48F8A7) the index of the model whose name equals "Money" (string 0x5F5E14)
+data	MI_PICKUP_ADRENALINE	0x5f5b10				exe: 0x48F030 (called by CFileLoader::LoadObject, plugin-sdk) stores here (0x490507) the index of the model whose name equals "adrenaline" (string 0x5F6208)
+data	MI_PICKUP_BODYARMOUR	0x5f5b14				exe: 0x48F030 (called by CFileLoader::LoadObject, plugin-sdk) stores here (0x490537) the index of the model whose name equals "bodyarmour" (string 0x5F6214)
+data	MI_PICKUP_BRIBE	0x5f5b24				exe: 0x48F030 (called by CFileLoader::LoadObject, plugin-sdk) stores here (0x4905F7) the index of the model whose name equals "bribe" (string 0x5F6238)
+data	MI_PICKUP_HEALTH	0x5f5b1c				exe: 0x48F030 (called by CFileLoader::LoadObject, plugin-sdk) stores here (0x490597) the index of the model whose name equals "health" (string 0x5F6228)
+data	MusicManager	0x8f3964				sdk=gMusicManager
+fn	RpClumpForAllAtomics	0x59edd0				sdk plugin_III/game_III/RenderWare.cpp:1434
+fn	RwFrameGetLTM	0x5a1ce0				sdk plugin_III/game_III/RenderWare.cpp:1056
+fn	RwV3dTransformPoints	0x5a37d0				sdk plugin_III/game_III/RenderWare.cpp:265
+data	ScriptParams	0x6ed460				sdk=CTheScripts::ScriptParams
+data	gGameState	0x8f5838				sdk plugin_III/game_III/CGame.cpp:20
+data	gPObjectArray	0x62a58c				exe: CParticleObject::Initialise and CParticleObject::RemoveAllParticleObjects (plugin-sdk) link the free list through the array at this address
