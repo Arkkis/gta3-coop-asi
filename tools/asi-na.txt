@@ -3,7 +3,7 @@ aim_guest	avatar aim 1 .*pointed 1	free aim
 aim_host	test aim: aiming 1	free aim
 aim_host	avatar aim 1 .*pointed 1	free aim
 radio_in_step	radio 3 (in step with the host|re-seeked by -?[0-9]+ ms)	test games run without sound: no stream plays, there is no position to compare
-pop_islands_apart	pop: density .*; host 60 m [0-9]+, 120 m ([3-9]|[1-9][0-9]); guest 60 m [0-9]+, 120 m ([3-9]|[1-9][0-9])\), cars [0-9]+ \(host 60 m [0-9]+, 120 m ([2-9]|[1-9][0-9]); guest 60 m [0-9]+, 120 m ([2-9]|[1-9][0-9])\).*players [0-9]{3,4} m apart, linked 1	the original keeps one island's collision in memory and deletes peds and cars standing on the others (CPopulation::MoveCarsAndPedsOutOfAbandonedZones): no street life around a guest on another island
+pop_islands_apart	pop: peds [0-9]+ .*; host 60 m [0-9]+, 120 m ([3-9]|[1-9][0-9]); guest 60 m [0-9]+, 120 m ([3-9]|[1-9][0-9])\), cars [0-9]+ \(host 60 m [0-9]+, 120 m ([2-9]|[1-9][0-9]); guest 60 m [0-9]+, 120 m ([2-9]|[1-9][0-9])\).*players [0-9]{3,4} m apart, linked 1	the original keeps one island's collision in memory and deletes peds and cars standing on the others (CPopulation::MoveCarsAndPedsOutOfAbandonedZones): no street life around a guest on another island
 pausemenu_shot	frame dumped	screen capture is OpenGL test tooling (it reads the GL framebuffer); the exe draws with Direct3D 8
 pausemenu_coop_shot	frame dumped	screen capture: the exe draws with Direct3D 8
 tank_mouse	turret (0\.[1-9]|[1-9])|own car .* turret	the mouse turning the turret needs a free camera; the exe turns it with the keys

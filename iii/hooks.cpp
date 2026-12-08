@@ -391,7 +391,7 @@ ExitHeldHook(CPad *p)
 void GameTextOwnerHooks(void);	// below
 void GameReplayHooks(void);	// ui.cpp
 void GameMenuPageHooks(void);	// ui.cpp: the CO-OP menu page
-void GameParityHooks(void);	// parity.cpp
+void GameSyncHooks(void);	// sync.cpp
 static bool __fastcall DriverLeansHook(CPed *p) { return p->IsPlayer() || CCoop::IsProxy(p); }
 static void __fastcall AutoControlHook(CVehicle *v)
 {
@@ -673,103 +673,6 @@ static __declspec(naked) void PoliceCarStub(void) { __asm {
 	add esp, 4
 	popad
 	ret } }
-// --- the guest's flamethrower (CShotInfo::Update, 0x55BFF0): a host ped's copy it reaches is set alight by the host (CCoop::GuestFlame
-// sends it), not here: fireproof for the update. gaShotInfo 0x64F0D0, 100 of 0x2C: start +4, radius +0x1C, source +0x20, in use +0x28
-extern bool coopAudit;
-uint32 NowMs(void);
-typedef void (__cdecl *ShotFn)(void);
-static ShotFn shotUpdate;
-#define COOP_SPARED_MAX 64	// peds a blast spares at once (the guest's flame-proof ones)
-static void __cdecl ShotHook(void)
-{
-	static CPed *spared[COOP_SPARED_MAX];
-	static bool wasProof[COOP_SPARED_MAX];
-	int n = 0;
-	CPed *me = CCoop::IsGuest() ? FindPlayerPed() : nil;
-	for(int i = 0; me && i < 100; i++){
-		char *shot = (char *)ADDR_gaShotInfo + i*0x2C;	// gaShotInfo
-		if(!shot[0x28] || *(CEntity **)(shot + 0x20) != me) continue;
-		CVector start = *(CVector *)(shot + 4);
-		float radius = *(float *)(shot + 0x1C);
-		if(radius < 1.0f) radius = 1.0f;
-		CPedPool *pool = CPools::GetPedPool();
-		for(int j = pool->GetSize() - 1; j >= 0 && n < COOP_SPARED_MAX; j--){
-			CPed *p = pool->GetSlot(j);
-			// (a mirror may be fireproof already: GuestFlame first)
-			if(!p || p == me || (p->GetPosition() - start).MagnitudeSqr() > 15.0f*15.0f) continue;
-			bool spareDone = false;
-			for(int k = 0; k < n; k++) spareDone |= spared[k] == p;
-			if(spareDone) continue;
-			if(CCoop::GuestFlame(p, me, (p->GetPosition() - start).MagnitudeSqr() < radius)){
-				wasProof[n] = p->bFireProof;
-				p->bFireProof = true;
-				spared[n++] = p;
-			}
-		}
-	}
-	// gaShotInfo
-	if(coopAudit && me){
-		static uint32 said;
-		int mine = 0;
-		for(int i = 0; i < 100; i++){
-			char *shot = (char *)ADDR_gaShotInfo + i*0x2C;
-			mine += shot[0x28] && *(CEntity **)(shot + 0x20) == me;
-		}
-		if(mine && CoopEveryAt(NowMs(), said, 500)){
-			printf("[COOP] AUDIT flame: %d shot(s) of mine, %d mirror ped(s) handed to the host\n", mine, n);
-		}
-	}
-	shotUpdate();
-	for(int i = 0; i < n; i++) spared[i]->bFireProof = wasProof[i];
-}
-// --- contacts neither side's physics should take (CCoop::SkipContact in CPhysical: the host's copy of the guest's car is drawn in the
-// past; on the guest two things placed from the host). B's bUsesCollision test (+0x51 bit 0) in ProcessCollisionSectorList_SimpleCar
-// (0x49E8A2, A at [esp+4], B in ebx, next at 0x49F710) and ProcessCollisionSectorList (0x49B705, A in ebx, B in ecx, next at 0x49D898)
-static bool __cdecl ContactOff(CEntity *a, CEntity *b) { return !(((uint8 *)b)[0x51] & 1) || CCoop::SkipContact(a, b); }
-static __declspec(naked) void SimpleContactStub(void) { __asm {
-	pushad
-	push ebx
-	push dword ptr [esp+0x2C]	// A: [esp+4] at the site, past the return address, pushad and B
-	call ContactOff
-	add esp, 8
-	test al, al
-	popad
-	jz on
-	add esp, 4
-	push SITE_CPhysical_ProcessCollisionSectorList_SimpleCar_plusF80	// in CPhysical::ProcessCollisionSectorList_SimpleCar (0x49E790)+0xF80
-on:	ret } }
-static __declspec(naked) void ListContactStub(void) { __asm {
-	pushad
-	push ecx	// B
-	push ebx	// A
-	call ContactOff
-	add esp, 8
-	test al, al
-	popad
-	jz on
-	add esp, 4
-	push SITE_CPhysical_ProcessCollisionSectorList_plus2278	// in CPhysical::ProcessCollisionSectorList (0x49B620)+0x2278
-on:	ret } }
-// --- the guest's kills (CDarkel::RegisterKillByPlayer, 0x420F60): a rampage counts it, the host's stats do not (they are the guest's own)
-typedef void (__cdecl *KillFn)(CPed *, int, int);
-static KillFn killOrig;
-static void __cdecl KillHook(CPed *victim, int weapon, int headshot)
-{
-	// CStats
-	int32 *const people = (int32 *)0x8F1B7C, *const types = (int32 *)0x880DBC, *const heads = (int32 *)0x8F647C,
-		*const since = (int32 *)0x8F2C8C;
-	// PedsKilledOfThisType[NUM_PEDTYPES]
-	int32 p = *people, h = *heads, s = *since, t[23];
-	memcpy(t, types, sizeof(t));
-	if(CCoop::IsProxy(victim)) return;	// the other player's avatar is not a kill here (BlowUpCar: its player dies in its own game)
-	killOrig(victim, weapon, headshot);
-	if(CCoop::CreditGuestKill(victim, (headshot & 0xFF) != 0)){
-		*people = p;
-		*heads = h;
-		*since = s;
-		memcpy(types, t, sizeof(t));
-	}
-}
 static VehFn driveBy;
 // The exe's drive-by is the driver's alone. The shooter is the local player in any seat (CCoop::DriveByShooter): a passenger takes
 // the driver's place for the call and leans out of its own side only (rear left: left; the others: right); a driver with the other
@@ -837,7 +740,7 @@ static CPed *SameTypeAvatar(CEntity *shooter, CEntity *victim)
 	if(!shooter || !victim || shooter == victim || !shooter->IsPed() || !victim->IsPed() || !CCoop::IsProxy((CPed *)victim)) return nil;
 	return ((CPed *)shooter)->m_nPedType == ((CPed *)victim)->m_nPedType ? (CPed *)victim : nil;
 }
-CEntity *impactShooter;	// the shooter of the DoBulletImpact running (parity.cpp: a shot object)
+CEntity *impactShooter;	// the shooter of the DoBulletImpact running (sync.cpp: a shot object)
 static bool __fastcall ImpactHook(CWeapon *w, void *, CEntity *shooter, CEntity *victim, CVector *src, CVector *tgt, void *point, float ax,
 	float ay)
 {
@@ -1061,44 +964,6 @@ GameStartupEngineHooks(void)
 	patch::End();
 }
 
-// --- windows (CGlass: WindowRespondsToCollision, ...SoftCollision, WasGlassHitByBullet, WindowRespondsToExplosion): one the guest
-// cracks or breaks goes on the host too (CCoop::GlassChanged). The flags are compared around the outermost call (a bullet that breaks calls
-// the collision one)
-static int glassDepth;
-struct GlassWas { bool on, broken, cracked; };
-static GlassWas GlassBefore(CEntity *e)
-{
-	GlassWas w = {};
-	if(e && e->IsObject()){
-		w.on = true;
-		w.broken = ((CObject *)e)->bGlassBroken;
-		w.cracked = ((CObject *)e)->bGlassCracked;
-	}
-	glassDepth++;
-	return w;
-}
-static void GlassAfter(CEntity *e, const GlassWas &w, const CVector &pt)
-{
-	if(--glassDepth > 0 || !w.on) return;
-	CObject *o = (CObject *)e;
-	if(!w.broken && o->bGlassBroken) CCoop::GlassChanged(e, 2, pt);
-	else if(!w.cracked && o->bGlassCracked) CCoop::GlassChanged(e, 1, pt);
-}
-typedef void (__cdecl *GlassCollFn)(CEntity *, float, float, float, float, float, float, float, int);
-static GlassCollFn glassColl;
-typedef void (__cdecl *GlassSoftFn)(CEntity *, float);
-static GlassSoftFn glassSoft;
-typedef void (__cdecl *GlassPointFn)(CEntity *, float, float, float);
-static GlassPointFn glassBullet, glassBlast;
-static void __cdecl GlassCollHook(CEntity *e, float amount, float sx, float sy, float sz, float px, float py, float pz, int expl)
-{ GlassWas w = GlassBefore(e); glassColl(e, amount, sx, sy, sz, px, py, pz, expl); GlassAfter(e, w, CVector(px, py, pz)); }
-static void __cdecl GlassSoftHook(CEntity *e, float amount)
-{ GlassWas w = GlassBefore(e); glassSoft(e, amount); GlassAfter(e, w, e->GetPosition()); }
-static void __cdecl GlassBulletHook(CEntity *e, float x, float y, float z)
-{ GlassWas w = GlassBefore(e); glassBullet(e, x, y, z); GlassAfter(e, w, CVector(x, y, z)); }
-static void __cdecl GlassBlastHook(CEntity *e, float x, float y, float z)
-{ GlassWas w = GlassBefore(e); glassBlast(e, x, y, z); GlassAfter(e, w, CVector(x, y, z)); }
-
 // The rest, one feature each: a feature another mod's patches are in the way of is off, and the game runs on without it.
 // Placed at the first CGame::Process (game.cpp), after every plugin's DllMain.
 // help text and radar blips go to the screen of the player they are for
@@ -1117,7 +982,7 @@ ScreenSideHooks(void)
 	patch::End();
 }
 
-// the avatar's shots, the guest's crimes, a warp's held exit key, the guest's blasts and kills, windows it breaks
+// the avatar's shots, the guest's crimes, a warp's held exit key, the guest's blasts (kills and windows: sync.cpp)
 static void
 GuestCreditHooks(void)
 {
@@ -1147,21 +1012,9 @@ GuestCreditHooks(void)
 	triggerExpl = (TriggerExplFn)patch::Call(SITE_TriggerExplHook_call_559FD3, TriggerExplHook);
 	patch::Call(SITE_TriggerExplHook_call_55A185, TriggerExplHook);
 	patch::End();
-	// CDarkel::RegisterKillByPlayer
-	patch::Begin("the guest's kills");
-	killOrig = (KillFn)patch::Hook(FN_CDarkel_RegisterKillByPlayer, KillHook, 8);
-	patch::End();
-	patch::Begin("windows the guest breaks");
-	// 0x503F10 CGlass::WindowRespondsToCollision; 0x504630 CGlass::WindowRespondsToSoftCollision
-	glassColl = (GlassCollFn)patch::Hook(FN_CGlass_WindowRespondsToCollision, GlassCollHook, 9);
-	glassSoft = (GlassSoftFn)patch::Hook(FN_CGlass_WindowRespondsToSoftCollision, GlassSoftHook, 10);
-	// 0x504670 CGlass::WasGlassHitByBullet; 0x504790 CGlass::WindowRespondsToExplosion
-	glassBullet = (GlassPointFn)patch::Hook(FN_CGlass_WasGlassHitByBullet, GlassBulletHook, 5);
-	glassBlast = (GlassPointFn)patch::Hook(FN_CGlass_WindowRespondsToExplosion, GlassBlastHook, 7);
-	patch::End();
 }
 
-// pickups, contacts the other side decides, the avatar's bullets on helis, the flamethrower
+// pickups, the avatar's bullets on helis (contacts, the flamethrower: sync.cpp)
 static void
 WorldSideHooks(void)
 {
@@ -1171,12 +1024,6 @@ WorldSideHooks(void)
 	pickupUpdate[0] = (PickupFn)patch::Call(SITE_PickupHook0_call, PickupHook0);
 	pickupUpdate[1] = (PickupFn)patch::Call(SITE_PickupHook1_call, PickupHook1);
 	patch::End();
-	patch::Begin("contacts the other side decides");
-	// in CPhysical::ProcessCollisionSectorList_SimpleCar (0x49E790)+0x112
-	patch::CallAt(SITE_SimpleContactStub_call, SimpleContactStub, "\x8A\x43\x51\x24\x01\x0F\x84\x63\x0E\x00\x00", 11);
-	// in CPhysical::ProcessCollisionSectorList (0x49B620)+0xE5
-	patch::CallAt(SITE_ListContactStub_call, ListContactStub, "\x8A\x51\x51\x80\xE2\x01\x0F\x84\x87\x21\x00\x00", 12);
-	patch::End();
 	patch::Begin("the avatar's bullets on helis");
 	// 0x55D93F call to CHeli::TestBulletCollision in 0x55D3D0+0x56F (an unnamed function a table points to); 0x55DB0F call to
 	// CHeli::TestBulletCollision in 0x55D3D0+0x73F (an unnamed function a table points to); 0x56233D call to CHeli::TestBulletCollision in
@@ -1184,9 +1031,6 @@ WorldSideHooks(void)
 	heliBullet = (HeliBulletFn)patch::Call(SITE_HeliBulletHook_call_55D93F, HeliBulletHook);
 	patch::Call(SITE_HeliBulletHook_call_55DB0F, HeliBulletHook);
 	patch::Call(SITE_HeliBulletHook_call_56233D, HeliBulletHook);
-	patch::End();
-	patch::Begin("flamethrower");
-	shotUpdate = (ShotFn)patch::Hook(FN_CShotInfo_Update, ShotHook, 7);	// CShotInfo::Update
 	patch::End();
 }
 
@@ -1263,7 +1107,7 @@ GameOptionalEngineHooks(void)
 	GameVehHooks();
 	GameTextOwnerHooks();
 	GameReplayHooks();
-	GameParityHooks();
+	GameSyncHooks();
 	GameMenuPageHooks();
 }
 

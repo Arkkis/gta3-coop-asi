@@ -91,7 +91,6 @@ struct CGeneral;
 struct CGlass;
 struct CHeli;
 struct CHud;
-struct CIniFile;
 struct CKeyboardState;
 struct CMatrix;
 struct CMenuManager;
@@ -860,7 +859,6 @@ struct CCarCtrl {
 	};
 	static float &CarDensityMultiplier;
 	static unsigned int &LastTimeLawEnforcerCreated;
-	static int &MaxNumberOfCarsInUse;
 	static int &NumLawEnforcerCars;
 	static int &NumParkedCars;
 	static int &NumRandomCars;
@@ -1632,15 +1630,6 @@ struct CHud {
 	CHud() {}
 };
 
-struct CIniFile {
-	union {
-		char _size[0x1];
-	};
-	static float &CarNumberMultiplier;
-	static float &PedNumberMultiplier;
-	CIniFile() {}
-};
-
 struct CKeyboardState {
 	union {
 		char _size[0x270];
@@ -2079,7 +2068,6 @@ struct CPopulation {
 	union {
 		char _size[0x1];
 	};
-	static int &MaxNumberOfPedsInUse;
 	static unsigned int &ms_nNumCop;
 	static unsigned int &ms_nTotalMissionPeds;
 	static auto AddPed(ePedType, unsigned int, const CVector &) -> CPed *;
@@ -3449,7 +3437,6 @@ static_assert(offsetof(CHeli, m_nHeliStatus) == 0x2A8, "CHeli::m_nHeliStatus");
 static_assert(offsetof(CHeli, m_nBulletDamage) == 0x308, "CHeli::m_nBulletDamage");
 static_assert(sizeof(CHeli) == 0x33C, "CHeli");
 static_assert(sizeof(CHud) == 0x1, "CHud");
-static_assert(sizeof(CIniFile) == 0x1, "CIniFile");
 static_assert(offsetof(CKeyboardState, F) == 0x0, "CKeyboardState::F");
 static_assert(offsetof(CKeyboardState, FKeys) == 0x0, "CKeyboardState::FKeys");
 static_assert(offsetof(CKeyboardState, VK_KEYS) == 0x18, "CKeyboardState::VK_KEYS");
@@ -3946,7 +3933,6 @@ inline void CCamera::TakeControlNoEntity(const CVector &pos, short typeOfSwitch,
 inline void CCarAI::AddPoliceCarOccupants(CVehicle *vehicle) { return AsiFn<void (__cdecl *)(CVehicle *)>(A3(0x415c60, 0x415c60, 0x415c60))(vehicle); }
 inline float &CCarCtrl::CarDensityMultiplier = *(float *)A3(0x5ec8b4, 0x5ec8b4, 0x5f98b4);
 inline unsigned int &CCarCtrl::LastTimeLawEnforcerCreated = *(unsigned int *)A3(0x8f5ff0, 0x8f60a4, 0x9061e4);
-inline int &CCarCtrl::MaxNumberOfCarsInUse = *(int *)A3(0x5ec8b8, 0x5ec8b8, 0x5f98b8);
 inline int &CCarCtrl::NumLawEnforcerCars = *(int *)A3(0x8f1b38, 0x8f1bec, 0x901d2c);
 inline int &CCarCtrl::NumParkedCars = *(int *)A3(0x8f29e0, 0x8f2a94, 0x902bd4);
 inline int &CCarCtrl::NumRandomCars = *(int *)A3(0x943118, 0x9432d0, 0x953410);
@@ -4134,8 +4120,6 @@ inline wchar (&CHud::m_HelpMessage)[256] = *(wchar (*)[256])A3(0x86b888, 0, 0);
 inline bool &CHud::m_HelpMessageQuick = *(bool *)A3(0x95ccf7, 0, 0);
 inline int16 &CHud::m_ItemToFlash = *(int16 *)A3(0x95cc82, 0, 0);
 inline void CHud::SetHelpMessage(wchar *message, bool quick) { return AsiFn<void (__cdecl *)(wchar *, bool)>(A3(0x5051e0, 0, 0))(message, quick); }
-inline float &CIniFile::CarNumberMultiplier = *(float *)A3(0x6182f8, 0x6179c0, 0x6247c8);
-inline float &CIniFile::PedNumberMultiplier = *(float *)A3(0x6182f4, 0x6179bc, 0x6247c4);
 inline int8 &CMenuManager::m_PrefsFrameLimiter = *(int8 *)A3(0x5f2e60, 0, 0);
 inline float &CMenuManager::m_PrefsLOD = *(float *)A3(0x8f42c4, 0, 0);
 inline int8 &CMenuManager::m_PrefsUseWideScreen = *(int8 *)A3(0x95cd23, 0, 0);
@@ -4226,7 +4210,6 @@ inline int CPools::GetPedRef(CPed *ped) { return AsiFn<int (__cdecl *)(CPed *)>(
 inline CVehicle *CPools::GetVehicle(int handle) { return AsiFn<CVehicle *(__cdecl *)(int)>(A3(0x4a1ae0, 0x4a1bd0, 0x4a1b60))(handle); }
 inline CPool<CVehicle, CAutomobile> *CPools::GetVehiclePool() { return AsiFn<CPool<CVehicle, CAutomobile> *(__cdecl *)()>(A3(0x545300, 0x545540, 0x5454f0))(); }
 inline int CPools::GetVehicleRef(CVehicle *vehicle) { return AsiFn<int (__cdecl *)(CVehicle *)>(A3(0x4a1ac0, 0x4a1bb0, 0x4a1b40))(vehicle); }
-inline int &CPopulation::MaxNumberOfPedsInUse = *(int *)A3(0x5fa574, 0x5fa35c, 0x607354);
 inline unsigned int &CPopulation::ms_nNumCop = *(unsigned int *)A3(0x885afc, 0x885aac, 0x895bec);
 inline unsigned int &CPopulation::ms_nTotalMissionPeds = *(unsigned int *)A3(0x8f5f70, 0x8f6024, 0x906164);
 inline CPed *CPopulation::AddPed(ePedType pedType, unsigned int modelIndexOrCopType, const CVector &coors) { return AsiFn<CPed *(__cdecl *)(ePedType, unsigned int, const CVector &)>(A3(0x4f5280, 0x4f5330, 0x4f52c0))(pedType, modelIndexOrCopType, coors); }
@@ -4262,7 +4245,7 @@ inline CVector (&CRestart::PoliceRestartPoints)[8] = *(CVector (*)[8])A3(0x84622
 inline void CRestart::CancelOverrideRestart() { return AsiFn<void (__cdecl *)()>(A3(0x4366f0, 0x4366f0, 0x4366f0))(); }
 inline void CRestart::OverrideNextRestart(const CVector &pos, float heading) { return AsiFn<void (__cdecl *)(const CVector &, float)>(A3(0x4366c0, 0x4366c0, 0x4366c0))(pos, heading); }
 inline void CRubbish::SetVisibility(bool visible) { return AsiFn<void (__cdecl *)(bool)>(A3(0x512aa0, 0x512cb0, 0x512c40))(visible); }
-inline CoopScriptState &CRunningScript::Asi_m_coop() const { return AsiSide<CoopScriptState, 407>(this); }
+inline CoopScriptState &CRunningScript::Asi_m_coop() const { return AsiSide<CoopScriptState, 403>(this); }
 inline void CRunningScript::CollectParameters(unsigned int *arg0, short count) { return (this->*AsiFn<void (CRunningScript::*)(unsigned int *, short)>(A3(0x4382e0, 0, 0)))(arg0, count); }
 inline char CRunningScript::ProcessOneCommand() { return (this->*AsiFn<char (CRunningScript::*)()>(A3(0x439500, 0, 0)))(); }
 inline void CShadows::StoreShadowToBeRendered(unsigned char shadowTextureType, CVector *posn, float frontX, float frontY, float sideX, float sideY, short intensity, unsigned char red, unsigned char green, unsigned char blue) { return AsiFn<void (__cdecl *)(unsigned char, CVector *, float, float, float, float, short, unsigned char, unsigned char, unsigned char)>(A3(0x513550, 0, 0))(shadowTextureType, posn, frontX, frontY, sideX, sideY, intensity, red, green, blue); }

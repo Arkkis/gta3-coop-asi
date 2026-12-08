@@ -264,14 +264,8 @@ static bool Street(void) { return !CCoop::IsGuest() && !CCoop::IsQuiet(); }
 		/* a call in CGame::Process (the macro names it) */ \
 	X(Collision, SITE_CGame_Process_Collision_call, orig(); CollisionHere();) /* call to CCollision::Update in CGame::Process */ \
 	X(Helis, SITE_CGame_Process_Helis_call, if(!CCoop::IsGuest()) orig();) /* call to CHeli::UpdateHelis in CGame::Process */ \
-	X(Population, SITE_CGame_Process_Population_call, if(Street()){ \
-		float &dn = *(float *)ADDR_CPopulation_PedDensityMultiplier; \
-		int32 &mx = *(int32 *)ADDR_CPopulation_MaxNumberOfPedsInUse; \
-		float d = dn; \
-		int32 m = mx; \
-		/* PedDensityMultiplier, MaxNumberOfPedsInUse: a fixed density while linked (Population.cpp) */ \
-		if(CCoop::IsLinked()){ dn = d * CCoop::PedDensity(); mx = (int32)(m * CCoop::PedDensity()); } \
-		orig(); if(CCoop::PassBegin()){ orig(); CCoop::PassEnd(); } dn = d; mx = m; } else ManageObjects();) \
+	X(Population, SITE_CGame_Process_Population_call, if(Street()){ orig(); if(CCoop::PassBegin()){ orig(); CCoop::PassEnd(); } } \
+		else ManageObjects();) \
 	X(CarGens, SITE_CGame_Process_CarGens_call, if(Street()){ orig(); if(CCoop::PassBegin()){ /* call to CTheCarGenerators::Process in CGame::Process */ \
 		uint8 &counter = *(uint8 *)0x95CDAF, &close = *(uint8 *)0x95CDC6, c = counter, e = close; \
 		/* ProcessCounter, GenerateEvenIfPlayerIsCloseCounter: the pass takes the same quarter as the host's call */ \

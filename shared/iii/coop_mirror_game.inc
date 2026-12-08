@@ -1,4 +1,4 @@
-// GTA III's part of coop_mirror.cpp, included at its end (it sees that file's statics; prototypes in its prototype block)
+// GTA III's part of coop_mirror.cpp, included by coop_mirror_game.cpp
 
 // RC cars, one per player (RC Toyz' four missions RC1..RC4, Toyminator HOOD2). The host's script gives the host an RC Bandit
 // (GIVE_REMOTE_CONTROLLED_CAR_TO_PLAYER -> CRemote::GivePlayerRemoteControlledCar -> RcGive): the host makes a second one 4 m beside it and tells

@@ -1,4 +1,4 @@
-// GTA III only parts of the test hooks (cooptest.inc includes this before its testHooks table)
+// GTA III only parts of the test hooks (cooptest_game.h includes this, so cooptest_hooks.cpp compiles it before its tables)
 }	// (out of namespace CoopTest for the headers)
 #include "Plane.h"
 #include "Train.h"
@@ -476,7 +476,7 @@ Step_synced(CPed *me, const char *verb, char *args)
 
 
 // the mission's plane, not one of the sky's ambient ones (the pool holds several of that model)
-static bool
+bool
 GameShootPlane(CPed *me, char *args, CVector &at, float &dist)
 {
 		// shoot:plane:wait waits for the plane, then fires every 400 ms until it is no longer flying (25 s): one blast aimed at where the
@@ -539,9 +539,9 @@ GameShootPlane(CPed *me, char *args, CVector &at, float &dist)
 	return true;
 }
 
-static bool GamePlaneRocketTest(CVector *at) { return CPlane::TestRocketCollision(at); }
+bool GamePlaneRocketTest(CVector *at) { return CPlane::TestRocketCollision(at); }
 
-static void
+void
 GameShotFired(bool heli, char *args)
 {
 	shootWatchUntil = NowMs() + 20000;
@@ -553,7 +553,7 @@ GameShotFired(bool heli, char *args)
 	}
 }
 
-static void
+void
 GameTestWatch(void)
 {
 	// after shoot:, the drug plane's status changes (its crash is frame-counted in CPlane::ProcessControl)
@@ -663,7 +663,7 @@ GameTestWatch(void)
 	}
 }
 
-static bool
+bool
 GameSpotFix(const char *name, CVector &to)
 {
 	if(strcmp(name, "station0")) return false;
@@ -671,16 +671,16 @@ GameSpotFix(const char *name, CVector &to)
 	return true;	// the platform's edge reads as the street under it
 }
 
-static void GameDropMissionCleanup(void) {}
+void GameDropMissionCleanup(void) {}
 
-static int
+int
 GameTestCivModel(void)
 {
 	CStreaming::RequestSpecialChar(0, "eight", 0);
 	return MI_SPECIAL01;
 }
 
-static void
+void
 GameGarageShape(CGarage &g, CVector2D &mid, CVector2D &along, float &l1, float &l2)	// III garages are axis-aligned boxes
 {
 	mid = CVector2D((g.m_fX1 + g.m_fX2)/2, (g.m_fY1 + g.m_fY2)/2);
@@ -689,8 +689,8 @@ GameGarageShape(CGarage &g, CVector2D &mid, CVector2D &along, float &l1, float &
 	along = l1 >= l2 ? CVector2D(1.0f, 0.0f) : CVector2D(0.0f, 1.0f);
 }
 
-static CVehicle *GameNewVehicle(int model, uint8 createdBy) { return new CAutomobile(model, createdBy); }
-static bool GameFlyableHeli(int model) { return false; }	// (the police and Catalina's helicopters fly themselves)
+CVehicle *GameNewVehicle(int model, uint8 createdBy) { return new CAutomobile(model, createdBy); }
+bool GameFlyableHeli(int model) { return false; }	// (the police and Catalina's helicopters fly themselves)
 
 #define COOP_DROPMISSION_MOMENT M_HOSTLINKED
 
@@ -1225,4 +1225,4 @@ Hook_COOP_TESTADRENALINESEATED(void)
 	{ nil, M_FRAMEEND, Hook_COOP_TRAINRIDE }, \
 	{ nil, M_FRAMEEND, Hook_COOP_TRAINLOG },
 
-static void GameLoadCollisionAt(float x, float y) {}	// III keeps the whole map's collision loaded
+void GameLoadCollisionAt(float x, float y) {}	// III keeps the whole map's collision loaded

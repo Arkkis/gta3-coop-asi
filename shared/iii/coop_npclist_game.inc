@@ -1,7 +1,7 @@
-// GTA III's part of coop_npclist.cpp, included at its end (it sees that file's statics; prototypes in its prototype block)
+// GTA III's part of coop_npclist.cpp, included by coop_npclist_game.cpp
 
 // a mirror ped riding a train on the host rides this game's copy of the nearest carriage (trains run on the shared clock, so it is there); true: placed
-static bool
+bool
 GameMirrorPedRide(MirrorPed *m, const NpcPed &np, CPed *ped, const CVector &pos)
 {
 	if(!(np.flags & NPF_RIDER)) return false;

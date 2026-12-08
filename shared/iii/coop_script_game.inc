@@ -1,7 +1,7 @@
-// III's own part of coop_script.cpp (included at its end): cutscene heads, cranes, the Cesnas, the lift bridge, PlaceAtContact (none)
+// III's own part of coop_script.cpp, included by coop_script_game.cpp: cutscene heads, cranes, the Cesnas, the lift bridge, PlaceAtContact (none)
 #include "Bridge.h"
 
-static void
+void
 GameCutsceneHead(const CutEv &e, char *name, bool loaded)
 {
 	CObject *o = CutObj(e.id);
@@ -130,7 +130,7 @@ GameScriptPlayerEvent(const CutEv &e)
 	}
 }
 
-static void
+void
 GameRcEvent(const CutEv &e)
 {
 	switch(e.type){
@@ -157,7 +157,7 @@ GameRcEvent(const CutEv &e)
 			break;
 	}
 }
-static bool PlaceAtContact(int n) { return false; }
+bool PlaceAtContact(int n) { return false; }
 
 static MiscCrane craneGoal[NUM_CRANES];
 static bool craneHave[NUM_CRANES];
@@ -180,7 +180,7 @@ CCoop::ApplyCrane(CCrane *c, float angle, float offset, float height)
 	c->SetHookMatrix();
 }
 
-static void
+void
 GameSendMisc(MiscHeader &h, uint8 *out)
 {
 	// part 1: cranes
@@ -201,7 +201,7 @@ GameSendMisc(MiscHeader &h, uint8 *out)
 	SendMiscPart(h, out, MISCPART_PLANES, 1, sizeof(pl));
 }
 
-static bool
+bool
 GameMiscPart(int part, const uint8 *body, int size)
 {
 	if(part == MISCPART_CRANES && size >= 0 && size % (int)sizeof(MiscCrane) == 0 && size/(int)sizeof(MiscCrane) <= NUM_CRANES){
@@ -220,7 +220,7 @@ GameMiscPart(int part, const uint8 *body, int size)
 	return false;
 }
 
-static void
+void
 GameScriptLinkLost(void)
 {
 	CHud::m_ItemToFlash = -1;	// the host's FLASH_HUD_OBJECT
@@ -272,7 +272,7 @@ StatsWire(int32 *w, bool apply)
 	if(!apply) w[63] = 0x53544154;	// "STAT": a zeroed block (an older or empty packet) is not applied
 }
 
-static void
+void
 GameFillMiscGame(MiscGame &gm)
 {
 	StatsWire(gm.gameStats, false);
@@ -303,7 +303,7 @@ static const struct { const char *name; int16 flag; int8 island; } oneOffs[] = {
 	{ "DIABLO DESTRUCTION", 409, 0 }, { "MAFIA MASSACRE", 410, 0 }, { "CASINO CALAMITY", 412, 1 }, { "RUMPO RAMPAGE", 411, 2 },
 	{ "PATRIOT PLAYGROUND", 378, 0 }, { "A RIDE IN THE PARK", 379, 1 }, { "GRIPPED!", 380, 2 }, { "MULTISTOREY MAYHEM", 381, 1 } };
 
-static const char *
+const char *
 GameChecklistRow(int row, int *done, int *total, const char **where)
 {
 	static char name[40];
@@ -373,7 +373,7 @@ GameChecklistRow(int row, int *done, int *total, const char **where)
 	return nil;
 }
 
-static void
+void
 GameApplyMiscGame(const MiscGame &gm)
 {
 	// each side's own bridge, in step (the cycle is a CTimer phase, which started whenever CommercialPassed arrived here)
@@ -396,7 +396,7 @@ GameApplyMiscGame(const MiscGame &gm)
 	}
 }
 
-static void
+void
 GameGuestMiscFrame(void)
 {
 	GameBoatFoamFrame();	// the host's UPDATE_BOAT_FOAM_ANIMATION

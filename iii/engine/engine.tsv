@@ -229,7 +229,6 @@ class	CHeli	CHeli
 field	CHeli::m_heliStatus	m_nHeliStatus			
 field	CHeli::m_nBulletDamage	m_nBulletDamage			
 class	CHud	CHud			
-class	CIniFile	CIniFile			
 class	CKeyboardState	CKeyboardState			
 field	CKeyboardState::F	FKeys			
 field	CKeyboardState::VK_KEYS	standardKeys			
@@ -744,7 +743,6 @@ method	CCarCtrl::RegisterVehicleOfInterest	sdk:RegisterVehicleOfInterest(CVehicl
 method	CCarCtrl::SwitchVehicleToRealPhysics	sdk:SwitchVehicleToRealPhysics(CVehicle*)		thunk	
 static	CCarCtrl::CarDensityMultiplier	sdk		thunk	
 static	CCarCtrl::LastTimeLawEnforcerCreated	sdk		thunk	
-static	CCarCtrl::MaxNumberOfCarsInUse	sdk		thunk	
 static	CCarCtrl::NumLawEnforcerCars	sdk		thunk	
 static	CCarCtrl::NumParkedCars	sdk		thunk	
 static	CCarCtrl::NumRandomCars	sdk		thunk	
@@ -920,8 +918,6 @@ static	CHud::m_HelpMessageQuick	sdk		thunk
 static	CHud::m_HelpMessageRaw	-	wchar (&)[256]	none	HAND
 static	CHud::m_HelpSeq	-	uint32 &	none	HAND
 static	CHud::m_ItemToFlash	sdk	int16	thunk	exe 0x437CC7: or word ptr (plugin-sdk: char)
-static	CIniFile::CarNumberMultiplier	sdk		thunk	
-static	CIniFile::PedNumberMultiplier	sdk		thunk	
 method	CMatrix::CMatrix	sdk:CMatrix()		thunk	
 method	CMatrix::GetForward	-	CVector & GetForward()	inline.h	HAND
 method	CMatrix::GetForward	-	const CVector & GetForward() const	inline.h	HAND
@@ -1146,7 +1142,6 @@ static	CPools::ms_pPtrNodePool	sdk		thunk
 static	CPools::ms_pTreadablePool	sdk		thunk	
 method	CPopulation::AddPed	sdk:AddPed(ePedType,unsignedint,CVector&)		thunk	
 method	CPopulation::RemovePed	sdk:RemovePed(CPed*)		thunk	
-static	CPopulation::MaxNumberOfPedsInUse	sdk		thunk	
 static	CPopulation::ms_nNumCop	sdk		thunk	
 static	CPopulation::ms_nTotalMissionPeds	sdk		thunk	
 method	CProjectileInfo::AddProjectile	sdk:AddProjectile(CEntity*,eWeaponType,CVector,float)		thunk	

@@ -1,3 +1,3 @@
-// GTA III's part of coop_ownership.cpp, included at its end (it sees that file's statics; prototypes in its prototype block)
+// GTA III's part of coop_ownership.cpp, included by coop_ownership_game.cpp
 
-static bool GameWaitStateReady(int ws){ return true; }
+bool GameWaitStateReady(int ws){ return true; }

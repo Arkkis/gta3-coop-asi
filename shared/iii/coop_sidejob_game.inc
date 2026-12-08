@@ -1,4 +1,4 @@
-// GTA III's part of coop_standin.cpp, included at its end (it sees that file's statics; prototypes in its prototype block)
+// GTA III's part of coop_sidejob.cpp, included by coop_sidejob_game.cpp
 
 // Paramedic (AMBULAN, mission 11) with two ambulances: the patients are shared. Each of the script's twelve patient blocks (ped $1306+3p,
 // state $1308+3p; offsets in mission space) runs as the player carrying that patient: whoever passes the pick-up locate first (state 1,
@@ -107,7 +107,7 @@ RunParamedicCommand(CRunningScript *s, const CommandStart &at, int32 cmd)
 }
 
 void GameSideReset(void){ ParaReset(); }
-static int
+int
 GameSideCarrier(void)
 {
 	int r = 0;
@@ -354,7 +354,7 @@ RunBlingCommand(CRunningScript *s, const CommandStart &at, int8 *r)
 static int8 raceMission;
 // III's odd jobs are side missions (7-14) or plain missions; the two races run their own way for two (and every launch drops a race's
 // leftovers)
-static bool
+bool
 GameOddJob(int n)
 {
 	RaceEnd();
@@ -362,7 +362,7 @@ GameOddJob(int n)
 	raceMission = n;
 	return n == 40 || n == 63;
 }
-static bool
+bool
 GameOddJobCommand(CRunningScript *s, const CommandStart &at, int32 cmd, int8 *r)
 {
 	return raceMission == 63 ? RunBlingCommand(s, at, r) : RunRaceCommand(s, at, cmd, r);
@@ -376,13 +376,13 @@ ShopVisitVar(CRunningScript *s)
 {
 	return strcmp(s->m_abScriptName, "i_ammu") == 0 ? 819 : strcmp(s->m_abScriptName, "c_ammu") == 0 ? 820 : -1;
 }
-static bool
+bool
 GameShopScript(CRunningScript *s, int16 *charVar)
 {
 	*charVar = -1;
 	return ShopVisitVar(s) >= 0;
 }
-static bool
+bool
 GameShopEntry(CRunningScript *s, int32 cmd)
 {
 	int v = ShopVisitVar(s);
@@ -391,7 +391,7 @@ GameShopEntry(CRunningScript *s, int32 cmd)
 // per shop: 0 none, 1 the guest's controls held (walked in), 2 its visit variable set (the guest walks the shop); back to 0 when it is
 // cleared
 static int8 shopVisitStage[2];
-static bool
+bool
 GameShopVisitOn(CRunningScript *s)
 {
 	int v = ShopVisitVar(s);
@@ -410,10 +410,10 @@ GameShopVisitOn(CRunningScript *s)
 	}
 	return true;	// (between the controls given back and the variable set: still the visit)
 }
-static void GameShopCommand(CRunningScript *s, bool begin){}
-static void GameShopReset(void){ shopVisitStage[0] = shopVisitStage[1] = 0; }
+void GameShopCommand(CRunningScript *s, bool begin){}
+void GameShopReset(void){ shopVisitStage[0] = shopVisitStage[1] = 0; }
 
-static bool
+bool
 GameSideCommand(CRunningScript *s, const CommandStart &at, int32 cmd, int8 *r)
 {
 	if(host.sideNum != 11) return false;
@@ -530,15 +530,15 @@ static const float taxiVanillaCentre[26][2] = {	// the vanilla boxes' centres (F
 	{ 31.4f, -1072.8f },
 	{ 33.1f, -770.7f },
 	{ -748.2f, -607.9f }, { -1106.1f, 519.8f }, { -1111.6f, 159.5f }, { -1256.6f, -142.5f }, { -225.1f, 317.0f }, { -677.8f, 91.8f } };
-static const TaxiDest &GameTaxiDest(int region, int k){ return taxiDests[region][k]; }
+const TaxiDest &GameTaxiDest(int region, int k){ return taxiDests[region][k]; }
 // 1-10 / 11-20 / 21-26 into $398, an island each
-static int
+int
 GameTaxiRegion(int lo, int hi)
 {
 	return lo == 1 && hi == 11 ? 0 : lo == 11 && hi == 21 ? 1 : lo == 21 && hi == 27 ? 2 : -1;
 }
-static const float *GameTaxiVanilla(int region, int lo, int r){ return taxiVanillaCentre[lo - 1 + r]; }
-static void
+const float *GameTaxiVanilla(int region, int lo, int r){ return taxiVanillaCentre[lo - 1 + r]; }
+void
 GameTaxiSetArea(const TaxiDest &d)	// the box $1461-$1466: x1 y1 z1 x2 y2 z2
 {
 	float v[6] = { d.x - d.hx, d.y - d.hy, d.zlo, d.x + d.hx, d.y + d.hy, d.zhi };
@@ -554,7 +554,7 @@ CCoop::TaxiDropArea(float *box)	// the drop-off box the taxi job set
 // checks passed for a guest there and the NOT check for a host elsewhere: it would fill the car park and clear it again
 // every pass (its cars changing every second) and set the car density to 0 (no traffic, the whole world's: the host's streets too). Here
 // every player check asks the player nearer the car park alone; with the guest the car park's player, its density change is not made.
-static bool
+bool
 GameOnePlayerCommand(CRunningScript *s, const CommandStart &at, int32 cmd, int8 *r)
 {
 	if(strcmp(s->m_abScriptName, "c_carp") != 0) return false;	// (SCRIPT_NAME is kept in lower case)

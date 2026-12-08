@@ -7,7 +7,9 @@
 
 #define COOP_GAME_NAME "III"
 #define COOP_DAT_FILE "data/gta3.dat"	// the game's main data file (the version check hashes its size)
-#define COOP_PROTOCOL 66
+#define COOP_PROTOCOL 67	// the wire's protocol, the oldest this build speaks and the layout's hash (docs/WIRE.md in the core)
+#define COOP_PROTOCOL_MIN 67
+#define COOP_PROTOCOL_WIRE 0xd6aa76aeu
 
 // WIRE BEGIN (hashed into COOP_WIRE_HASH, see coop_internal.h)
 #define COOP_MISC_BLIPS NUMRADARBLIPS	// the misc packet carries every script radar blip
@@ -123,9 +125,6 @@ CoopObjCarried(CObject *o)
 }
 bool CoopGuestRcAt(CVector *at);	// host: where the guest's RC car is
 #include "Remote.h"
-// the linked ped density: at the 3.4 maximum two players apart filled the 140-slot ped pool and the guest's area got 43 peds to the host's
-// 76; 1.7 is twice
-#define COOP_DENSITY 1.7f
 #define COOP_WIDESCREEN CMenuManager::m_PrefsUseWideScreen
 #define COOP_LINKUP_STATE() do{}while(0)	// host, a guest linking: script screen state of this game for it (VC: DISPLAY_RADAR)
 #define COOP_WEAPON_M16 WEAPONTYPE_M16	// the assault rifle
