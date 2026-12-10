@@ -11,7 +11,7 @@ Co-op for the original GTA III 1.0 exe as an ASI plugin (`coop3.asi`), beside ot
 | `local.env` | this machine's paths, read after `game.env` (untracked): `EXE`, `STEAM`, `LOADER`, `PLUGIN_SDK` |
 | `iii/` | the plugin's game directory: build detection, addresses (`addr/`), hooks, engine headers (`engine/`) |
 | `shared/iii/` | the game's own part of the shared co-op files (`coop_game.h/.cpp`, `*_game.inc`), compiled with `core/shared/` |
-| `tools/` | `scenarios.sh` (the scenarios only GTA III runs) and `missions/`, `iiisync/`, `asi-na.txt` (checks n/a on the original exe), `scn-tags.tsv`, `core-submodule.sh` |
+| `tools/` | `scenarios.sh` (the scenarios only GTA III runs) and `missions/`, `iiisync/`, `asi-na.txt` (checks n/a on the original exe), `scn-tags.tsv` |
 | `docs/` | `SYNC-III.md` (what is synced: Verified only with a passing scenario) |
 | `build/`, `build-release/`, `dist/` | builds and release zips (ignored) |
 | `gameasi/` | the test sandbox (ignored) |

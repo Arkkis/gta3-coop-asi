@@ -1,5 +1,5 @@
 // game.cpp -- GTA III: which gta3.exe this is, its addresses and the hooks in its frame. Addresses are the 1.0 exe's
-// (asi/iii/addr/addr.tsv, checked with tools/asi-exe.py).
+// (iii/addr/addr.tsv, checked with tools/asi-exe.py).
 #include <stdio.h>
 #include <windows.h>
 #include <stdlib.h>

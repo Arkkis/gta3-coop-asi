@@ -1029,7 +1029,7 @@ Hook_COOP_TESTGUESTCRIME(void)
 	return false;
 }
 
-// the player state III's script sets (docs/TODO-iii-sync.md section 1) and the text channels (section 7): tools/iiisync/a.sh
+// the player state III's script sets and the text channels: tools/iiisync/a.sh
 static bool
 Hook_COOP_TESTMAXWANTED(void)
 {
