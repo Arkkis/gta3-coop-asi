@@ -5,6 +5,9 @@ Changes not yet in a release wait under Unreleased.
 
 ## Unreleased
 
+- Riding as a passenger while the other player drives is smoother: the car no longer twitches with every late or uneven packet (the shake per frame fell to about a quarter, less on a slow connection). The other player's car seen from the street moves more evenly too.
+- The host uploads less in traffic: the list of traffic cars is about 30 % smaller (the host's whole upload about a fifth), and on a narrow uplink the other player's view lags less.
+- A stutter of either game no longer makes the car you ride in, or the other player's car you watch, jump forward: it catches up over a few frames.
 - A follower of the joined player keeps fighting the joined player's attacker when one of the joined player's punches lands on the follower by mistake (it stood by for the rest of the fight).
 - In co-op the streets have as many pedestrians as in the single-player game: co-op no longer raises the number on its own while two players are linked.
 - With mods that use up every character model slot, the other player's character wears your own character's look instead of overwriting one of the game's models.

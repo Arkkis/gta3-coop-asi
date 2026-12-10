@@ -23,6 +23,13 @@ CoopGuestRcAt(CVector *at)
 	return v != nil;
 }
 
+// III's RC ending only clears m_pRemoteVehicle (0x4A06C5) and never touches the car: a mirror goes as any other
+bool
+CoopRcEndHolds(CVehicle *v)
+{
+	return false;
+}
+
 // the running mission hands out RC cars without a limit (RC1..RC4); COOP_RCREGEN: a test says so
 static bool
 RcUnlimited(void)

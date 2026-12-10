@@ -298,7 +298,7 @@ static __declspec(naked) void PedMultStub(void) { __asm {
 
 // CCarCtrl::GenerateOneRandomCar: a new car in the guest's view goes (0x417BE4: the three distance tests passed; ebx the
 // car, two values on the FPU stack, the function's frame 0x188 + four registers)
-static bool __cdecl InGuestView(CEntity *e) { return CCoop::SpawnInGuestView(e); }
+static bool __cdecl InGuestView(CEntity *e) { return CCoop::CarSpawnInOtherView(e); }
 static __declspec(naked) void SpawnViewStub(void) { __asm {
 	pushad
 	push ebx

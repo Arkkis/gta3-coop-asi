@@ -7,7 +7,7 @@ game warns and names any that differ).
 ## Requirements
 
 - **The 1.0 exe** of GTA III: the co-op plugin only knows that build. Steam and other later releases ship a newer exe: downgrade it
-  first. Downgrade guide: [GTA III](https://www.google.com/search?q=gta3+downgrade)
+  first. Versions and downgrading: [PCGamingWiki](https://www.pcgamingwiki.com/wiki/Grand_Theft_Auto_III)
 
   This project does not distribute game files or exes.
 - **ASI Loader**: download the [Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases) by ThirteenAG.
@@ -15,7 +15,7 @@ game warns and names any that differ).
 
 ## Installation
 
-1. Download `GTA3-Coop-<version>.zip`.
+1. Download `GTA3-Coop-<version>.zip` from this repository's Releases page.
 2. Unzip it into the game folder (the one with the game exe and `dinput8.dll`). It adds a `scripts` folder (created if missing) holding
    the plugin `coop3.asi` and `coop3.ini.example` beside it; `README.txt`, `LICENSE.txt` and `CHANGELOG.txt` land in the game folder.
 3. Optional: copy `coop3.ini.example` to `coop3.ini` (same folder) to change the keys: `host`, `join`,
