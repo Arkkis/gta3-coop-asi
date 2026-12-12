@@ -2684,6 +2684,7 @@ struct CZone {
 struct C_PcSave {
 	union {
 		char _size[0x4];
+		struct { int32 nErrorCode; };
 	};
 	auto PopulateSlotInfo() -> void;
 	auto SaveSlot(int) -> bool;
@@ -3722,6 +3723,8 @@ static_assert(sizeof(CWorld) == 0x1, "CWorld");
 static_assert(offsetof(CZone, name) == 0x0, "CZone::name");
 static_assert(offsetof(CZone, m_aName) == 0x0, "CZone::m_aName");
 static_assert(sizeof(CZone) == 0x38, "CZone");
+static_assert(offsetof(C_PcSave, nErrorCode) == 0x0, "C_PcSave::nErrorCode");
+static_assert(sizeof(((C_PcSave *)0)->nErrorCode) == 4, "C_PcSave::nErrorCode: plugin-sdk's size");
 static_assert(sizeof(C_PcSave) == 0x4, "C_PcSave");
 static_assert(offsetof(CoopScriptState, player) == 0x0, "CoopScriptState::player");
 static_assert(offsetof(CoopScriptState, car) == 0x1, "CoopScriptState::car");

@@ -12,6 +12,7 @@ What `SYNC-III.md` lists, checked on the plugin. Each item below "Verified" pass
 - Version check; different data files allowed with a warning; a model the other game lacks shows as a stock one; different mods or mod settings (other plugins, their .ini/.cfg/.toml) warn on both screens, naming them (`mods_differ`)
 - Shared frame rate 30
 - A save loaded or a new game started by the host while linked: the link is made again; the guest's pause menu refuses both until it disconnects
+- A linked guest writes no game save and loads no saved game, whoever asks (its menu, a save point, another mod calling the game's save or setting the menu's load flags): refused with a word on screen; its co-op profile still saves when the host saves; after the link both work again (`iii_guest_no_save`)
 - The pause menu while linked: the world goes on behind it for both
 
 ### Players
@@ -98,7 +99,7 @@ What `SYNC-III.md` lists, checked on the plugin. Each item below "Verified" pass
 - Garages: Pay 'n' Spray, bomb shop, hideouts, Kenji's car garage; the guest's camera in a garage
 - Ammu-Nation: the guest can buy
 - The guest's own money, weapons, armour and stats, saved on its side when the host saves
-- Saves by the guest at a safehouse (the host's save menu stays shut)
+- A save point reached by the guest opens no save menu (the guest cannot save or load a game while linked)
 - Mission sounds, music, the mission-passed jingle, script radio channel, credits
 - Pager messages
 - Script particle effects, camera shake, controller rumble, on-screen pictures a mission draws

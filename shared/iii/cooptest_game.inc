@@ -694,6 +694,39 @@ bool GameFlyableHeli(int model) { return false; }	// (the police and Catalina's 
 
 #define COOP_DROPMISSION_MOMENT M_HOSTLINKED
 
+// test only (a linked guest): COOP_GUESTSAVE=<when>[,slot] calls the exe's save function as another mod would (default slot 7);
+// COOP_GUESTLOADFLAGS=<when>[,slot] sets the menu's load flags as another mod would (slot 1). Both are to be refused (GuestRefusesSave)
+static int
+TestSlot(const char *name, int fallback)
+{
+	const char *comma = strchr(getenv(name), ',');
+	return comma ? atoi(comma + 1) : fallback;
+}
+static bool
+Hook_COOP_GUESTSAVE(void)
+{
+	if(!getenv("COOP_GUESTSAVE") || isHost || !guest.guestActive || frames != EnvFrame("COOP_GUESTSAVE")) return false;
+	int slot = TestSlot("COOP_GUESTSAVE", 7);
+	CFileMgr::SetDir("");
+	bool ok = GameSaveSlot(slot - 1);
+	printf("[COOP] test: guest's save in slot %d asked of the exe: %s (error %d)\n", slot, ok ? "saved" : "not saved",
+		(int)PcSaveHelper.nErrorCode);
+	return false;
+}
+static bool
+Hook_COOP_GUESTLOADFLAGS(void)
+{
+	if(!getenv("COOP_GUESTLOADFLAGS") || isHost || !guest.guestActive || frames != EnvFrame("COOP_GUESTLOADFLAGS")) return false;
+	int slot = TestSlot("COOP_GUESTLOADFLAGS", 1);
+	void *menu = &FrontEndMenuManager;
+	FrontEndMenuManager.m_nCurrentSaveSlot = slot - 1;
+	*(bool *)ADDR_b_FoundRecentSavedGameWantToLoad = true;
+	MenuWantToLoad(menu) = true;
+	MenuWantToRestart(menu) = true;
+	printf("[COOP] test: guest's load flags set for slot %d\n", slot);
+	return false;
+}
+
 static bool
 Hook_COOP_PARAFETCH(void)
 {
@@ -1200,6 +1233,8 @@ Hook_COOP_TESTADRENALINESEATED(void)
 	{ "carup", Step_carup, "carup:m (either side)" }, \
 	{ "synced", Step_synced, "synced (either side)" },
 #define COOP_GAME_FRAME_HOOKS \
+	{ "COOP_GUESTSAVE", M_FRAME, Hook_COOP_GUESTSAVE }, \
+	{ "COOP_GUESTLOADFLAGS", M_FRAME, Hook_COOP_GUESTLOADFLAGS }, \
 	{ "COOP_TESTADRENALINE", M_FRAME, Hook_COOP_TESTADRENALINE }, \
 	{ "COOP_TESTADRENALINESEATED", M_FRAME, Hook_COOP_TESTADRENALINESEATED }, \
 	{ "COOP_RCGIVE", M_FRAME, Hook_COOP_RCGIVE }, \

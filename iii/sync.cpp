@@ -1,6 +1,8 @@
 // sync.cpp -- GTA III 1.0: the engine-side hooks of the smaller co-op features (object damage, the avatar's gait and aim, saves, burning cars,
 // the player's cheats, police and ped reactions to the avatar, garage cameras, the horn, population distances, the guest's flamethrower, kills
 // and broken windows, contacts the other side decides), one hook each, named by the exe's function it sits in.
+#include <intrin.h>
+#include <windows.h>
 #include "engine.h"
 #include "coop.h"
 #include "coop_game.h"
@@ -51,12 +53,64 @@ PlayerInfoHook(CPlayerPed *p, void *)
 // C_PcSave::SaveSlot: the guest keeps its own progress (money, weapons, stats) at the same moment
 typedef bool (__thiscall *SaveFn)(void *, int32);
 static SaveFn saveSlot;
+// no game save or load for a linked guest (CCoop::GuestRefusesSave): at the exe's save function's entry, so a call from another mod is
+// caught too (it opens the slot's file for writing before it saves: refused there, the file would be left empty), and where WinMain acts
+// on the menu's restart and load flags, whoever set them.
+// A refused save reads as one whose file could not be created: SAVESTATUS_ERR_SAVE_CREATE (plugin-sdk), the exe returning false then
+enum { SAVE_REFUSED_CODE = 1 };
+// who called: the module holding the return address, with the exe's own address
+static void
+CallerName(const void *ret, char *out, size_t size)
+{
+	HMODULE m;
+	char path[MAX_PATH];
+	if(!GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)ret, &m)
+		|| !GetModuleFileNameA(m, path, sizeof(path))){
+		snprintf(out, size, "code at %p", ret);
+		return;
+	}
+	const char *base = strrchr(path, '\\');
+	if(m == GetModuleHandleA(nil)) snprintf(out, size, "the game at %p", ret);
+	else snprintf(out, size, "%s", base ? base + 1 : path);
+}
 static bool __fastcall SaveSlotHook(void *pcs, void *, int32 slot)
 {
+	char who[MAX_PATH];
+	CallerName(_ReturnAddress(), who, sizeof(who));
+	char what[48];
+	snprintf(what, sizeof(what), "a game save in slot %d", slot + 1);
+	if(CCoop::GuestRefusesSave(what, who)){
+		PcSaveHelper.nErrorCode = SAVE_REFUSED_CODE;
+		return false;
+	}
 	bool ok = saveSlot(pcs, slot);
 	if(ok) CCoop::OnGameSaved();
 	return ok;
 }
+// WinMain restarts the game when the menu's m_bWantToRestart is set, loading the menu's slot when m_bWantToLoad or
+// b_FoundRecentSavedGameWantToLoad is: a load is called off by clearing the three. Returns RsGlobal.quit for the compare it replaces
+static int32 __cdecl
+GuestLoadFlags(void)
+{
+	void *menu = (void *)ADDR_FrontEndMenuManager;
+	bool &found = *(bool *)ADDR_b_FoundRecentSavedGameWantToLoad;
+	if(MenuWantToLoad(menu) || found){
+		char what[48];
+		snprintf(what, sizeof(what), "loading the saved game in slot %d", FrontEndMenuManager.m_nCurrentSaveSlot + 1);
+		if(CCoop::GuestRefusesSave(what, "the menu's load flags (the menu or another mod)")){
+			MenuWantToLoad(menu) = false;
+			MenuWantToRestart(menu) = false;
+			found = false;
+		}
+	}
+	return *(int32 *)ADDR_RsGlobal_quit;
+}
+static __declspec(naked) void GuestLoadStub(void) { __asm {	// the flags of the original cmp: test of the same value (popad keeps them)
+	pushad
+	call GuestLoadFlags
+	test eax, eax
+	popad
+	ret } }
 
 // CAutomobile::BlowUpCar: on the host the blast of the guest's RC car is the guest's own (it comes from its game,
 // CCoop::OnExplosion); this copy's would be a second one (the explosion call shared by both branches, 0x53BF2A; type 4 the RC's)
@@ -551,8 +605,9 @@ GameSyncHooks(void)	// hooks.cpp GameOptionalEngineHooks
 	playerInfo = (InfoFn)patch::Hook(FN_CPlayerPed_GetPlayerInfoForThisPlayerPed, PlayerInfoHook, 6);
 	patch::End();
 	// C_PcSave::SaveSlot
-	patch::Begin("the guest saves with the host");
+	patch::Begin("the guest saves with the host, and no game save or load for the guest");
 	saveSlot = (SaveFn)patch::Hook(FN_C_PcSave_SaveSlot, SaveSlotHook, 5);
+	patch::CallAt(SITE_GuestLoadStub_call, GuestLoadStub, "\x83\x3D\x78\x43\x8F\x00\x00", 7);
 	patch::End();
 	patch::Begin("contacts the other side decides");
 	// in CPhysical::ProcessCollisionSectorList_SimpleCar (0x49E790)+0x112

@@ -582,6 +582,7 @@ class	CWorld	CWorld
 class	CZone	CZone			
 field	CZone::name	m_aName			
 class	C_PcSave	C_PcSave			
+field	C_PcSave::nErrorCode	nErrorCode	int32		
 class	CoopScriptState	-	0x10		HAND size
 field	CoopScriptState::player	-	uint8	0x0	HAND
 field	CoopScriptState::car	-	uint8	0x1	HAND

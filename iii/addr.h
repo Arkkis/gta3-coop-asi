@@ -224,8 +224,10 @@ constexpr uintptr_t ADDR_unnamed_7341E0 = 0x7341E0;	// data, used by cAudioColli
 constexpr uintptr_t ADDR_CTheScripts_ScriptSpace = 0x74B248;
 constexpr uintptr_t ADDR_copsHere_orig = 0x885AFC;	// the global the operand at SITE_copsHere_pointer pointed at
 constexpr uintptr_t ADDR_lawCarsHere_orig = 0x8F1B38;	// the global the operands of SITE_lawCarsHere_pointer_* pointed at
+constexpr uintptr_t ADDR_RsGlobal_quit = 0x8F4378;	// RsGlobal (0x8F4360)+0x18: WinMain leaves its loop when set
 constexpr uintptr_t ADDR_gGameState = 0x8F5838;	// gGameState
 constexpr uintptr_t ADDR_FrontEndMenuManager = 0x8F59D8;	// FrontEndMenuManager
+constexpr uintptr_t ADDR_b_FoundRecentSavedGameWantToLoad = 0x95CDA8;	// CGame::InitialiseWhenRestarting loads the menu's slot when set
 
 // Places inside functions
 constexpr uintptr_t SITE_AnimModelStub_call = 0x4011A8;	// the call AnimModelStub replaces
@@ -390,6 +392,7 @@ constexpr uintptr_t SITE_HeliBulletHook_call_56233D = 0x56233D;	// the call Heli
 constexpr uintptr_t SITE_BoatSoundStub_call = 0x564619;	// the call BoatSoundStub replaces
 constexpr uintptr_t SITE_AudioDoneHook_call = 0x57CE0C;	// the call AudioDoneHook replaces
 constexpr uintptr_t SITE_ModeInfoHook_call = 0x581ECB;	// the call ModeInfoHook replaces
+constexpr uintptr_t SITE_GuestLoadStub_call = 0x582F3D;	// WinMain's loop test: cmp RsGlobal.quit, 0 (7 bytes), before the restart and load checks
 constexpr uintptr_t SITE_TriggerHook_call = 0x593210;	// the call TriggerHook replaces
 
 // the ones a naked stub names in its inline asm: enumerators (the assembler takes no constexpr variable)

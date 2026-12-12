@@ -193,3 +193,18 @@ scn_mayhem_guest(){	# Multistorey Mayhem started by the guest in a Stallion at t
 for _f in "$(dirname "${BASH_SOURCE[0]}")"/missions/*.sh; do [ -e "$_f" ] && source "$_f"; done; unset _f
 # --- the GTA III sync-gap scenarios
 for _f in "$(dirname "${BASH_SOURCE[0]}")"/iiisync/[a-z].sh; do [ -e "$_f" ] && source "$_f"; done; unset _f
+# a linked guest writes no game save and loads no saved game, whoever asks: here as another mod would, through the exe's save function
+# and by setting the menu's load flags; the link stays up, and no save file appears in the guest's User Files
+scn_iii_guest_no_save(){ IIIONLY || return 0
+	RUN -t 50 -d "guest:test: still_linked" -h "COOP_GOTO=flat" \
+		-g "COOP_GOTO=flat,-2,7 COOP_GUESTSAVE=+2000,7 COOP_GUESTLOADFLAGS=+6000,1 COOP_STEPS=+10000:say:still_linked"
+	EXPECT guest "test: guest's save in slot 7 asked of the exe: not saved"
+	EXPECT guest "guest: a game save in slot 7 refused while linked \(asked by "
+	EXPECT guest "test: guest's load flags set for slot 1"
+	EXPECT guest "guest: loading the saved game in slot 1 refused while linked \(asked by the menu's load flags"
+	EXPECT guest "test: still_linked"
+	REJECT host "link lost"
+	REJECT guest "link lost"
+	local f="$root/$SANDBOX/wine-join$ASI_SLOT/drive_c/users/$USER/Documents/$USERFILES/GTA3sf7.b"
+	[ ! -e "$f" ] || FAIL "guest: a save file was written: $f"
+}

@@ -342,6 +342,8 @@ CPed::SetWeaponLockOnTarget(CEntity *target)
 inline void *&PedVehicleAnim(void *ped) { return AsiAt<void *>(ped, 0x1D8); }	// CPed::m_pVehicleAnim (the seat anim, freed with the clump)
 inline CPed **PedNearPeds(void *ped) { return (CPed **)((char *)ped + 0x4F4); }	// CPed::m_nearPeds
 inline int16 &PedNumNearPeds(void *ped) { return *(int16 *)((char *)ped + 0x51C); }	// CPed::m_numNearPeds
+inline bool &MenuWantToRestart(void *menu) { return AsiAt<bool>(menu, 0x114); }	// CMenuManager::m_bWantToRestart (WinMain tests it at 0x582F46)
+inline bool &MenuWantToLoad(void *menu) { return AsiAt<bool>(menu, 0x454); }	// CMenuManager::m_bWantToLoad (WinMain tests it at 0x582F8F)
 inline bool MenuActiveFlag(void *menu) { return *((uint8 *)menu + 0x111); }	// CMenuManager::m_bMenuActive
 inline int32 &MenuCurrScreen(void *menu) { return *(int32 *)((char *)menu + 0x548); }	// CMenuManager::m_nCurrScreen
 inline int32 &MenuCurrOption(void *menu) { return *(int32 *)((char *)menu + 0x54C); }	// CMenuManager::m_nCurrOption
