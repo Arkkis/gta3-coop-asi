@@ -5,6 +5,7 @@ Changes not yet in a release wait under Unreleased.
 
 ## Unreleased
 
+- A boat the joined player wrecks far from the host burns and blows up as it should, and an empty boat near the joined player keeps moving: an empty boat over 150 m from the host was held still and a damaged one only burned near the host's camera.
 - Cars and pedestrians near either player no longer vanish when that player turns away: a sharp turn by the joined player made the traffic and people around them disappear. Only those far from both players are cleared, and the streets stay as busy as in the single-player game.
 - The joined player's game no longer risks a crash in a mission cutscene when a cutscene character's animation is missing on its side.
 - The joined player cannot save or load a game while linked, whatever asks for it (also another mod, such as an autosave): the game says so instead. Its own co-op progress is still kept when the host saves.

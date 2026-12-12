@@ -455,6 +455,47 @@ GameAddGarage(const float *box, int pad, int type, int target)
 	CGarages::AddOne(CVector(box[0], box[2], box[4]), CVector(box[1], box[3], box[5]), type, target);
 }
 
+// the point a boat is measured from, handed back to CBoat::ProcessControl (GameBoatBurnFrom, GameBoatParkFrom)
+static CVector boatFrom;
+// host: CBoat::ProcessControl burns a boat under 150 health and blows it up only within 200 m (x and y) of the camera; linked, the guest's
+// camera counts too (a boat the guest wrecked far from the host burned on, never blown up). The point the boat is measured from: the
+// nearer camera
+const CVector *
+GameBoatBurnFrom(CVehicle *boat)
+{
+	CVector &g = boatFrom;
+	static uint32 said;
+	const CVector *c = &TheCamera.GetPosition();
+	if(!CCoop::IsHostLinked() || !haveRemote) return c;
+	g = WireVec(remote.cam);
+	const CVector &p = boat->GetPosition();
+	float dc = Max(Abs(c->x - p.x), Abs(c->y - p.y)), dg = Max(Abs(g.x - p.x), Abs(g.y - p.y));
+	if(dg >= dc) return c;
+	if(dc >= 200.0f && dg < 200.0f && CoopEvery(said, 2000))
+		printf("[COOP] boat %d (health %.0f) burns by the guest's camera, %.0f m off (mine %.0f m)\n", CPools::GetVehicleRef(boat),
+			boat->m_fHealth, dg, dc);
+	return &g;
+}
+// host: CBoat::ProcessControl stops an abandoned boat over 150 m from the player (CPlayerInfo::GetPos: its RC toy, else the player) and
+// skips the rest, its fire and sinking too; linked, the guest's place counts as well (the guest's boat stopped dead when it got out with
+// the host far away). The point the boat is measured from: the nearer one (mine is the exe's own, given)
+const CVector *
+GameBoatParkFrom(CVehicle *boat, const CVector *mine)
+{
+	CVector &g = boatFrom;
+	static uint32 said;
+	if(!CCoop::IsHostLinked() || !haveRemote) return mine;
+	CVehicle *rc = host.game.rcRef ? CPools::GetVehicle(host.game.rcRef) : nil;
+	g = rc && rc->GetStatus() != STATUS_WRECKED ? rc->GetPosition() : CVector(remote.x, remote.y, remote.z);
+	const CVector &p = boat->GetPosition();
+	float dm = (*mine - p).Magnitude(), dg = (g - p).Magnitude();
+	if(dg >= dm) return mine;
+	if(dm > 150.0f && dg <= 150.0f && CoopEvery(said, 2000))
+		printf("[COOP] abandoned boat %d (health %.0f) kept going by the guest's %s, %.0f m off (mine %.0f m)\n", CPools::GetVehicleRef(boat),
+			boat->m_fHealth, rc ? "RC toy" : "player", dg, dm);
+	return &g;
+}
+
 // host: UPDATE_BOAT_FOAM_ANIMATION, run each frame by the script on one object (the foam and spray round a boat model): particles are each game's
 // own, so the guest was shown the boat with no foam. Event 162 names the object at once and again every second; the guest draws the foam round
 // its copy while the word is under 1.5 s old (GameBoatFoamFrame).

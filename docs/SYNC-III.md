@@ -125,6 +125,7 @@ What `SYNC-III.md` lists, checked on the plugin. Each item below "Verified" pass
 - Shared frame rate 60 (`framerate_lock_60`: 9-38 fps under Wine, the test machine's limit, not the plugin's)
 
 ## Not verified: no scenario on the plugin
+- Boats near the guest and far from the host: an empty one keeps moving, a damaged one burns and blows up
 - Cars and people near either player are not removed while out of view (a sharp turn made them vanish around the guest); the street counts stay at the game's own level (`pop_*` pass, none checks the removal itself)
 - Smoke, effects, loose objects pushed by shots
 - Gunmen shooting from cars

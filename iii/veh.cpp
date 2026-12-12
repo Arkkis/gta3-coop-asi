@@ -366,6 +366,43 @@ static __declspec(naked) void BoatSoundStub(void) { __asm {
 	popad
 	jmp dword ptr [boatRet] } }
 
+// a damaged boat's fire and blow-up: CBoat::ProcessControl (0x53EF10) takes them only within 200 m of the camera, measured from
+// `mov ebx,0x6FAD2C` (TheCamera's position) at 0x53F65F; GameBoatBurnFrom picks the nearer of the two players' cameras. The x87 stack
+// holds the three fldz of 0x53F621 there: dropped around the call, pushed again
+const CVector *GameBoatBurnFrom(CVehicle *boat);	// coop_game.cpp
+static __declspec(naked) void BoatBurnStub(void) { __asm {
+	fstp st(0)
+	fstp st(0)
+	fstp st(0)
+	pushad
+	push ebp
+	call GameBoatBurnFrom
+	add esp, 4
+	mov [esp + 16], eax	// pushad's ebx
+	popad
+	lea edi, [ebp + 0x34]
+	fldz
+	fldz
+	fldz
+	ret } }
+// an abandoned boat over 150 m from CPlayerInfo::GetPos (called at 0x53F40A, the result into [esp+4]) is held still and skips the rest of
+// CBoat::ProcessControl (fire, sinking); GameBoatParkFrom picks the nearer of the two players' places
+const CVector *GameBoatParkFrom(CVehicle *boat, const CVector *mine);	// coop_game.cpp
+static CVector *__cdecl
+BoatParkFrom(void *info, CVector *out, CVehicle *boat)
+{
+	((CVector *(__thiscall *)(void *, CVector *))FN_CPlayerInfo_GetPos)(info, out);
+	const CVector *from = GameBoatParkFrom(boat, out);
+	if(from != out) *out = *from;
+	return out;
+}
+static __declspec(naked) void BoatParkStub(void) { __asm {
+	push ebp
+	push dword ptr [esp + 8]
+	push ecx
+	call BoatParkFrom
+	add esp, 12
+	ret 4 } }
 // --- boats entered as a passenger (CPlayerInfo::Process). The exe's SeekBoatPosition call at 0x4A0339 (on a boat's deck, ped = *ebx) and its
 // "someone drives it: do nothing" test at 0x4A05B4 (the enter key beside a boat, boat in eax) board a boat its driver holds as its passenger
 typedef void (__thiscall *SeekBoatFn)(CPed *, CVehicle *);
@@ -1318,6 +1355,14 @@ GuestVehicleHooks(void)
 	// unnamed function a table points to)
 	patch::CallAt(SITE_BoatInputs_call, BoatInputs, "\x6A\x00\xFF\x57\x48", 5);
 	patch::CallAt(SITE_BoatGuns_call, BoatGuns, "\xE8\xE2\x4F\x02\x00", 5);
+	patch::End();
+	patch::Begin("abandoned boats keep going near either player");
+	// in CBoat::ProcessControl (0x53EF10)+0x4FA: call CPlayerInfo::GetPos
+	patch::CallAt(SITE_BoatParkStub_call, BoatParkStub, "\xE8\xD1\x1B\xF6\xFF", 5);
+	patch::End();
+	patch::Begin("damaged boats burn near either camera");
+	// in CBoat::ProcessControl (0x53EF10)+0x74C: lea edi,[ebp+0x34]; mov ebx,0x6FAD2C
+	patch::CallAt(SITE_BoatBurnStub_call, BoatBurnStub, "\x8D\x7D\x34\xBB\x2C\xAD\x6F\x00", 8);
 	patch::End();
 	patch::Begin("plane controls");
 	// 0x552BB0 CVehicle::FlyingControl; 0x552EDE call to CPad::GetPad in CVehicle::FlyingControl (0x552BB0)+0x32E
