@@ -765,13 +765,16 @@ typedef void (__cdecl *FreeFn)(void *);
 static FreeFn freeAlignOrig;
 static void __cdecl FreeNodes(void *p) { if(p) freeAlignOrig(p); }
 
-// a slot AnimModelStub skipped has no hierarchy: the exe's GetAnimation(name) reads its name (guest crash 0x401382 from SetCutsceneAnim, which
-// also takes the copy as found). Own body for the lookup; an anim not found is not set.
+// a slot AnimModelStub skipped has no hierarchy: nil, or (as the Vice City plugin saw in a mission cutscene) a stale word of the heap. The
+// exe's GetAnimation(name) reads its name (guest crash 0x401382 from SetCutsceneAnim, which also takes the copy as found). Own body for the
+// lookup: a hierarchy counts only inside CAnimManager::ms_aAnimations; an anim not found is not set.
+enum { ANIM_TABLE_BYTES = 250 * 0x28 };	// CAnimManager::ms_aAnimations[250], CAnimBlendHierarchy 0x28 bytes (plugin-sdk)
 static void *__fastcall GetAnimHook(int *g, void *, const char *name)
 {
 	for(int i = 0; i < g[1]; i++){
-		const char *h = *(const char **)(g[0] + i*0x40 + 0x14);
-		if(h && !_stricmp(h, name)) return (void *)(g[0] + i*0x40);
+		uintptr_t h = *(uintptr_t *)(g[0] + i*0x40 + 0x14);
+		bool inTable = h >= ADDR_CAnimManager_ms_aAnimations && h < ADDR_CAnimManager_ms_aAnimations + ANIM_TABLE_BYTES;
+		if(inTable && !_stricmp((const char *)h, name)) return (void *)(g[0] + i*0x40);
 	}
 	return nil;
 }

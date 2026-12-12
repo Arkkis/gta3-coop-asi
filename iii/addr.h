@@ -214,6 +214,7 @@ constexpr uintptr_t ADDR_TheCamera_plus34 = 0x6FAD2C;	// TheCamera+0x34, used by
 constexpr uintptr_t ADDR_TheCamera_plus5E = 0x6FAD56;	// TheCamera+0x5E: m_bLookingAtPlayer
 constexpr uintptr_t ADDR_CCutsceneMgr_ms_cutsceneAssociations = 0x709C58;
 constexpr uintptr_t ADDR_CCutsceneMgr_ms_cutsceneName = 0x70D9D0;
+constexpr uintptr_t ADDR_CAnimManager_ms_aAnimations = 0x70F430;	// 250 CAnimBlendHierarchy of 0x28 bytes (plugin-sdk CAnimManager.h)
 constexpr uintptr_t ADDR_CFileMgr_ms_dirName = 0x713CA8;
 constexpr uintptr_t ADDR_CTheScripts_ScriptSphereArray = 0x727D60;	// 24-byte entries
 constexpr uintptr_t ADDR_CGarages_aGarages = 0x72BCD0;
