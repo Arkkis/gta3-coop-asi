@@ -570,6 +570,16 @@ PassCentre(void)
 {
 	return *((CVector *(__cdecl *)(int))FN_FindPlayerCentreOfWorld)(*(uint8 *)0x95CD61);
 }
+// the exe's out-of-view removal distances (CPopulation::ManagePopulation 0x4F3FC9: (40 + 10) x 0.5, CCarCtrl::PossiblyRemoveVehicle 0x418504)
+#define COOP_PED_OUT_OF_VIEW_M 25.0f
+#define COOP_CAR_OUT_OF_VIEW_M 50.0f
+// what the exe would still hold near the pass's player: inside either player's view, or nearer than its out-of-view distance (co-op keeps
+// the rest too, and the population caps count only this)
+static bool
+SeenOrNear(CEntity *e, const CVector &centre, float nearM)
+{
+	return (e->GetPosition() - centre).MagnitudeSqr2D() < nearM * nearM || e->GetIsOnScreen() || CCoop::OnGuestScreen(e, true);
+}
 typedef void (__cdecl *AddPopFn)(float, float, float, float);
 void	// called by fixes.cpp's AddToPopulation hook (one hook on that function), after its free-slot check
 AsiAddToPopulation(AddPopFn addPop, float a, float b, float c, float d)
@@ -581,11 +591,15 @@ AsiAddToPopulation(AddPopFn addPop, float a, float b, float c, float d)
 	}
 	CVector centre = PassCentre();
 	CPedPool *pool = CPools::GetPedPool();
-	int32 &total = *(int32 *)0x95CB50, mine = 0;	// CPopulation::ms_nTotalPeds
+	int32 &total = *(int32 *)0x95CB50, mine = 0, kept = 0;	// CPopulation::ms_nTotalPeds
 	for(int i = pool->GetSize() - 1; i >= 0; i--){
 		CPed *p = pool->GetSlot(i);
-		if(p && !p->IsPlayer() && (p->GetPosition() - centre).MagnitudeSqr() < 120.0f*120.0f) mine++;
+		if(!p || p->IsPlayer() || (p->GetPosition() - centre).MagnitudeSqr() >= 120.0f*120.0f) continue;
+		kept++;
+		if(SeenOrNear(p, centre, COOP_PED_OUT_OF_VIEW_M)) mine++;
 	}
+	// a street keeps its people out of view (veh.cpp KeptNearPlayer): they count up to twice the game's cap
+	if(kept >= 2 * *(int32 *)ADDR_CPopulation_MaxNumberOfPedsInUse) return;
 	int32 was = total;
 	total = mine;
 	addPop(a, b, c, d);
@@ -650,12 +664,17 @@ OneCarHook(void)
 	}
 	if(copPasses) maxCarsHere = cap + 6;
 	CVector centre = PassCentre();
-	int32 &total = *(int32 *)0x943118, mine = 0;	// CCarCtrl::NumRandomCars
+	int32 &total = *(int32 *)0x943118, mine = 0, kept = 0;	// CCarCtrl::NumRandomCars
 	CVehiclePool *pool = CPools::GetVehiclePool();
 	for(int i = pool->GetSize() - 1; i >= 0; i--){
 		CVehicle *v = pool->GetSlot(i);
-		if(v && v->VehicleCreatedBy == RANDOM_VEHICLE && (v->GetPosition() - centre).MagnitudeSqr2D() < 120.0f*120.0f) mine++;
+		if(!v || v->VehicleCreatedBy != RANDOM_VEHICLE || (v->GetPosition() - centre).MagnitudeSqr2D() >= 120.0f*120.0f) continue;
+		kept++;
+		if(SeenOrNear(v, centre, COOP_CAR_OUT_OF_VIEW_M)) mine++;
 	}
+	// cars kept out of view (veh.cpp KeptNearPlayer) leave the count to the street in view, up to twice the cars-in-use cap (a police
+	// car the stars call passes); and the pool (110 cars) keeps 20 slots for mission cars
+	if(!copPasses && kept >= 2 * cap || pool->GetNoOfUsedSpaces() > pool->GetSize() - 20) return;
 	int32 was = total;
 	total = copPasses ? 0 : mine;	// the density compare reads it; the cars-in-use sum too
 	int32 set = total;

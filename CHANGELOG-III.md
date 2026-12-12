@@ -5,6 +5,7 @@ Changes not yet in a release wait under Unreleased.
 
 ## Unreleased
 
+- Cars and pedestrians near either player no longer vanish when that player turns away: a sharp turn by the joined player made the traffic and people around them disappear. Only those far from both players are cleared, and the streets stay as busy as in the single-player game.
 - The joined player's game no longer risks a crash in a mission cutscene when a cutscene character's animation is missing on its side.
 - The joined player cannot save or load a game while linked, whatever asks for it (also another mod, such as an autosave): the game says so instead. Its own co-op progress is still kept when the host saves.
 - After leaving a car, the other player's figure holds its weapon again (it was empty-handed until the next weapon change).
