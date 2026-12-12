@@ -5,6 +5,8 @@ Changes not yet in a release wait under Unreleased.
 
 ## Unreleased
 
+- After leaving a car, the other player's figure holds its weapon again (it was empty-handed until the next weapon change).
+- Hosting while a story runs (the host key or the pause menu's CO-OP page) now waits for the friend: the world pauses on a waiting screen until they have joined, and ENTER starts without them. Hosting a co-op new game from the main menu already waited this way.
 - Riding as a passenger while the other player drives is smoother: the car no longer twitches with every late or uneven packet (the shake per frame fell to about a quarter, less on a slow connection). The other player's car seen from the street moves more evenly too.
 - The host uploads less in traffic: the list of traffic cars is about 30 % smaller (the host's whole upload about a fifth), and on a narrow uplink the other player's view lags less.
 - A stutter of either game no longer makes the car you ride in, or the other player's car you watch, jump forward: it catches up over a few frames.

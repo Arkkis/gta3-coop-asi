@@ -103,6 +103,12 @@ typedef CPool<CTreadable> CTreadablePool;
 #define NUMBIGMESSAGES 6
 #define MAX_PARTICLEOBJECTS (100)
 #define rpCLUMP 2
+// CPed::m_pWeaponModel: the original's CPed has no weapon atomic (VC's), only the in-hand weapon's model id, -1 with none
+// (CPed::AddWeaponModel sets it, RemoveWeaponModel puts -1 back: re3 Ped.cpp). The shared files test VC's pointer for nil.
+struct AsiWepModel {
+	int32_t id;
+	explicit operator bool() const { return id >= 0; }
+};
 
 // What the original game does not have and the shared files name. The values say what the original does.
 // Island loading: the original keeps one island's collision in memory (LOW). Keeping every island's (MEDIUM) is not built yet.

@@ -293,6 +293,14 @@ GameSetCheatSwitches(uint32 b)
 void GameAfterPlacing(void) {}
 void GameResetGuestLink(void) {}	// III's guest per-link state all fits guest.link.game
 
+// HostWaitFrame: the exe's own user pause, so the waiting screen never sees the world run
+void
+GameUserPause(bool on)
+{
+	if(on) CTimer::StartUserPause();
+	else CTimer::EndUserPause();
+}
+
 void GameScriptMovesHost(const CVector &pos) {}
 
 void

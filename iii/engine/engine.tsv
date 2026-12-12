@@ -373,6 +373,7 @@ field	CPed::m_carJackTimer	m_nCarJackTimer
 field	CPed::m_objectiveTimer	m_nObjectiveTimer			
 field	CPed::m_bodyPartBleeding	m_nBodyPartBleeding			
 field	CPed::m_lastWepDam	m_nLastWepDam			
+field	CPed::m_pWeaponModel	m_nWepModelID	AsiWepModel		III holds the in-hand weapon's model id (-1: none), not VC's atomic (AsiWepModel, base.h)
 field	CPed::m_lastQueuedSound	m_nLastQueuedSound			
 field	CPed::m_queuedSound	m_nQueuedSound			
 class	CPedIK	CPedIK			
@@ -1297,6 +1298,8 @@ method	CTimer::Resume	sdk:Resume()		thunk
 method	CTimer::SetTimeScale	-	static void SetTimeScale(float)	inline.h	HAND
 method	CTimer::Stop	sdk:Stop()		thunk	
 method	CTimer::Suspend	sdk:Suspend()		thunk	
+method	CTimer::StartUserPause	sdk:StartUserPause()		thunk	
+method	CTimer::EndUserPause	sdk:EndUserPause()		thunk	
 method	CTimer::Update	sdk:Update()		thunk	
 static	CTimer::m_FrameCounter	sdk		thunk	
 static	CTimer::m_snTimeInMilliseconds	sdk		thunk	

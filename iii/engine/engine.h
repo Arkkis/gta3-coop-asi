@@ -999,10 +999,12 @@ struct CPed : CPhysical {
 		struct { char _p102[0x3CA]; char m_nBodyPartBleeding; };
 		struct { char _p103[0x3F6]; char m_lastWepDam; };
 		struct { char _p104[0x3F6]; char m_nLastWepDam; };
-		struct { char _p105[0x400]; unsigned short m_lastQueuedSound; };
-		struct { char _p106[0x400]; unsigned short m_nLastQueuedSound; };
-		struct { char _p107[0x402]; unsigned short m_queuedSound; };
-		struct { char _p108[0x402]; unsigned short m_nQueuedSound; };
+		struct { char _p105[0x398]; AsiWepModel m_pWeaponModel; };
+		struct { char _p106[0x398]; AsiWepModel m_nWepModelID; };
+		struct { char _p107[0x400]; unsigned short m_lastQueuedSound; };
+		struct { char _p108[0x400]; unsigned short m_nLastQueuedSound; };
+		struct { char _p109[0x402]; unsigned short m_queuedSound; };
+		struct { char _p110[0x402]; unsigned short m_nQueuedSound; };
 	};
 	static bool &bNastyLimbsCheat;
 	auto ClearAimFlag() -> void;
@@ -2447,6 +2449,8 @@ struct CTimer {
 	static auto SetTimeScale(float) -> void;
 	static auto Stop() -> void;
 	static auto Suspend() -> void;
+	static auto StartUserPause() -> void;
+	static auto EndUserPause() -> void;
 	static auto Update() -> void;
 	CTimer() {}
 };
@@ -3274,6 +3278,10 @@ static_assert(offsetof(CPed, m_bodyPartBleeding) == 0x4F2, "CPed::m_bodyPartBlee
 static_assert(offsetof(CPed, m_nBodyPartBleeding) == 0x4F2, "CPed::m_nBodyPartBleeding");
 static_assert(offsetof(CPed, m_lastWepDam) == 0x51E, "CPed::m_lastWepDam");
 static_assert(offsetof(CPed, m_nLastWepDam) == 0x51E, "CPed::m_nLastWepDam");
+static_assert(offsetof(CPed, m_pWeaponModel) == 0x4C0, "CPed::m_pWeaponModel");
+static_assert(sizeof(((CPed *)0)->m_pWeaponModel) == 4, "CPed::m_pWeaponModel: plugin-sdk's size");
+static_assert(offsetof(CPed, m_nWepModelID) == 0x4C0, "CPed::m_nWepModelID");
+static_assert(sizeof(((CPed *)0)->m_nWepModelID) == 4, "CPed::m_nWepModelID: plugin-sdk's size");
 static_assert(offsetof(CPed, m_lastQueuedSound) == 0x528, "CPed::m_lastQueuedSound");
 static_assert(offsetof(CPed, m_nLastQueuedSound) == 0x528, "CPed::m_nLastQueuedSound");
 static_assert(offsetof(CPed, m_queuedSound) == 0x52A, "CPed::m_queuedSound");
@@ -4346,6 +4354,8 @@ inline float &CTimer::ms_fTimeStep = *(float *)A3(0x8e2cb4, 0x8e2d68, 0x8f2ea8);
 inline void CTimer::Resume() { return AsiFn<void (__cdecl *)()>(A3(0x4ad370, 0x4ad460, 0x4ad3f0))(); }
 inline void CTimer::Stop() { return AsiFn<void (__cdecl *)()>(A3(0x4ad480, 0x4ad570, 0x4ad500))(); }
 inline void CTimer::Suspend() { return AsiFn<void (__cdecl *)()>(A3(0x4ad310, 0x4ad400, 0x4ad390))(); }
+inline void CTimer::StartUserPause() { return AsiFn<void (__cdecl *)()>(A3(0x4ad490, 0x4ad580, 0x4ad510))(); }
+inline void CTimer::EndUserPause() { return AsiFn<void (__cdecl *)()>(A3(0x4ad4a0, 0x4ad590, 0x4ad520))(); }
 inline void CTimer::Update() { return AsiFn<void (__cdecl *)()>(A3(0x4acf70, 0x4ad060, 0x4acff0))(); }
 inline unsigned char CTrafficLights::LightForCars1() { return AsiFn<unsigned char (__cdecl *)()>(A3(0x455760, 0x455760, 0x455760))(); }
 inline unsigned char CTrafficLights::LightForCars2() { return AsiFn<unsigned char (__cdecl *)()>(A3(0x455790, 0x455790, 0x455790))(); }
