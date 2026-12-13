@@ -3853,7 +3853,6 @@ static_assert(sizeof(tMessage) == 0x2C, "tMessage");
 static_assert(offsetof(tBigMessage, m_Stack) == 0x0, "tBigMessage::m_Stack");
 static_assert(sizeof(tBigMessage) == 0xB0, "tBigMessage");
 
-inline CMatrix::CMatrix() { (this->*AsiFn<void (CMatrix::*)()>(A3(0x4732b0, 0x4732b0, 0x4732b0)))(); }
 inline void CMatrix::SetRotate(float x, float y, float z) { return (this->*AsiFn<void (CMatrix::*)(float, float, float)>(A3(0x4b93a0, 0x4b9490, 0x4b9420)))(x, y, z); }
 inline void CMatrix::SetRotateZ(float angle) { return (this->*AsiFn<void (CMatrix::*)(float)>(A3(0x4b9370, 0x4b9460, 0x4b93f0)))(angle); }
 inline void CMatrix::SetRotateZOnly(float angle) { return (this->*AsiFn<void (CMatrix::*)(float)>(A3(0x4b9280, 0x4b9370, 0x4b9300)))(angle); }
@@ -4256,7 +4255,7 @@ inline CVector (&CRestart::PoliceRestartPoints)[8] = *(CVector (*)[8])A3(0x84622
 inline void CRestart::CancelOverrideRestart() { return AsiFn<void (__cdecl *)()>(A3(0x4366f0, 0x4366f0, 0x4366f0))(); }
 inline void CRestart::OverrideNextRestart(const CVector &pos, float heading) { return AsiFn<void (__cdecl *)(const CVector &, float)>(A3(0x4366c0, 0x4366c0, 0x4366c0))(pos, heading); }
 inline void CRubbish::SetVisibility(bool visible) { return AsiFn<void (__cdecl *)(bool)>(A3(0x512aa0, 0x512cb0, 0x512c40))(visible); }
-inline CoopScriptState &CRunningScript::Asi_m_coop() const { return AsiSide<CoopScriptState, 403>(this); }
+inline CoopScriptState &CRunningScript::Asi_m_coop() const { return AsiSide<CoopScriptState, 402>(this); }
 inline void CRunningScript::CollectParameters(unsigned int *arg0, short count) { return (this->*AsiFn<void (CRunningScript::*)(unsigned int *, short)>(A3(0x4382e0, 0, 0)))(arg0, count); }
 inline char CRunningScript::ProcessOneCommand() { return (this->*AsiFn<char (CRunningScript::*)()>(A3(0x439500, 0, 0)))(); }
 inline void CShadows::StoreShadowToBeRendered(unsigned char shadowTextureType, CVector *posn, float frontX, float frontY, float sideX, float sideY, short intensity, unsigned char red, unsigned char green, unsigned char blue) { return AsiFn<void (__cdecl *)(unsigned char, CVector *, float, float, float, float, short, unsigned char, unsigned char, unsigned char)>(A3(0x513550, 0, 0))(shadowTextureType, posn, frontX, frontY, sideX, sideY, intensity, red, green, blue); }

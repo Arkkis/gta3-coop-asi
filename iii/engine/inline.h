@@ -8,6 +8,13 @@
 #include "engine_inline.h"
 // the C library's, under the name the shared files use: this game's only
 inline void mysrand(unsigned int seed) { std::srand(seed); }
+// the exe's constructor clears m_attachment and m_hasRwMatrix; our own body, so a static CMatrix (coop_standin.cpp's playerStack)
+// calls no exe code while the DLL loads: in the crash watcher's rundll32 nothing is mapped there and Windows failed the load
+inline CMatrix::CMatrix(void)
+{
+	AsiAt<void *>(this, 0x40) = nil;
+	AsiAt<bool>(this, 0x44) = false;
+}
 inline CMatrix Invert(const CMatrix &m)	// of a rotation and a translation: the transpose, and the position turned back
 {
 	CMatrix r;
