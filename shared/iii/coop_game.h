@@ -7,9 +7,9 @@
 
 #define COOP_GAME_NAME "III"
 #define COOP_DAT_FILE "data/gta3.dat"	// the game's main data file (the version check hashes its size)
-#define COOP_PROTOCOL 69	// the wire's protocol, the oldest this build speaks and the layout's hash (docs/WIRE.md in the core)
-#define COOP_PROTOCOL_MIN 69
-#define COOP_PROTOCOL_WIRE 0xbd0120f6u
+#define COOP_PROTOCOL 70	// the wire's protocol, the oldest this build speaks and the layout's hash (docs/WIRE.md in the core)
+#define COOP_PROTOCOL_MIN 70
+#define COOP_PROTOCOL_WIRE 0x81d8f4cdu
 
 // WIRE BEGIN (hashed into COOP_WIRE_HASH, see coop_internal.h)
 #define COOP_MISC_BLIPS NUMRADARBLIPS	// the misc packet carries every script radar blip

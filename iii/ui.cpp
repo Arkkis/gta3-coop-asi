@@ -200,15 +200,15 @@ GameMenuCoopStart(int mode)
 }
 
 // ---- the CO-OP page of the menu. The main menu and the pause menu get a
-// CO-OP row before Quit, leading to the exe's unused multiplayer page 21 (its own background): HOST, HOST ONLINE, JOIN, DISCONNECT, BACK. Each of the
-// three leads to another unused multiplayer page (29, 32, 33, and 30 for DISCONNECT: none with a value drawn beside the row that leads to
-// it) that is seen after the menu's Process and turned back to the CO-OP page
+// CO-OP row before Quit, leading to the exe's unused multiplayer page 21 (its own background): HOST, HOST ONLINE, JOIN, DISCONNECT, REPORT BUG,
+// BACK. Each of the three leads to another unused multiplayer page (29, 32, 33, 30 for DISCONNECT and 28 for REPORT BUG: none with a value
+// drawn beside the row that leads to it) that is seen after the menu's Process and turned back to the CO-OP page
 // before anything draws it: from the main menu a co-op new game (CCoop::MenuStart 1, 2, 3), from the pause menu the running
 // game's F9, F11, F10 (CCoop::MenuKey) and the menu closes. A menu table another mod changed is left alone (logged).
 struct MenuRow { int32 action; char name[8]; int32 slot, target; };
 struct MenuPage { char name[8]; int32 shown, prev[2], parent[2]; MenuRow row[18]; };
 static MenuPage *const menuPages = (MenuPage *)ADDR_aScreens;	// aScreens
-static const int pageCoop = 21, pageHost = 29, pageOnline = 32, pageJoin = 33, pageDisc = 30, pageMain = 51, pagePause = 52, pageQuit = 42,
+static const int pageCoop = 21, pageHost = 29, pageOnline = 32, pageJoin = 33, pageDisc = 30, pageBug = 28, pageMain = 51, pagePause = 52, pageQuit = 42,
 	actChange = 2;
 static bool coopPage;
 
@@ -226,10 +226,16 @@ CoopPageAfterProcess(void *menu, bool mainMenu)
 {
 	if(!coopPage) return;
 	int32 &screen = MenuCurrScreen(menu), &option = MenuCurrOption(menu);
-	int pick = screen == pageHost ? 1 : screen == pageOnline ? 2 : screen == pageJoin ? 3 : screen == pageDisc ? 4 : 0;
+	int pick = screen == pageHost ? 1 : screen == pageOnline ? 2 : screen == pageJoin ? 3 : screen == pageDisc ? 4 : screen == pageBug ? 5 : 0;
 	if(!pick) return;
 	screen = pageCoop;
 	option = pick - 1;
+	if(pick == 5){	// REPORT BUG: from the pause menu the note box once the menu has closed
+		Log("[COOP] menu: CO-OP > REPORT BUG from the %s menu", mainMenu ? "main" : "pause");
+		CCoop::ReportBug(!mainMenu);
+		if(!mainMenu) *(bool *)0x95CD6A = true;	// CMenuManager::m_bShutDownFrontEndRequested
+		return;
+	}
 	if(pick == 4){	// DISCONNECT
 		Log("[COOP] menu: CO-OP > DISCONNECT from the %s menu", mainMenu ? "main" : "pause");
 		CCoop::Disconnect();
@@ -300,9 +306,9 @@ GameMenuPageHooks(void)
 		c.shown = 1;
 		c.parent[0] = 2;
 		c.parent[1] = 5;
-		const char *rows[] = { "CO_HOST", "CO_ONLN", "CO_JOIN", "CO_DISC", "FEDS_TB" };
-		const int to[] = { pageHost, pageOnline, pageJoin, pageDisc, 0 };
-		for(int i = 0; i < 5; i++){
+		const char *rows[] = { "CO_HOST", "CO_ONLN", "CO_JOIN", "CO_DISC", "CO_BUG", "FEDS_TB" };
+		const int to[] = { pageHost, pageOnline, pageJoin, pageDisc, pageBug, 0 };
+		for(int i = 0; i < (int)ARRAY_SIZE(rows); i++){
 			c.row[i].action = actChange;
 			strcpy(c.row[i].name, rows[i]);
 			c.row[i].target = to[i];

@@ -7,7 +7,7 @@ What `SYNC-III.md` lists, checked on the plugin. Each item below "Verified" pass
 ## Verified
 
 ### Connection
-- The guest sends its logs to the host (SEND LOGS)
+- REPORT BUG (the CO-OP page, either player): both games' logs reach the crash server under one id (`report_bug`)
 - Host / join (the CO-OP page in the main and pause menus, or F9 / F10), disconnect from that page, online hosting through the router, session key
 - Version check; different data files allowed with a warning; a model the other game lacks shows as a stock one; different mods or mod settings (other plugins, their .ini/.cfg/.toml) warn on both screens, naming them (`mods_differ`)
 - Shared frame rate 30
