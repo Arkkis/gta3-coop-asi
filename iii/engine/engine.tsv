@@ -493,6 +493,8 @@ class	CStats	CStats
 class	CStoredCollPoly	CStoredCollPoly			
 class	CStreaming	CStreaming			
 class	CStreamingInfo	CStreamingInfo			
+field	CStreamingInfo::cdPosn	m_nCdPosn			
+field	CStreamingInfo::cdSize	m_nCdSize			
 class	CText	CText			
 class	CTheScripts	CTheScripts			
 class	CTheZones	CTheZones			
@@ -1579,6 +1581,7 @@ enum	<anon@191>	-	int		HAND
 const	RADAR_TRACE_RED	-	0		HAND
 enum	<anon@192>	-	int		HAND
 const	STREAM_OFFSET_TXD	-	5500		HAND
+const	MAX_CDIMAGES	-	8		HAND: exe: the image name table (0x621030, 64 bytes a name) ends at 0x621230, where the image handles follow; CdStreamAddImage (0x406270) indexes both by gNumImages
 enum	<anon@193>	-	int		HAND
 const	MI_PLAYER	-	0		HAND
 const	MI_COP	-	1		HAND
@@ -2035,3 +2038,5 @@ enum	eZoneType	eZoneType
 const	ZONE_DEFAULT	sdk			
 enum	tParticleType	tParticleType			
 const	MAX_PARTICLES	-	68		HAND
+func	CdStreamAddImage	-	bool CdStreamAddImage(const char *)	thunk	HAND: own.tsv
+global	gNumImages	-	int32 &	thunk	HAND: own.tsv

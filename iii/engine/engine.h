@@ -211,7 +211,7 @@ enum { JUMP_CUT = 2 };
 enum { CAMCONTROL_SCRIPT = 1 };
 enum { PLAYERCONTROL_ENABLED = 0, PLAYERCONTROL_CAMERA = 1, PLAYERCONTROL_GARAGE = 4, PLAYERCONTROL_UNK8 = 8, PLAYERCONTROL_UNK10 = 16, PLAYERCONTROL_PLAYERINFO = 32, PLAYERCONTROL_CUTSCENE = 128 };
 enum { RADAR_TRACE_RED = 0 };
-enum { STREAM_OFFSET_TXD = 5500 };
+enum { STREAM_OFFSET_TXD = 5500, MAX_CDIMAGES = 8 };
 enum { MI_PLAYER = 0, MI_COP = 1, MI_SWAT = 2, MI_FBI = 3, MI_ARMY = 4, MI_MEDIC = 5, MI_FIREMAN = 6, MI_MALE01 = 7, MI_SPECIAL01 = 26, MI_PROSTITUTE = 39, MI_PROSTITUTE2 = 40, MI_FIRETRUCK = 97, MI_FBICAR = 107, MI_TAXI = 110, MI_POLICE = 116, MI_ENFORCER = 117, MI_RHINO = 122, MI_BARRACKS = 123, MI_CHOPPER = 125, MI_CABBIE = 128, MI_STALLION = 129, MI_RCBANDIT = 131, MI_DEADDODO = 141, MI_SPEEDER = 142, MI_REEFER = 143, MI_ESCAPE = 147, MI_BORGNINE = 148, MI_GRENADE = 170, MI_MOLOTOV = 174, MI_MISSILE = 179 };
 enum { GAME_OBJECT = 1, MISSION_OBJECT = 2 };
 enum { RANDOM_CHAR = 1, MISSION_CHAR = 2 };
@@ -2339,6 +2339,10 @@ struct CStreaming {
 struct CStreamingInfo {
 	union {
 		char _size[0x14];
+		struct { char _p1[0xC]; unsigned int cdPosn; };
+		struct { char _p2[0xC]; unsigned int m_nCdPosn; };
+		struct { char _p3[0x10]; unsigned int cdSize; };
+		struct { char _p4[0x10]; unsigned int m_nCdSize; };
 	};
 	auto GetCdPosnAndSize(unsigned int &, unsigned int &) -> bool;
 	auto SetCdPosnAndSize(unsigned int, unsigned int) -> void;
@@ -3653,6 +3657,10 @@ static_assert(sizeof(CSprite2d) == 0x4, "CSprite2d");
 static_assert(sizeof(CStats) == 0x1, "CStats");
 static_assert(sizeof(CStoredCollPoly) == 0x28, "CStoredCollPoly");
 static_assert(sizeof(CStreaming) == 0x1, "CStreaming");
+static_assert(offsetof(CStreamingInfo, cdPosn) == 0xC, "CStreamingInfo::cdPosn");
+static_assert(offsetof(CStreamingInfo, m_nCdPosn) == 0xC, "CStreamingInfo::m_nCdPosn");
+static_assert(offsetof(CStreamingInfo, cdSize) == 0x10, "CStreamingInfo::cdSize");
+static_assert(offsetof(CStreamingInfo, m_nCdSize) == 0x10, "CStreamingInfo::m_nCdSize");
 static_assert(sizeof(CStreamingInfo) == 0x14, "CStreamingInfo");
 static_assert(sizeof(CText) == 0x14, "CText");
 static_assert(offsetof(tBuildingSwap, m_pBuilding) == 0x0, "tBuildingSwap::m_pBuilding");
@@ -4484,6 +4492,7 @@ inline CProjectileInfo (&gaProjectileInfo)[32] = *(CProjectileInfo (*)[32])A3(0x
 extern CVector pos;
 extern int16 retval;
 extern uint32 tmp;
+inline int32 &gNumImages = *(int32 *)A3(0x621270, 0, 0);
 uint8 &AsiMessageFor(const void * a0);
 inline void AsciiToUnicode(const char *str_ascii, wchar *str_unicode) { return AsiFn<void (__cdecl *)(const char *, wchar *)>(A3(0x5009c0, 0, 0))(str_ascii, str_unicode); }
 inline void CamShakeNoPos(CCamera *camera, float strength) { return AsiFn<void (__cdecl *)(CCamera *, float)>(A3(0x46b100, 0x46b0e0, 0x46b0e0))(camera, strength); }
@@ -4519,6 +4528,7 @@ void ScriptWarpPlayerFromCarToCoord(int32 a0, CVector a1);
 int _stricmp(const char * a0, const char * a1);
 int myrand();
 CVector operator*(const CMatrix &mat, const CVector &vec);
+inline bool CdStreamAddImage(const char * a0) { return AsiFn<bool (__cdecl *)(const char *)>(A3(0x406270, 0, 0))(a0); }
 
 #define m_coop Asi_m_coop()
 #define m_nCoopFor Asi_m_nCoopFor()

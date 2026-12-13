@@ -238,6 +238,7 @@ constexpr uintptr_t SITE_FreeNodes_call = 0x4016F4;	// the call FreeNodes replac
 constexpr uintptr_t SITE_HoldLastFrameStub_jump = 0x402240;	// the jump HoldLastFrameStub replaces
 constexpr uintptr_t SITE_CollectStub_call = 0x40250B;	// the call CollectStub replaces
 constexpr uintptr_t SITE_SkipHook_call = 0x405131;	// the call SkipHook replaces
+constexpr uintptr_t SITE_SkinsHook_call = 0x406A13;	// the call SkinsHook replaces
 constexpr uintptr_t SITE_SwatNeed_call = 0x40AEBB;	// the call SwatNeed replaces
 constexpr uintptr_t SITE_CopModelDeletable_call_40AEF3 = 0x40AEF3;	// the call CopModelDeletable replaces
 constexpr uintptr_t SITE_FbiNeed_call = 0x40AF04;	// the call FbiNeed replaces

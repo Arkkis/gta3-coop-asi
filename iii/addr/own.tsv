@@ -38,3 +38,5 @@ fn	RwV3dTransformPoints	0x5a37d0				sdk plugin_III/game_III/RenderWare.cpp:265
 data	ScriptParams	0x6ed460				sdk=CTheScripts::ScriptParams
 data	gGameState	0x8f5838				sdk plugin_III/game_III/CGame.cpp:20
 data	gPObjectArray	0x62a58c				exe: CParticleObject::Initialise and CParticleObject::RemoveAllParticleObjects (plugin-sdk) link the free list through the array at this address
+fn	CdStreamAddImage	0x406270				exe: cdecl (path) -> bool: opens one more stream image; CGame::Initialise (0x48C02D) and CFileLoader::LoadLevel's IMG line (0x4764EF) call it with an image path
+data	gNumImages	0x621270				exe: the stream images open; CdStreamAddImage (0x406270) counts it up and indexes its name and handle tables with it (0x40629E)
