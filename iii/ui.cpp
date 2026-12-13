@@ -208,7 +208,8 @@ GameMenuCoopStart(int mode)
 struct MenuRow { int32 action; char name[8]; int32 slot, target; };
 struct MenuPage { char name[8]; int32 shown, prev[2], parent[2]; MenuRow row[18]; };
 static MenuPage *const menuPages = (MenuPage *)ADDR_aScreens;	// aScreens
-static const int pageCoop = 21, pageHost = 29, pageOnline = 32, pageJoin = 33, pageDisc = 30, pageBug = 20, pageMain = 51, pagePause = 52, pageQuit = 42,
+static const int pageCoop = 21, pageHost = 29, pageOnline = 32, pageJoin = 33, pageDisc = 30, pageBug = 20, pageSkin = 31,
+	pageMain = 51, pagePause = 52, pageQuit = 42,
 	actChange = 2;
 static bool coopPage;
 
@@ -226,10 +227,15 @@ CoopPageAfterProcess(void *menu, bool mainMenu)
 {
 	if(!coopPage) return;
 	int32 &screen = MenuCurrScreen(menu), &option = MenuCurrOption(menu);
-	int pick = screen == pageHost ? 1 : screen == pageOnline ? 2 : screen == pageJoin ? 3 : screen == pageDisc ? 4 : screen == pageBug ? 5 : 0;
+	int pick = screen == pageHost ? 1 : screen == pageOnline ? 2 : screen == pageJoin ? 3 : screen == pageDisc ? 4 : screen == pageBug ? 5 :
+		screen == pageSkin ? 6 : 0;
 	if(!pick) return;
 	screen = pageCoop;
 	option = pick - 1;
+	if(pick == 6){	// PLAYER: the next skin, the menu stays
+		CCoop::SkinMenuNext();
+		return;
+	}
 	if(pick == 5){	// REPORT BUG: from the pause menu the note box once the menu has closed
 		Log("[COOP] menu: CO-OP > REPORT BUG from the %s menu", mainMenu ? "main" : "pause");
 		CCoop::ReportBug(!mainMenu);
@@ -256,7 +262,7 @@ static TextGetFn textGet;
 static wchar *__fastcall
 TextGetHook(void *text, void *, const char *key)
 {
-	const unsigned short *m = CoreMenuText(key);
+	const unsigned short *m = key && !strcmp(key, "CO_SKIN") ? CCoop::SkinMenuText() : CoreMenuText(key);
 	return m ? (wchar *)m : textGet(text, key);
 }
 // FrontendIdle's: no game yet
@@ -306,8 +312,8 @@ GameMenuPageHooks(void)
 		c.shown = 1;
 		c.parent[0] = 2;
 		c.parent[1] = 5;
-		const char *rows[] = { "CO_HOST", "CO_ONLN", "CO_JOIN", "CO_DISC", "CO_BUG", "FEDS_TB" };
-		const int to[] = { pageHost, pageOnline, pageJoin, pageDisc, pageBug, 0 };
+		const char *rows[] = { "CO_HOST", "CO_ONLN", "CO_JOIN", "CO_DISC", "CO_BUG", "CO_SKIN", "FEDS_TB" };
+		const int to[] = { pageHost, pageOnline, pageJoin, pageDisc, pageBug, pageSkin, 0 };
 		for(int i = 0; i < (int)ARRAY_SIZE(rows); i++){
 			c.row[i].action = actChange;
 			strcpy(c.row[i].name, rows[i]);

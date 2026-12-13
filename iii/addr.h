@@ -22,6 +22,7 @@ constexpr uintptr_t FN_CAnimManager_GetAnimAssociation = 0x4035E0;
 constexpr uintptr_t FN_CCutsceneMgr_CreateCutsceneObject = 0x404BE0;
 constexpr uintptr_t FN_CCutsceneMgr_SetCutsceneAnim = 0x404D20;
 constexpr uintptr_t FN_CStreaming_LoadScene = 0x40A6D0;
+constexpr uintptr_t FN_CStreaming_RequestSpecialModel = 0x40A890;	// hooked at its entry by SpecialHook
 constexpr uintptr_t FN_CCollision_LoadCollisionWhenINeedIt = 0x40B5B0;
 constexpr uintptr_t FN_CCarCtrl_GenerateOneRandomCar = 0x4165F0;
 constexpr uintptr_t FN_CCarCtrl_PossiblyRemoveVehicle = 0x418430;
