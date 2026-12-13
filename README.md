@@ -6,6 +6,8 @@ game warns and names any that differ).
 
 Questions, bug reports and news: the [Discord server](https://discord.gg/hBREqxz3Sc), with a channel for each of the author's mods.
 
+Videos: the [GTA III co-op playlist](https://www.youtube.com/playlist?list=PLXMDRQH3o8mY) on YouTube.
+
 ## Requirements
 
 - **The 1.0 exe** of GTA III: the co-op plugin only knows that build. Steam and other later releases ship a newer exe: downgrade it
