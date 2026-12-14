@@ -867,6 +867,7 @@ method	CFire::Extinguish	sdk:Extinguish()		thunk
 method	CFireManager::SetScriptFireAudio	sdk:SetScriptFireAudio(short,bool)		thunk	
 method	CFireManager::StartFire	sdk:StartFire(CVector,float,unsignedchar)		thunk	
 method	CFireManager::StartFire	-	CFire *StartFire(CEntity *, CEntity *, float, bool)	thunk	exe returns the fire in eax (plugin-sdk: void)
+method	CFont::GetStringWidth	-	static float GetStringWidth(wchar *, bool)	thunk	HAND
 method	CFont::PrintString	-	static void PrintString(float, float, wchar *)	thunk	HAND
 method	CFont::SetBackgroundOff	sdk:SetBackgroundOff()		thunk	
 method	CFont::SetCentreOff	sdk:SetCentreOff()		thunk	

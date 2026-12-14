@@ -1484,6 +1484,7 @@ struct CFont {
 	union {
 		char _size[0x1];
 	};
+	static auto GetStringWidth(wchar *, bool) -> float;
 	static auto PrintString(float, float, wchar *) -> void;
 	static auto SetBackgroundOff() -> void;
 	static auto SetCentreOff() -> void;
@@ -4096,6 +4097,7 @@ inline void CFire::Extinguish() { return (this->*AsiFn<void (CFire::*)()>(A3(0x4
 inline void CFireManager::SetScriptFireAudio(short fireIndex, bool state) { return (this->*AsiFn<void (CFireManager::*)(short, bool)>(A3(0x47a040, 0x47a040, 0x47a040)))(fireIndex, state); }
 inline void CFireManager::StartFire(CVector pos, float strength, unsigned char propagation) { return (this->*AsiFn<void (CFireManager::*)(CVector, float, unsigned char)>(A3(0x479500, 0x479500, 0x479500)))(pos, strength, propagation); }
 inline CFire *CFireManager::StartFire(CEntity * a0, CEntity * a1, float a2, bool a3) { return (this->*AsiFn<CFire *(CFireManager::*)(CEntity *, CEntity *, float, bool)>(A3(0x479590, 0x479590, 0x479590)))(a0, a1, a2, a3); }
+inline float CFont::GetStringWidth(wchar * a0, bool a1) { return AsiFn<float (__cdecl *)(wchar *, bool)>(A3(0x5018a0, 0, 0))(a0, a1); }
 inline void CFont::PrintString(float a0, float a1, wchar * a2) { return AsiFn<void (__cdecl *)(float, float, wchar *)>(A3(0x500f50, 0, 0))(a0, a1, a2); }
 inline void CFont::SetBackgroundOff() { return AsiFn<void (__cdecl *)()>(A3(0x501cf0, 0, 0))(); }
 inline void CFont::SetCentreOff() { return AsiFn<void (__cdecl *)()>(A3(0x501cb0, 0, 0))(); }
@@ -4263,7 +4265,7 @@ inline CVector (&CRestart::PoliceRestartPoints)[8] = *(CVector (*)[8])A3(0x84622
 inline void CRestart::CancelOverrideRestart() { return AsiFn<void (__cdecl *)()>(A3(0x4366f0, 0x4366f0, 0x4366f0))(); }
 inline void CRestart::OverrideNextRestart(const CVector &pos, float heading) { return AsiFn<void (__cdecl *)(const CVector &, float)>(A3(0x4366c0, 0x4366c0, 0x4366c0))(pos, heading); }
 inline void CRubbish::SetVisibility(bool visible) { return AsiFn<void (__cdecl *)(bool)>(A3(0x512aa0, 0x512cb0, 0x512c40))(visible); }
-inline CoopScriptState &CRunningScript::Asi_m_coop() const { return AsiSide<CoopScriptState, 402>(this); }
+inline CoopScriptState &CRunningScript::Asi_m_coop() const { return AsiSide<CoopScriptState, 403>(this); }
 inline void CRunningScript::CollectParameters(unsigned int *arg0, short count) { return (this->*AsiFn<void (CRunningScript::*)(unsigned int *, short)>(A3(0x4382e0, 0, 0)))(arg0, count); }
 inline char CRunningScript::ProcessOneCommand() { return (this->*AsiFn<char (CRunningScript::*)()>(A3(0x439500, 0, 0)))(); }
 inline void CShadows::StoreShadowToBeRendered(unsigned char shadowTextureType, CVector *posn, float frontX, float frontY, float sideX, float sideY, short intensity, unsigned char red, unsigned char green, unsigned char blue) { return AsiFn<void (__cdecl *)(unsigned char, CVector *, float, float, float, float, short, unsigned char, unsigned char, unsigned char)>(A3(0x513550, 0, 0))(shadowTextureType, posn, frontX, frontY, sideX, sideY, intensity, red, green, blue); }

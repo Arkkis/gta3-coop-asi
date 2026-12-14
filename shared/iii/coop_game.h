@@ -240,6 +240,8 @@ extern int coopAvatarModel;
 #define COOP_HELP_FOREVER false	// III has no help text that stays until cleared
 #define COOP_SET_HELP(text, quick, forever) CHud::SetHelpMessage(text, quick)
 #define COOP_HUD_FONT FONT_BANK	// the co-op HUD lines and waiting screen
+#define COOP_HUD_MASK 'X'	// a hidden address's or code's characters on the co-op screens (the HUD font's '*' is a small raised star)
+#define COOP_PANEL_LIFT 62.0f	// the co-op panel's bottom above the screen's margin, in 448-high HUD units: above III's centre messages
 #define COOP_STATIC_WAITING(e) 0	// III entities have no bIsStaticWaitingForCollision
 
 // the keys: engine constants the shared files name, by co-op name (tools/coop-shared.sh check refuses a bare engine one there).
