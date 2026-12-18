@@ -7,9 +7,9 @@
 
 #define COOP_GAME_NAME "III"
 #define COOP_DAT_FILE "data/gta3.dat"	// the game's main data file (the version check hashes its size)
-#define COOP_PROTOCOL 71	// the wire's protocol, the oldest this build speaks and the layout's hash (docs/WIRE.md in the core)
-#define COOP_PROTOCOL_MIN 71
-#define COOP_PROTOCOL_WIRE 0x8942fc7fu
+#define COOP_PROTOCOL 72	// the wire's protocol, the oldest this build speaks and the layout's hash (docs/WIRE.md in the core)
+#define COOP_PROTOCOL_MIN 72
+#define COOP_PROTOCOL_WIRE 0x1d40c6d7u
 
 // WIRE BEGIN (hashed into COOP_WIRE_HASH, see coop_internal.h)
 #define COOP_MISC_BLIPS NUMRADARBLIPS	// the misc packet carries every script radar blip
@@ -285,6 +285,7 @@ extern int coopAvatarModel;
 #define COOP_WEAPON_UNARMED WEAPONTYPE_UNARMED
 #define COOP_WEAPON_UNIDENTIFIED WEAPONTYPE_UNIDENTIFIED
 #define COOP_WEAPON_UZI WEAPONTYPE_UZI
+#define COOP_WEAPON_UZI_DRIVEBY ((eWeaponType)19)	// plugin-sdk has the enum constant but not iii/engine/engine.h
 #define COOP_MODEL_ARMY MI_ARMY
 #define COOP_MODEL_BARRACKS MI_BARRACKS
 #define COOP_MODEL_COOPAVATAR MI_COOPAVATAR
@@ -387,6 +388,7 @@ extern int coopAvatarModel;
 #define CoopProjModel(t) ((t) == WEAPONTYPE_GRENADE ? MI_GRENADE : (t) == WEAPONTYPE_MOLOTOV ? MI_MOLOTOV : MI_MISSILE)
 #define CoopWorldObjToo(o) false	// an object no script made that the world list carries all the same (VC: a spike strip's segments)
 #define COOP_ONSCN_MORE 0	// on-screen counters past the first (TextHeader.more)
+#define COOP_WEATHER_MAX WEATHER_FOGGY
 #define COOP_ONSCN_COUNTER_N(i) (CUserDisplay::OnscnTimer.m_sEntries[0])
 #define CoopOwnCounters() false
 #define CoopObjAreaBits(o) 0	// WorldObj.flags bits 8-13: the area a script object shows in (VC)

@@ -393,21 +393,25 @@ void GameReplayHooks(void);	// ui.cpp
 void GameMenuPageHooks(void);	// ui.cpp: the CO-OP menu page
 void GameSyncHooks(void);	// sync.cpp
 static bool __fastcall DriverLeansHook(CPed *p) { return p->IsPlayer() || CCoop::IsProxy(p); }
+// pad 0 as it was before AutoControlHook blanked it, while the blank stands: a passenger's drive-by inside the step reads it (DriveByHook)
+static CPad padKept;
+static bool padBlanked;
 static void __fastcall AutoControlHook(CVehicle *v)
 {
-	static CPad keep;
 	bool blank = CCoop::IsLinked() && v->GetStatus() == STATUS_PLAYER && !CCoop::LocalPlayerDrives(v);
 	if(blank){
 		CCoop::KeysNotMine(v, "horn");
 		if(v->GetModelIndex() == 135) CCoop::KeysNotMine(v, "hydraulics");	// MI_YARDIE: the exe's only HydraulicControl car
 		CPad *p = CPad::GetPad(0);
-		keep = *p;
+		padKept = *p;
 		memset(&p->NewState, 0, sizeof(p->NewState));
 		memset(&p->OldState, 0, sizeof(p->OldState));
 		memset(p->bHornHistory, 0, sizeof(p->bHornHistory));
 	}
+	padBlanked = blank;
 	autoControl(v);
-	if(blank) *CPad::GetPad(0) = keep;
+	padBlanked = false;
+	if(blank) *CPad::GetPad(0) = padKept;
 	if(CCoop::PrepareGuestPad(v)){
 		CCoop::GuestCarPedals(v);
 		CCoop::GuestHornState(v);
@@ -693,9 +697,12 @@ static __declspec(naked) void PoliceCarStub(void) { __asm {
 	popad
 	ret } }
 static VehFn driveBy;
+void GameSeatDriveByPose(CPed *p);	// coop_game.cpp
 // The exe's drive-by is the driver's alone. The shooter is the local player in any seat (CCoop::DriveByShooter): a passenger takes
 // the driver's place for the call and leans out of its own side only (rear left: left; the others: right); a driver with the other
 // player riding along holds fire. The look flags are CCam's at +8 (left) and +9 (right). A rear seat's shot starts at the front one's.
+// A passenger's car is not its to drive, so the car's step blanked pad 0 (AutoControlHook): the call gets the real pad back, else the fire
+// button never reads down.
 static void __fastcall DriveByHook(CVehicle *v)
 {
 	CCoop::UnswapPlayer();
@@ -714,11 +721,19 @@ static void __fastcall DriveByHook(CVehicle *v)
 			v->pDriver = me;
 			v->pPassengers[0] = nil;
 		}
+		CPad *pad = CPad::GetPad(0), blanked;
+		bool unblank = seat >= 0 && padBlanked;
+		if(unblank){
+			blanked = *pad;
+			*pad = padKept;
+		}
 		driveBy(v);
+		if(unblank) *pad = blanked;
 		v->pDriver = driver;
 		v->pPassengers[0] = front;
 		left = wasLeft;
 		right = wasRight;
+		if(seat == 0 || seat == 2) GameSeatDriveByPose(me);	// a right seat's lean is its own (coop_game.cpp)
 	}
 	CCoop::ReswapPlayer();
 }

@@ -376,7 +376,7 @@ GameScriptCommand(CRunningScript *s, int8 (*run)(CRunningScript *))
 		break;
 	}
 	case OP_IS_BUTTON_PRESSED:
-		extra = P[0] == 0 && P[1] == 16 && CCoop::GuestCross();
+		extra = P[0] == 0 && P[1] == 16 && CCoop::GuestCrossPressed();
 		// (log throttle only)
 		if(extra){
 			static uint32 said;
@@ -513,12 +513,6 @@ GameScriptCommand(CRunningScript *s, int8 (*run)(CRunningScript *))
 			replace = true;
 		}
 		break;
-	// the guest's own copy too
-	case OP_EXPLODE_CAR: {
-		CVehicle *v = CPools::GetVehiclePool()->GetAt(P[0]);
-		if(v) CCoop::ScriptBlowsUpCar(v);
-		break;
-	}
 	// the copy of the guest's car stays the player's
 	case OP_SET_CAR_STATUS: {
 		CVehicle *v = CPools::GetVehiclePool()->GetAt(P[0]);

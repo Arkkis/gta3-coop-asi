@@ -22,6 +22,11 @@ static void __fastcall ObjectDamageHook(CObject *o, void *, float amount)
 // CPed::SetMoveAnim: the avatar's gait comes with its player's animation set
 typedef void (__thiscall *PedFn)(CPed *);
 static PedFn setMoveAnim;
+// the guest's world is the host's copy: a ped dying here drops its money and weapons on the host only (as VC): the guest's own drops were
+// free cash and full-ammo guns its pickups never took back
+static PedFn deadPedMoney, deadPedWeapons;
+static void __fastcall DeadPedMoneyHook(CPed *p, void *) { if(!CCoop::IsGuest()) deadPedMoney(p); }
+static void __fastcall DeadPedWeaponsHook(CPed *p, void *) { if(!CCoop::IsGuest()) deadPedWeapons(p); }
 static void __fastcall SetMoveAnimHook(CPed *p, void *) { if(!CCoop::AvatarPuppet(p)) setMoveAnim(p); }
 
 // (CPed::PointGunAt's call): the avatar aims up and down like its player (CPedIK's ped is its first member)
@@ -79,10 +84,11 @@ static bool __fastcall SaveSlotHook(void *pcs, void *, int32 slot)
 	CallerName(_ReturnAddress(), who, sizeof(who));
 	char what[48];
 	snprintf(what, sizeof(what), "a game save in slot %d", slot + 1);
-	if(CCoop::GuestRefusesSave(what, who)){
+	if(CCoop::GuestRefusesSave(what, who, true)){
 		PcSaveHelper.nErrorCode = SAVE_REFUSED_CODE;
 		return false;
 	}
+	CCoop::BeforeGameSave();
 	bool ok = saveSlot(pcs, slot);
 	if(ok) CCoop::OnGameSaved();
 	return ok;
@@ -120,6 +126,15 @@ static bool __cdecl BlowUpExplosion(CEntity *car, CEntity *culprit, int type, co
 {
 	if(type == 4 && car && CCoop::IsGuestRc((CVehicle *)car)) return false;
 	return addExplosion(car, culprit, type, pos, time);
+}
+
+// CFireManager::StartFire(target, source, ...): the guest's avatar setting a ped or car alight here starts the stand-in's fire (CCoop::FireSource),
+// as the guest's own flame hits are; the avatar's fire would hurt nobody (its attacks are harmless) and credit no one
+typedef void *(__thiscall *StartFireFn)(void *, CEntity *, CEntity *, float, uint8);
+static StartFireFn startFireOrig;
+static void *__fastcall StartFireHook(void *fm, void *, CEntity *target, CEntity *source, float strength, uint8 spread)
+{
+	return startFireOrig(fm, target, CCoop::FireSource(source), strength, spread);
 }
 
 // CAutomobile::ProcessControl: a burning car blows up after 5 s on the side that owns it, which pays for it
@@ -575,6 +590,9 @@ GameSyncHooks(void)	// hooks.cpp GameOptionalEngineHooks
 	patch::Begin("the guest's RC blast is its own");
 	addExplosion = (AddExplFn)patch::Call(SITE_BlowUpExplosion_call, BlowUpExplosion);
 	patch::End();
+	patch::Begin("the guest's avatar's fires are the stand-in's");
+	startFireOrig = (StartFireFn)patch::Hook(FN_CFireManager_StartFire_entity, StartFireHook, 7);
+	patch::End();
 	// in 0x5319F0+0x2D97 (an unnamed function a table points to)
 	patch::Begin("a burning car blows up on its owner's side");
 	patch::CallAt(SITE_FireStub_call, FireStub, "\x0F\xB6\x0D\x61\xCD\x95\x00", 7);
@@ -590,6 +608,10 @@ GameSyncHooks(void)	// hooks.cpp GameOptionalEngineHooks
 	// CPed::SetMoveAnim
 	patch::Begin("the avatar's gait is its player's");
 	setMoveAnim = (PedFn)patch::Hook(FN_CPed_SetMoveAnim, SetMoveAnimHook, 5);
+	patch::End();
+	patch::Begin("dead peds drop their money and weapons on the host only");
+	deadPedMoney = (PedFn)patch::Hook(FN_CPed_CreateDeadPedMoney, DeadPedMoneyHook, 7);
+	deadPedWeapons = (PedFn)patch::Hook(FN_CPed_CreateDeadPedWeaponPickups, DeadPedWeaponsHook, 6);
 	patch::End();
 	// CPedIK::PointGunInDirection
 	patch::Begin("the avatar aims up and down");

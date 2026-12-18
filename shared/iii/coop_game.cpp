@@ -54,6 +54,8 @@ GameBulletOnObject(CObject *o, const CVector &from)
 void GameProjGhost(int type, const CVector &pos) {}
 void GameBikeWheels(CVehicle *v, uint8 *wheels, bool apply) {}	// III has no bikes
 void GameBurstTyre(CVehicle *v, int wheel) { v->BurstTyre(wheel); }
+void GameFixBike(CVehicle *v) {}	// III has no bikes
+float GameMaxArmour(void) { return 100.0f; }
 // event 63's game flags on the car this guest drives (its own copy collides and takes the pad): VC's numbers where VC has the command, 14
 // III's own
 void
@@ -274,6 +276,19 @@ GameEvent(const EvGame &g)
 		return;
 	}
 }
+bool
+GameCheatIsWanted(const char *typed)
+{
+	static const char *const wanted[] = { "ESAELPECILOPON", "ESAELPECILOPEROM" };	// NOPOLICEPLEASE, MOREPOLICEPLEASE (reversed)
+	for(const char *w : wanted) if(!strncmp(w, typed, strlen(w))) return true;
+	return false;
+}
+int
+GamePedModelRoom(void)
+{
+	// CStore<CPedModelInfo, PEDMODELSIZE 90>: its count first
+	return 90 - *(int32*)A3(0x941600, 0x9417b8, 0x9518f8);
+}
 extern bool gbFastTime;
 uint32
 GameCheatSwitches(void)
@@ -409,6 +424,196 @@ bool GameRideAnimOn(CPed *ped) { return false; }	// a sit anim of this game's ow
 bool GameSeatAims(CPed *p) { return false; }	// no pillion here
 bool GameAvatarSeatAim(void) { return false; }
 bool GameAvatarRiderDriveBy(void) { return false; }
+
+// --- a right-seat passenger's drive-by: the exe's right lean (DRIVEBY_R) is the driver's reach across the passenger seat, the hand far
+// out past the seat. A passenger in a right seat (front or rear) gets the left lean mirrored instead, built once from the loaded
+// DRIVEBY_L: each bone's rotation reflected across the body's middle (L and R bones trade sequences). Mirrored whole, the gun hand
+// would stay on the wheel and the empty hand go up to the window, so the right arm has keys of its own: solved on player.dff's
+// skeleton to put the right hand where the mirror puts the left, with its grip turned so the gun stays upright.
+struct AnimSeq {	// CAnimBlendSequence
+	void *vtbl;
+	int32 type;
+	char name[24];
+	int32 numFrames;
+	float *keys;
+	int16 *packed;
+};
+struct AnimHier {	// CAnimBlendHierarchy
+	char name[24];
+	AnimSeq *seqs;
+	int16 numSeqs, compressed;
+	float totalLength;
+	void *link;
+};
+struct AnimNode {	// CAnimBlendNode
+	float theta, invSin;
+	int32 frameA, frameB;
+	float remaining;
+	AnimSeq *seq;
+	void *assoc;
+};
+static_assert(sizeof(AnimSeq) == 0x2C && sizeof(AnimHier) == 0x28 && sizeof(AnimNode) == 0x1C, "the exe's anim layouts");
+
+static AnimHier rightLean;
+static CAnimBlendHierarchy *rightLeanSrc;	// the exe's right lean it stands in for: the anim sync names that one
+static int rightLeanBuilt;	// 0 not yet, 1 built, -1 failed
+struct ArmKeys {
+	const char *bone;
+	float q[4][4];
+};
+static AnimSeq rightLeanSeqs[32];
+
+// the bone a name's mirror is: ...l and ...r trade, as do SLhand and SRhand; the middle bones are their own
+static void
+MirrorBone(const char *name, char *out)
+{
+	strncpy(out, name, 23);
+	out[23] = '\0';
+	int n = (int)strlen(out);
+	char *c = n == 6 && !_stricmp(out + 2, "hand") ? out + 1 : n > 0 ? out + n - 1 : nil;
+	if(c && (*c == 'l' || *c == 'L')) *c += 'r' - 'l';
+	else if(c && (*c == 'r' || *c == 'R')) *c -= 'r' - 'l';
+}
+
+// a sequence's keys as floats: rotation x y z w, the time since the last key, and (KF_TRANS) a translation
+static float *
+SeqKeys(const AnimSeq *s, int &stride)
+{
+	stride = s->type & 2 ? 8 : 5;
+	float *k = new float[s->numFrames*stride];
+	for(int i = 0; i < s->numFrames; i++){
+		float *d = k + i*stride;
+		if(s->keys){
+			memcpy(d, s->keys + i*stride, stride*sizeof(float));
+			continue;
+		}
+		const int16 *p = s->packed + i*(s->type & 2 ? 8 : 5);	// compressed: rotation /4096, time /60, translation /128
+		for(int j = 0; j < 4; j++) d[j] = p[j]/4096.0f;
+		d[4] = p[4]/60.0f;
+		for(int j = 5; j < stride; j++) d[j] = p[j]/128.0f;
+	}
+	return k;
+}
+
+static bool
+BuildRightLean(void)
+{
+	if(rightLeanBuilt) return rightLeanBuilt > 0;
+	rightLeanBuilt = -1;
+	CAnimBlendAssociation *base = CAnimManager::GetAnimAssociation(ASSOCGRP_STD, ANIM_STD_CAR_DRIVEBY_LEFT);
+	AnimHier *src = base ? (AnimHier *)base->hierarchy : nil;
+	if(!src || !src->seqs || src->numSeqs <= 0 || src->numSeqs > 32){
+		printf("[COOP] right-seat drive-by: no left lean to mirror, the exe's right lean stays\n");
+		return false;
+	}
+	// the right arm's own keys (rotations as the engine keeps them: x y z w), at 0.3, 1/3, 8/15 s and the lean's end (2/3 s)
+	static const float armT[4] = { 0.3f, 1.0f/3.0f, 8.0f/15.0f, 2.0f/3.0f };
+	static const ArmKeys arm[] = {
+		{ "Supperarmr", { { -0.2111f, -0.4350f, 0.7082f, 0.5145f }, { -0.2735f, -0.4222f, 0.7201f, 0.4780f },
+			{ -0.3880f, -0.3797f, 0.7374f, 0.4021f }, { -0.4299f, -0.3691f, 0.7428f, 0.3566f } } },
+		{ "Slowerarmr", { { 0.0f, 0.0f, -0.4734f, 0.8809f }, { 0.0f, 0.0f, -0.5618f, 0.8273f },
+			{ 0.0f, 0.0f, -0.7386f, 0.6741f }, { 0.0f, 0.0f, -0.7859f, 0.6184f } } },
+		{ "SRhand", { { 0.6323f, 0.6844f, -0.2058f, 0.2992f }, { 0.5778f, 0.7453f, -0.2139f, 0.2548f },
+			{ 0.2953f, 0.9169f, -0.2104f, 0.1665f }, { 0.1676f, 0.9643f, -0.1893f, 0.0791f } } },
+	};
+	snprintf(rightLean.name, sizeof(rightLean.name), "driveby_r_seat");
+	rightLean.seqs = rightLeanSeqs;
+	rightLean.numSeqs = src->numSeqs;
+	for(int i = 0; i < src->numSeqs; i++){
+		AnimSeq &d = rightLeanSeqs[i];
+		const AnimSeq *from = nil;
+		char want[24];
+		MirrorBone(src->seqs[i].name, want);
+		for(int j = 0; j < src->numSeqs && !from; j++)
+			if(!_stricmp(src->seqs[j].name, want)) from = &src->seqs[j];
+		d.vtbl = src->seqs[i].vtbl;
+		memcpy(d.name, src->seqs[i].name, sizeof(d.name));
+		if(!from || from->numFrames <= 0) continue;
+		int stride;
+		float *k = SeqKeys(from, stride);
+		bool root = !_stricmp(d.name, "Swaist");
+		for(int f = 0; f < from->numFrames; f++){
+			float *q = k + f*stride, x = q[0], y = q[1], z = q[2], w = q[3];
+			if(root){	// the root's frame reflects across the ped's x, its children's across their own z
+				q[0] = z;
+				q[1] = w;
+				q[2] = x;
+				q[3] = y;
+			}else{
+				q[0] = -x;
+				q[1] = -y;
+			}
+			if(stride == 8) q[5] = -q[5];
+		}
+		float len = 0.0f;
+		for(int f = 0; f < from->numFrames; f++) len += k[f*stride + 4];
+		rightLean.totalLength = Max(rightLean.totalLength, len);
+		d.type = from->type & 3;
+		d.numFrames = from->numFrames;
+		d.keys = k;
+		d.packed = nil;
+		for(const auto &a : arm){
+			if(_stricmp(d.name, a.bone)) continue;
+			// from the mirror's first key (the arm at rest) up to the window
+			float *r = new float[5*5];
+			memcpy(r, k, 4*sizeof(float));
+			r[4] = 0.0f;
+			for(int j = 0; j < 4; j++){
+				float *q = r + (j + 1)*5, *last = q - 5, dot = 0.0f;
+				memcpy(q, a.q[j], 4*sizeof(float));
+				for(int c = 0; c < 4; c++) dot += q[c]*last[c];
+				if(dot < 0.0f) for(int c = 0; c < 4; c++) q[c] = -q[c];	// the short way round
+				q[4] = armT[j] - (j ? armT[j - 1] : 0.0f);
+			}
+			if(stride == 8){	// (an arm has no translation in the stock anims: its rest key keeps none)
+				delete[] r;
+				break;
+			}
+			delete[] k;
+			d.keys = r;
+			d.numFrames = 5;
+			d.type = 1;
+		}
+	}
+	// (a compressed anim's own length is not worked out until it first plays: the keys give it)
+	if(fabsf(rightLean.totalLength - armT[3]) > 0.02f){
+		printf("[COOP] right-seat drive-by: the left lean is %.2f s, not the %.2f s the arm's keys were made for: the exe's right lean stays\n",
+			rightLean.totalLength, armT[3]);
+		return false;
+	}
+	rightLeanBuilt = 1;
+	printf("[COOP] right-seat drive-by: the left lean mirrored (%d bones, %.2f s)\n", src->numSeqs, rightLean.totalLength);
+	return true;
+}
+
+// the right lean the exe (or the avatar's copy) just started on p, a passenger in a right seat: the mirrored left lean instead
+void
+GameSeatDriveByPose(CPed *p)
+{
+	CVehicle *v = p->m_pMyVehicle;
+	if(!p->bInVehicle || !v || !v->IsCar() || !p->m_rwObject || (v->pPassengers[0] != p && v->pPassengers[2] != p)) return;
+	CAnimBlendAssociation *a = RpAnimBlendClumpGetAssociation(p->GetClump(), ANIM_STD_CAR_DRIVEBY_RIGHT);
+	if(!a || (AnimHier *)a->hierarchy == &rightLean || !BuildRightLean()) return;
+	int n = AsiAt<int32>(a, 0xC);
+	AnimNode *nodes = AsiAt<AnimNode *>(a, 0x10);
+	for(int i = 0; i < n; i++){
+		if(!nodes[i].seq) continue;
+		AnimSeq *to = nil;
+		for(int j = 0; j < rightLean.numSeqs && !to; j++)
+			if(!_stricmp(rightLeanSeqs[j].name, nodes[i].seq->name)) to = &rightLeanSeqs[j];
+		nodes[i].seq = to && to->numFrames > 0 ? to : nil;
+	}
+	rightLeanSrc = a->hierarchy;
+	a->hierarchy = (CAnimBlendHierarchy *)&rightLean;
+	a->SetCurrentTime(a->currentTime);
+}
+
+// the hierarchy an anim plays from as its group lists it: the mirrored lean goes on the wire as the exe's right lean (the other side mirrors it too)
+CAnimBlendHierarchy *
+GameAnimSource(CAnimBlendHierarchy *h)
+{
+	return h == (CAnimBlendHierarchy *)&rightLean && rightLeanSrc ? rightLeanSrc : h;
+}
 bool GamePillionCam(void) { return false; }
 void GameSetBikeLean(CVehicle *v, float angle) {}
 CVehicle *GameNewVehicle(int model) { return nil; }

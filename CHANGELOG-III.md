@@ -5,6 +5,52 @@ Changes not yet in a release wait under Unreleased.
 
 ## Unreleased
 
+- A passenger in a car's right seat (front or back) now leans out to shoot the way the driver does on the left, mirrored, with the gun in hand by the window: the old lean reached across the seat and hid the gun. For the other player's passenger too.
+- A passenger's drive-by fires again, for the host and the joined player alike: a passenger could lean out and aim with the Uzi but the fire button did nothing.
+- Linked play now runs at 30 fps by default, the frame rate the game was made for. FRAME RATE on the CO-OP page of the menu switches between 30 and 60; the host's choice is the one both players run at, so the joined player's row shows the host's rate while linked. The choice is kept in the plugin's .ini ([coop] fps=30 or 60).
+- Alt-tabbing out of the game while linked no longer drops the link: the game keeps running in the background, and keys typed into another program meanwhile do not reach it.
+- A friend who joins after another left in the middle of an Ammu-Nation or save-house visit is no longer stuck frozen until the host loads a save.
+- After a long stutter or a run of lost packets during a busy cutscene or scripted scene, the joined player now picks the scene up again from what is left instead of silently missing its steps (the camera, controls or a weapon given).
+- A boat the joined player drives (Predator, Reefer, Speeder, Ghost) now blows up on the host's screen too when it blows up for them, as does a boat they control without riding it.
+- When both players spend the same money at the same moment, both purchases are paid: what the wallet could not cover is taken from the next money either of you gets, instead of one purchase being free.
+- When the host's mission loads its scene or island somewhere else, a joined player on another island no longer gets a loading screen, their island swapped out and everything round them streamed back in; it loads for them only when they are with the host or watch the host's cutscene.
+- A car the joined player rides in as a passenger now burns out and blows up when it catches fire, instead of burning on and then exploding beside both players the moment they get out.
+- The joined player's sprint or accelerate key no longer counts as the host's skip or buy key while the friend runs or drives freely; it still skips a scene both players watch.
+- If the guest dies or gets busted while the host's screen is faded out (a mission's start), the screens now fade back in instead of staying black.
+- The guest's flamethrower now hurts what it sets alight on the host's side and counts as the guest's kills and crimes.
+- The guest can't start a mission while the host is in the pause or save menu, so a save can no longer catch a mission half-started.
+- If the guest is killed or busted during a mission cutscene, the mission now fails after the cutscene instead of locking both players in it.
+- After playing as the guest, your own game refuses to save until you load a save or start a new game, so the host's progress can't end up in your save.
+- Fixed a host crash from a bad object number sent by the guest's game.
+- Riding as a passenger, you're no longer thrown out of the host's car when a mission teleports it or it lags at high speed.
+- Fixed getting stuck in an instant replay when a co-op link came up while it was playing.
+- Closing the REPORT BUG note box no longer frees a player the mission (or the co-op hold) had frozen.
+- When the guest kills a ped, only the host's world drops its cash and weapon, so the guest no longer gets duplicate free pickups.
+- If the link drops while the host's screen is faded out, the guest's screen now fades back in.
+- Turning the radio off (or, in III, to the police band) in your car now carries over to the other player riding with you.
+- The hang watch no longer risks freezing the game for good when a load takes over 20 seconds.
+- An unreadable guest profile is now kept aside as a .bad file instead of being overwritten.
+- A full entity pool no longer crashes object, car and bike creation where the code already checked for it.
+- Co-op race prompts (both players at the marker, 5th place) now show text instead of blanks.
+- The guest's typed wanted cheats now raise or clear the guest's own stars instead of the host's.
+- A guest who joins late now gets the host's lasting odd-job rewards (infinite sprint; in III also the free jail).
+- The log is capped: past 256 MB its first part is set aside as coop-asi.cut.log and a fresh log goes on, so a long session no longer fills the disk.
+- Hosting online for more than 2 hours: the router's port mapping is now renewed every hour, so a dropped guest can still get back in.
+- When your friend uses REPORT BUG, your log is no longer sent without asking: you're told, and your own REPORT BUG joins their report. Friend's typed hostname is now scrubbed from reports.
+- Quitting from the taskbar after the game sat in the background no longer shows the "game froze" report.
+- The host's save no longer keeps the co-op friend blip, so a loaded save shows no stray blip or second arrow.
+- A guest who joined from the main menu's co-op new game now gets its own story back after the link drops (missions and saving work alone).
+- Positions from the other game are now kept inside the map, so a bad or far-off position can no longer crash the world's sector placement.
+- The guest's detonator no longer sets off the host's own bomb-shop car bomb outside missions.
+- The guest's own grenade, molotov or rocket now damages the car the guest is driving.
+- A player whose fire went out (water, time) is no longer set alight again by the flames still burning on their figure on the other screen.
+- A link lost while the host's cutscene had the guest's player changed into its cutscene outfit no longer leaves the guest invisible and out of the world.
+- A barrel or petrol pump the host blows up no longer explodes a second time, credited to the guest.
+- With a mod that fills the game's ped model list, the other player's figure now wears the player model instead of corrupting memory.
+- When the host's game blows up the car the guest is driving (a bomb, a blast, a mission script), the guest's own car now blows up too instead of the guest dying in a whole car.
+- After a lag spike, the other player's car no longer creeps ahead and snaps back or rams things: its speed fades out while no new position arrives.
+- When the guest's network address changes mid-session (a router rebinding its port), the host now keeps the link and talks to the new address instead of dropping the guest.
+
 ## 0.17.0
 
 - **Both players must update: 0.17.0 cannot link with 0.16.0 or older.** The host and the joining friend need the same version.

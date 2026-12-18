@@ -114,9 +114,10 @@ struct AsiWepModel {
 // Island loading: the original keeps one island's collision in memory (LOW). Keeping every island's (MEDIUM) is not built yet.
 // Entities live in the exe's pools: `new` is the exe's own allocator for the class (found before each constructor call in the 1.0 code:
 // CPed 0x4C5220, CVehicle 0x551120, CObject 0x4BAE70), and `delete` is the object's own deleting destructor (vtable entry 0), which
-// runs the exe's destructor and gives the pool slot back. The destructor these headers declare is empty, so nothing runs twice.
+// runs the exe's destructor and gives the pool slot back. The destructor these headers declare is empty, so nothing runs twice. A full
+// pool gives nil: `noexcept` keeps the callers' nil checks (and skips the constructor).
 #define ASI_POOLED(newAt) \
-	static void *operator new(size_t n) { return AsiFn<void *(__cdecl *)(size_t)>(newAt)(n); } \
+	static void *operator new(size_t n) noexcept { return AsiFn<void *(__cdecl *)(size_t)>(newAt)(n); } \
 	static void operator delete(void *p) { (**(void (__thiscall ***)(void *, int))p)(p, 1); }
 #define ASI_MEMBERS_CPed ASI_POOLED(A3(FN_CPed_operator_new, 0, 0))
 #define ASI_MEMBERS_CVehicle ASI_POOLED(A3(FN_CVehicle_operator_new, 0, 0))

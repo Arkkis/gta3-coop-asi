@@ -157,6 +157,9 @@ GameRcEvent(const CutEv &e)
 			break;
 	}
 }
+void GameBikeKnockRider(const CutEv &) {}
+void GameMeleeBlow(const EvGame &) {}
+void GamePickupSound(const EvGame &) {}
 bool PlaceAtContact(int n) { return false; }
 
 static MiscCrane craneGoal[NUM_CRANES];
@@ -220,12 +223,15 @@ GameMiscPart(int part, const uint8 *body, int size)
 	return false;
 }
 
+void GameJoinerEvents(void) {}	// (III has one text table: no mission text to load)
+
 void
 GameScriptLinkLost(void)
 {
 	CHud::m_ItemToFlash = -1;	// the host's FLASH_HUD_OBJECT
 	CWeather::bScriptsForceRain = false;	// the host's FORCE_RAIN (event 97)
 	CRestart::CancelOverrideRestart();	// the host's OVERRIDE_NEXT_RESTART (event 95): my own story's death goes to its own hospital again
+	DMAudio.ClearMissionAudio();
 	if(guest.link.game.ownMaxWanted){	// the host's SET_MAX_WANTED_LEVEL
 		CWanted::SetMaximumWantedLevel(guest.link.game.ownMaxWanted - 1);
 		// the game's own start value (SetMaximumWantedLevel(6) says 4800)
@@ -277,6 +283,9 @@ GameFillMiscGame(MiscGame &gm)
 {
 	StatsWire(gm.gameStats, false);
 	gm.gameState[0] = (uint8)(Clamp(CWanted::MaximumWantedLevel, 0, 6) + 1);	// SET_MAX_WANTED_LEVEL (0: an older host, nothing to apply)
+	// the odd jobs' lasting rewards (paramedic's sprint, vigilante's jail-free): their one-shot events reach only a guest linked then
+	CPlayerInfo &pi = CWorld::Players[CWorld::PlayerInFocus];
+	gm.gameState[1] = 0x80 | (pi.m_bInfiniteSprint ? 1 : 0) | (pi.m_bGetOutOfJailFree ? 2 : 0);	// 0x80: set (0 an older host)
 	gm.bridgeElapsed =
 		CBridge::TimeOfBridgeBecomingOperational ? (uint16)(CTimer::GetTimeInMilliseconds() - CBridge::TimeOfBridgeBecomingOperational)
 		: 0xFFFFFFFF;
@@ -378,6 +387,11 @@ GameApplyMiscGame(const MiscGame &gm)
 {
 	// each side's own bridge, in step (the cycle is a CTimer phase, which started whenever CommercialPassed arrived here)
 	if(gm.bridgeElapsed != 0xFFFFFFFF) CBridge::TimeOfBridgeBecomingOperational = CTimer::GetTimeInMilliseconds() - gm.bridgeElapsed;
+	if(gm.gameState[1] & 0x80){	// the host's odd-job rewards (GameFillMiscGame)
+		CPlayerInfo &pi = CWorld::Players[CWorld::PlayerInFocus];
+		pi.m_bInfiniteSprint = (gm.gameState[1] & 1) != 0;
+		pi.m_bGetOutOfJailFree = (gm.gameState[1] & 2) != 0;
+	}
 	// the host's SET_MAX_WANTED_LEVEL: the guest's own crimes stop at the same stars (the HUD copy was clamped by it too)
 	if(gm.gameState[0] && gm.gameState[0] - 1 != CWanted::MaximumWantedLevel){
 		if(!guest.link.game.ownMaxWanted) guest.link.game.ownMaxWanted = (int8)(CWanted::MaximumWantedLevel + 1);
