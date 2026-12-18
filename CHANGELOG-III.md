@@ -5,6 +5,16 @@ Changes not yet in a release wait under Unreleased.
 
 ## Unreleased
 
+## 0.18.0
+
+- **Both players must update: 0.18.0 cannot link with 0.17.0 or older.** The host and the joining friend need the same version.
+- Fixed a guest crash after losing connection or disconnecting from a menu-joined game when mirrored host garages remained over the garage limit.
+- Crash reporting now catches user-callback (`0xC000041D`), heap corruption, stack buffer overrun, wild-jump, and `abort()` crashes reliably, flushes the crash lines immediately, waits cleanly even when the game exits quickly, and no longer mislabels the next session with an earlier session's crash line.
+- Repairing a car at Pay 'n' Spray now restores its missing doors, panels, and bumpers on the other player's screen too.
+- Flying past the edge of the map now nudges the vehicle back inside instead of pinning it flat in place.
+- Dropping the link as the guest now cleanly clears any active host rampage, looping mission audio, garage control lock, and timer freeze; restarting a game while linked no longer carries over the previous session's player state.
+- Pressing F9–F11 while in the pause or main menu no longer triggers co-op hosting or joining while rebinding keys.
+- Installing the game in a folder with non-ASCII characters now reads the original exe cleanly when chaining hooks with other mods, and the built-in updater only downloads over HTTPS.
 - A passenger in a car's right seat (front or back) now leans out to shoot the way the driver does on the left, mirrored, with the gun in hand by the window: the old lean reached across the seat and hid the gun. For the other player's passenger too.
 - A passenger's drive-by fires again, for the host and the joined player alike: a passenger could lean out and aim with the Uzi but the fire button did nothing.
 - Linked play now runs at 30 fps by default, the frame rate the game was made for. FRAME RATE on the CO-OP page of the menu switches between 30 and 60; the host's choice is the one both players run at, so the joined player's row shows the host's rate while linked. The choice is kept in the plugin's .ini ([coop] fps=30 or 60).
@@ -27,13 +37,13 @@ Changes not yet in a release wait under Unreleased.
 - Closing the REPORT BUG note box no longer frees a player the mission (or the co-op hold) had frozen.
 - When the guest kills a ped, only the host's world drops its cash and weapon, so the guest no longer gets duplicate free pickups.
 - If the link drops while the host's screen is faded out, the guest's screen now fades back in.
-- Turning the radio off (or, in III, to the police band) in your car now carries over to the other player riding with you.
+- Turning the radio off or to the police band in your car now carries over to the other player riding with you.
 - The hang watch no longer risks freezing the game for good when a load takes over 20 seconds.
 - An unreadable guest profile is now kept aside as a .bad file instead of being overwritten.
 - A full entity pool no longer crashes object, car and bike creation where the code already checked for it.
 - Co-op race prompts (both players at the marker, 5th place) now show text instead of blanks.
 - The guest's typed wanted cheats now raise or clear the guest's own stars instead of the host's.
-- A guest who joins late now gets the host's lasting odd-job rewards (infinite sprint; in III also the free jail).
+- A guest who joins late now gets the host's lasting odd-job rewards (infinite sprint and free jail).
 - The log is capped: past 256 MB its first part is set aside as coop-asi.cut.log and a fresh log goes on, so a long session no longer fills the disk.
 - Hosting online for more than 2 hours: the router's port mapping is now renewed every hour, so a dropped guest can still get back in.
 - When your friend uses REPORT BUG, your log is no longer sent without asking: you're told, and your own REPORT BUG joins their report. Friend's typed hostname is now scrubbed from reports.
