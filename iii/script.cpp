@@ -322,9 +322,10 @@ GameScriptCommand(CRunningScript *s, int8 (*run)(CRunningScript *))
 		}
 		break;
 	}
-	case OP_CAN_PLAYER_START_MISSION: {	// one start at a time, asked of the player at the contact (the guest's state when it reached it)
+	case OP_CAN_PLAYER_START_MISSION: {	// one start at a time, asked of the player at the contact (the guest's state when it reached it), and
+		// a mission only with both players together
 		CPlayerPed *pl = CWorld::Players[P[0]].m_pPed;
-		extra = pl && CCoop::CanStartMission(s, pl->IsPedInControl() || pl->m_nPedState == PED_DRIVING);
+		extra = pl && CCoop::MissionStartTogether(s, CCoop::CanStartMission(s, pl->IsPedInControl() || pl->m_nPedState == PED_DRIVING));
 		replace = true;
 		break;
 	}

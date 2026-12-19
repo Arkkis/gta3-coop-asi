@@ -201,9 +201,9 @@ GameMenuCoopStart(int mode)
 
 // ---- the CO-OP page of the menu. The main menu and the pause menu get a
 // CO-OP row before Quit, leading to the exe's unused multiplayer page 21 (its own background): HOST, HOST ONLINE, JOIN, DISCONNECT, REPORT BUG,
-// PLAYER, CO-OP: ON/OFF, FRAME RATE, BACK. Each leads to another unused page (29, 32, 33, 30 for DISCONNECT, the PS2 memory card test page 20
-// for REPORT BUG, 31 for PLAYER, 19 for CO-OP: ON/OFF, the PS2 save-failed page 22 for FRAME RATE: none with a value drawn beside the row
-// that leads to it; 28, the map choice, drew the map name over REPORT BUG) that is
+// PLAYER, CO-OP: ON/OFF, FRAME RATE, REVIVE, BACK. Each leads to another unused page (29, 32, 33, 30 for DISCONNECT, the PS2 memory card
+// test page 20 for REPORT BUG, 31 for PLAYER, 19 for CO-OP: ON/OFF, the PS2 save-failed page 22 for FRAME RATE, its twin 23 for REVIVE: none
+// with a value drawn beside the row that leads to it; 28, the map choice, drew the map name over REPORT BUG) that is
 // seen after the menu's Process and turned back to the CO-OP page before anything draws it: from the main menu a co-op new game
 // (CCoop::MenuStart 1, 2, 3), from the pause menu the running game's F9, F11, F10 (CCoop::MenuKey) and the menu closes. A menu table
 // another mod changed is left alone (logged).
@@ -211,7 +211,7 @@ struct MenuRow { int32 action; char name[8]; int32 slot, target; };
 struct MenuPage { char name[8]; int32 shown, prev[2], parent[2]; MenuRow row[18]; };
 static MenuPage *const menuPages = (MenuPage *)ADDR_aScreens;	// aScreens
 static const int pageCoop = 21, pageHost = 29, pageOnline = 32, pageJoin = 33, pageDisc = 30, pageBug = 20, pageSkin = 31,
-	pageOnOff = 19, pageFps = 22, pageMain = 51, pagePause = 52, pageQuit = 42,
+	pageOnOff = 19, pageFps = 22, pageRevive = 23, pageMain = 51, pagePause = 52, pageQuit = 42,
 	actChange = 2;
 static bool coopPage;
 
@@ -230,7 +230,7 @@ CoopPageAfterProcess(void *menu, bool mainMenu)
 	if(!coopPage) return;
 	int32 &screen = MenuCurrScreen(menu), &option = MenuCurrOption(menu);
 	int pick = screen == pageHost ? 1 : screen == pageOnline ? 2 : screen == pageJoin ? 3 : screen == pageDisc ? 4 : screen == pageBug ? 5 :
-		screen == pageSkin ? 6 : screen == pageOnOff ? 7 : screen == pageFps ? 8 : 0;
+		screen == pageSkin ? 6 : screen == pageOnOff ? 7 : screen == pageFps ? 8 : screen == pageRevive ? 9 : 0;
 	if(!pick) return;
 	screen = pageCoop;
 	option = pick - 1;
@@ -247,7 +247,11 @@ CoopPageAfterProcess(void *menu, bool mainMenu)
 		CCoop::FpsMenuNext();
 		return;
 	}
-	if(pick == 5){	// REPORT BUG: from the pause menu the note box once the menu has closed
+	if(pick == 9){	// REVIVE: on <-> off, the host's (the row's text follows)
+		CCoop::ReviveMenuNext();
+		return;
+	}
+	if(pick == 5){	// REPORT BUG: the crash handler's report window opens beside the game; the pause menu closes
 		Log("[COOP] menu: CO-OP > REPORT BUG from the %s menu", mainMenu ? "main" : "pause");
 		CCoop::ReportBug(!mainMenu);
 		if(!mainMenu) *(bool *)0x95CD6A = true;	// CMenuManager::m_bShutDownFrontEndRequested
@@ -282,6 +286,11 @@ TextGetHook(void *text, void *, const char *key)
 		static wchar fps[24];	// style-ok: function-static, the game keeps the returned text
 		AsciiToUnicode(CCoop::FpsMenuText(), fps);
 		return fps;
+	}
+	if(key && !strcmp(key, "CO_REV")){	// and the REVIVE row its setting
+		static wchar rev[24];	// style-ok: function-static, the game keeps the returned text
+		AsciiToUnicode(CCoop::ReviveMenuText(), rev);
+		return rev;
 	}
 	const unsigned short *m = key && !strcmp(key, "CO_SKIN") ? CCoop::SkinMenuText() : CoreMenuText(key);
 	return m ? (wchar *)m : textGet(text, key);
@@ -333,8 +342,8 @@ GameMenuPageHooks(void)
 		c.shown = 1;
 		c.parent[0] = 2;
 		c.parent[1] = 5;
-		const char *rows[] = { "CO_HOST", "CO_ONLN", "CO_JOIN", "CO_DISC", "CO_BUG", "CO_SKIN", "CO_ONOF", "CO_FPS", "FEDS_TB" };
-		const int to[] = { pageHost, pageOnline, pageJoin, pageDisc, pageBug, pageSkin, pageOnOff, pageFps, 0 };
+		const char *rows[] = { "CO_HOST", "CO_ONLN", "CO_JOIN", "CO_DISC", "CO_BUG", "CO_SKIN", "CO_ONOF", "CO_FPS", "CO_REV", "FEDS_TB" };
+		const int to[] = { pageHost, pageOnline, pageJoin, pageDisc, pageBug, pageSkin, pageOnOff, pageFps, pageRevive, 0 };
 		for(int i = 0; i < (int)ARRAY_SIZE(rows); i++){
 			c.row[i].action = actChange;
 			strcpy(c.row[i].name, rows[i]);

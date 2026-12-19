@@ -291,6 +291,7 @@ constexpr uintptr_t SITE_UserPauseHook_call = 0x488880;	// the call UserPauseHoo
 constexpr uintptr_t SITE_StatsInitFirstThenCoop_call = 0x48C2A8;	// the call StatsInitFirstThenCoop replaces
 constexpr uintptr_t SITE_StatsInitThenCoop_call = 0x48C5A3;	// the call StatsInitThenCoop replaces
 constexpr uintptr_t SITE_RestartFirst_call = 0x48C6B2;	// the call RestartFirst replaces
+constexpr uintptr_t SITE_ShutDownWorld_call = 0x48C42D;	// call to CWorld::ShutDown in CGame::ShutDown (0x48C3A0)+0x8D
 constexpr uintptr_t SITE_CGame_Process_UpdatePads_call = 0x48C850;	// CGame::Process: call CPad::UpdatePads (its first instruction)
 constexpr uintptr_t SITE_MenuProcessHook_call = 0x48C8A4;	// the call MenuProcessHook replaces
 constexpr uintptr_t SITE_CGame_Process_Scripts_call = 0x48C8F5;	// call to CTheScripts::Process in CGame::Process

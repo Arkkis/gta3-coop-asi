@@ -92,6 +92,15 @@ RestartFirst(void)
 	CCoop::BeforeRestart();
 	restartFirstOrig();
 }
+// CGame::ShutDown (0x48C3A0) before CWorld::ShutDown (a quit, and New Game from the pause menu): that deletes only what is in the
+// world and the pools are freed without destructors, so the stand-in's clump was left to RwEngineStop (the VC host crashed on quit there)
+static void (__cdecl *shutDownWorldOrig)(void);
+static void __cdecl
+ShutDownWorld(void)
+{
+	CCoop::BeforeRestart();
+	shutDownWorldOrig();
+}
 // the hang watch's heartbeat: the two CTimer::Update calls of the main loop (0x48E483 in the game's idle, 0x48E703 in the menu's)
 void CoreBeat(void);	// asi/src/game.h
 static void (__cdecl *timerUpdate)(void);
@@ -316,6 +325,7 @@ GameCoopHooks(void)	// part of the core feature (game.cpp)
 {
 	// call to 0x595B20 in CGame::ShutDownForRestart (0x48C6B0)+0x2
 	restartFirstOrig = (void (__cdecl *)(void))patch::Call(SITE_RestartFirst_call, RestartFirst);
+	shutDownWorldOrig = (void (__cdecl *)(void))patch::Call(SITE_ShutDownWorld_call, ShutDownWorld);
 	// 0x48E483 call to CTimer::Update in 0x48E470+0x13 (an unnamed function); 0x48E703 call to CTimer::Update in 0x48E470+0x293 (an unnamed
 	// function)
 	timerUpdate = (void (__cdecl *)(void))patch::Call(SITE_TimerBeat_call_48E483, TimerBeat);

@@ -347,6 +347,7 @@ field	CPed::m_nPathDir	m_nPathDir
 field	CPed::m_fHealth	m_fHealth			
 field	CPed::m_fArmour	m_fArmour			
 field	CPed::m_fRotationCur	m_fRotationCur			
+field	CPed::m_nGetUpTimer	m_nGetUpTimer			
 field	CPed::m_fRotationDest	m_fRotationDest			
 field	CPed::m_vehDoor	m_nVehicleDoor			
 field	CPed::m_pCurrentPhysSurface	m_pCurrentPhysSurface			

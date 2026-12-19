@@ -34,7 +34,13 @@ PedDamageHook(CPed *ped, void *, CEntity *by, int method, float damage, int piec
 		&& (CCoop::IsAvatarHarmless(by) || (CCoop::IsProxy(by) && ped->IsPlayer())))
 		return false;
 	if(CCoop::OnDamage(ped, by, method, damage, piece)) return false;
-	return pedDamage(ped, by, method, damage, piece, dir);
+	// revive: the hit that would kill the local player leaves it down instead (lent health around the exe's handler)
+	float lent = CCoop::ReviveGuard(ped, method);
+	if(lent < 0.0f) return false;
+	ped->m_fHealth += lent;
+	bool r = pedDamage(ped, by, method, damage, piece, dir);
+	if(lent > 0.0f) CCoop::ReviveAfterHit(ped, lent);
+	return r;
 }
 
 extern bool coopAudit;

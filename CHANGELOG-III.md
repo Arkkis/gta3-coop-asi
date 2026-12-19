@@ -5,6 +5,45 @@ Changes not yet in a release wait under Unreleased.
 
 ## Unreleased
 
+## 0.19.0
+
+- **Both players must update: 0.19.0 cannot link with 0.18.0 or older.** The host and the joining friend need the same version.
+- A revived player now gets up once, instead of getting up, falling again and getting up a second time.
+- When the other player gets into a car, you no longer see them sitting beside it for a moment before they appear in the seat.
+- When the guest gets into or carjacks a car, its door no longer snaps shut on the guest's screen as soon as it opens: it stays open until they close it from the seat.
+- A car the other player carjacks now stops while they open its door, instead of driving on with them hanging at the door while the door swung shut.
+- A cop arresting a player who sits in a stopped car now walks to the car's door and pulls them out there, instead of walking through the car.
+- A car door no longer flaps open and shut while someone gets in or out of a car the other player drives or a cop pulls them out of it.
+- The other player no longer stays drawn on a vehicle the host pulled them off of (seen after they died and respawned): they follow their real position again within a moment.
+- On a connection that loses packets (more than about 3 %), the other player is drawn a little further back in time (one packet more) so they move smoothly instead of jumping; once the connection has been clean for 5 seconds the delay goes back to normal.
+- Hosting online now also opens the port on routers that have UPnP off but PCP or NAT-PMP on (many Apple, OpenWrt and pfSense routers): the co-op status then reads "ONLINE (PCP)" or "ONLINE (NAT-PMP)" with the address your friend joins. The mapping is renewed while you host and removed when you stop.
+- When the other player disconnects, quits the game or loads a save, the link ends at once ("CO-OP PLAYER LEFT."), not after 5 seconds of silence.
+- On a laggy connection, hits, pickups and other events are no longer sent again before their receipt could have come back: less upload wasted.
+- The host's upload for the other cars and people is about a quarter smaller: what rarely changes (model, colours, who sits where, health) now goes only when it changes and twice a second, their movement as before; the host sends about 15 % less in all, and a slow connection has to cut less. Both players need this build.
+- On a slow or congested connection the host now sends the other cars and people less often, the ones near you and in cutscenes first, instead of letting its upload queue up and the whole game fall behind; it goes back to the full rate once the connection clears. The log's round-trip line now also shows lost and out-of-order packets and jitter both ways.
+- New: REVIVE (CO-OP > REVIVE, the host's choice, off by default; `[coop] revive=on` in the ini). During a mission or side job, a player killed on foot goes down instead: they lie knocked out with 30 seconds to bleed out, and cops and peds leave them alone. The other player kneels beside them and holds Sprint for 3 seconds of CPR (both screens show it); the downed player gets up with a quarter of their health. The mission still fails as before when the timer runs out, both players are down, the downed player drowns or is blown up, the link drops, or a player dies in a vehicle. Both players need this build.
+- A mission failed while the guest was dead or arrested during its opening cutscene no longer fails the next attempt at the same mission the moment it starts.
+- REPORT BUG: your friend's game is asked for its log only once you press Send (Don't send no longer tells your friend you reported a bug), also when the upload fails and the report is saved to a file, and never a different friend who linked while the report window was open.
+- The "Both players must be together" check for a mission's marker now looks at every marker the trigger checks for the player, not only the first one (and no other coordinates in the script), so a marker that checks something else first is no longer skipped or refused wrongly.
+- With `[net] mtu 576` in the ini, garage doors and the host's game state (story progress, saves) no longer go missing for the guest: those packets were too big for it and are now sent in smaller pieces.
+- A story mission can now only be started with both players together (within 30 m, in the same place): otherwise both screens say "Both players must be together to start a story mission." Everything else starts with the players apart: side jobs, odd jobs, RC toys, the 4x4 runs, Marty Chonks' missions, save points and phone calls.
+- Quitting the game while hosting (after the guest had joined) no longer risks a crash on the way out.
+- REPORT BUG (CO-OP page) no longer asks you to type in the game: it opens the crash reporter's window on your desktop, showing exactly what will be sent and a box for what went wrong, with Send and Don't send. The game keeps running behind it and comes back to the front when you close the window. It now works the same from the main menu (which used to send without a note).
+- While co-op runs with the game window in the background, the game no longer pulls the mouse cursor into its window (the menu's centring waits).
+- A friend's bug report is joined by your REPORT BUG only within 5 minutes and while still linked; later, a REPORT BUG is a report of its own.
+- A guest far from the host is no longer reloaded at the host's mission scene just because the guest's own shop or garage camera is on.
+- The joined player's other stuck-state fixes keep running while a host cutscene waits for its data.
+- If the guest drops while the host is in its own Pay 'n' Spray, the host keeps its garage controls until the respray ends.
+- UPnP: a lease renewal that overlaps stopping the hosting no longer leaves the router port open.
+- With a small net MTU (`[net] mtu` in `coop3.ini`) the game events (hits, pickups, texts) are no longer starved: a packet too small for everything now alternates and still carries them.
+- When the guest is wasted or busted while the host's mission cutscene plays, the mission now fails once the cutscene ends, even if the guest has respawned by then (it used to carry on as if nothing happened).
+- The guest's own grenade, molotov or rocket that goes off right where a host explosion just happened now shows on the host too.
+- A guest whose network address changes mid-game is only taken back from the new address if the packet really comes from that guest's game, not just any game with the same version.
+- A passenger (host or guest) no longer keeps a car door banging open and shut: a seated player's door is only shared while getting in or out, so the two games stop fighting over a door that is not that player's own.
+- Stars a place's script gives its player now go only to the player who was there; a story mission's stars still reach both players.
+- When the guest takes over a car that was driving somewhere for the host (to a set point, along a route), it now just cruises on through traffic instead of driving off towards a stale destination; cars that were cruising, ramming or blocking a player keep doing so.
+- Hardening: car damage, car variations, driving styles, ped tasks and investigate events coming from the other player are now kept inside the game's own limits, so a corrupt value can no longer reach the engine.
+
 ## 0.18.0
 
 - **Both players must update: 0.18.0 cannot link with 0.17.0 or older.** The host and the joining friend need the same version.

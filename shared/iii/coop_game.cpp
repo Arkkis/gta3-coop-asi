@@ -641,6 +641,15 @@ const char *CCoop::missionKeys[] = { "LM1", "LM2", "LM3", "LM4", "LM5", "JM1", "
 	"AS1", "AS2", "AS3", "HM_1", "HM_2", "HM_3", "HM_4", "HM_5", "CAT2" };
 int CCoop::numMissionKeys = ARRAY_SIZE(CCoop::missionKeys);
 
+// Mission script `index` of main.scm is a story mission (CCoop::missionKeys, from FIRST_STORY_MISSION: EIGHT, Give Me Liberty + Luigi's
+// Girls, to CAT1, The Exchange; the phone and payphone strands, El Burro and Ray, among them), started by both players together
+// (CCoop::MissionStartTogether). The rest start apart: the intro, the RC toys, the 4x4 runs, the vehicle side jobs and Marty Chonks (0-18).
+bool
+GameStoryMission(int index)
+{
+	return index >= FIRST_STORY_MISSION && index < FIRST_STORY_MISSION + CCoop::numMissionKeys;
+}
+
 bool
 GameSaveSlot(int slot)
 {

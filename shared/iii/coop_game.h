@@ -7,9 +7,9 @@
 
 #define COOP_GAME_NAME "III"
 #define COOP_DAT_FILE "data/gta3.dat"	// the game's main data file (the version check hashes its size)
-#define COOP_PROTOCOL 72	// the wire's protocol, the oldest this build speaks and the layout's hash (docs/WIRE.md in the core)
-#define COOP_PROTOCOL_MIN 72
-#define COOP_PROTOCOL_WIRE 0x1d40c6d7u
+#define COOP_PROTOCOL 76	// the wire's protocol, the oldest this build speaks and the layout's hash (docs/WIRE.md in the core)
+#define COOP_PROTOCOL_MIN 76
+#define COOP_PROTOCOL_WIRE 0x7b9c0f2bu
 
 // WIRE BEGIN (hashed into COOP_WIRE_HASH, see coop_internal.h)
 #define COOP_MISC_BLIPS NUMRADARBLIPS	// the misc packet carries every script radar blip
@@ -211,7 +211,12 @@ CoopRunOverScale(CVehicle *car)
 	case OBJECTIVE_GUARD_ATTACK: case OBJECTIVE_FOLLOW_CHAR_IN_FORMATION:
 #define COOP_OBJ_CAR_CASES case OBJECTIVE_LEAVE_CAR: case OBJECTIVE_FLEE_CAR: case OBJECTIVE_ENTER_CAR_AS_PASSENGER: \
 	case OBJECTIVE_ENTER_CAR_AS_DRIVER: case OBJECTIVE_DESTROY_CAR: case OBJECTIVE_SOLICIT_VEHICLE: case OBJECTIVE_BUY_ICE_CREAM:
+// and those it takes a point or nothing for that need no target or route of the other side's (wait, flee till safe, guard a spot, wait in its
+// car (then get out), go/run to an area, steal any car): any other is dropped
+#define COOP_OBJ_PLAIN_CASES case OBJECTIVE_WAIT_ON_FOOT: case 2: case 3: case 5: case 6: case 20: case OBJECTIVE_GOTO_AREA_ON_FOOT: case 22: \
+	case 32:
 #define COOP_WAITSTATE_LAST WAITSTATE_FINISH_FLEE
+#define COOP_EVENT_LAST 20	// the last event type CPed::InvestigateEvent's switch knows (0x4e9d55: event-6 <= 14)
 #define COOP_GARAGE_MINX(g) ((g).m_fX1)	// a garage's bounding box
 #define COOP_AVATAR_ID 89	// the avatar's ped model id: free in III's ide files (VC wears 89 itself): usually; ClaimAvatarModel
 extern int coopAvatarModel;
@@ -268,6 +273,11 @@ extern int coopAvatarModel;
 #define COOP_ANIM_WALK ANIM_STD_WALK
 #define COOP_ANIMGRP_PLAYER ASSOCGRP_PLAYER
 #define COOP_ANIMGRP_STD ASSOCGRP_STD
+// revive (coop_revive.cpp): CPR is in the standard group, always loaded; the player's top health
+#define COOP_REVIVE_CPR_GROUP 0
+#define COOP_REVIVE_CPR_ANIM 162
+#define COOP_REVIVE_KNEEL_ANIM 162
+#define COOP_PLAYER_MAX_HEALTH 100.0f
 #define COOP_WEAPON_BASEBALLBAT WEAPONTYPE_BASEBALLBAT
 #define COOP_WEAPON_COLT45 WEAPONTYPE_COLT45
 #define COOP_WEAPON_DETONATOR WEAPONTYPE_DETONATOR
