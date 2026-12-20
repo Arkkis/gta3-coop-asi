@@ -5,6 +5,11 @@ Changes not yet in a release wait under Unreleased.
 
 ## Unreleased
 
+## 0.19.1
+
+- Links with 0.19.0: the host and the friend do not need to update at the same time.
+- With an animation mod that leaves some of the game's animations without their data (III_Anim.asi, part of the Classic Modpack), shooting from a car's passenger seat no longer crashes the game.
+
 ## 0.19.0
 
 - **Both players must update: 0.19.0 cannot link with 0.18.0 or older.** The host and the joining friend need the same version.

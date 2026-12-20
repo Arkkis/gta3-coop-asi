@@ -506,6 +506,11 @@ BuildRightLean(void)
 		printf("[COOP] right-seat drive-by: no left lean to mirror, the exe's right lean stays\n");
 		return false;
 	}
+	for(int i = 0; i < src->numSeqs; i++)
+		if(src->seqs[i].numFrames > 0 && !src->seqs[i].keys && !src->seqs[i].packed){	// another anim loader's keys (III_Anim.asi)
+			printf("[COOP] right-seat drive-by: the left lean's keys are not the exe's (another mod loads the anims), the exe's right lean stays\n");
+			return false;
+		}
 	// the right arm's own keys (rotations as the engine keeps them: x y z w), at 0.3, 1/3, 8/15 s and the lean's end (2/3 s)
 	static const float armT[4] = { 0.3f, 1.0f/3.0f, 8.0f/15.0f, 2.0f/3.0f };
 	static const ArmKeys arm[] = {
