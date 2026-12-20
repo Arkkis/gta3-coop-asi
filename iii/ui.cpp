@@ -202,15 +202,16 @@ GameMenuCoopStart(int mode)
 // ---- the CO-OP page of the menu. The main menu and the pause menu get a
 // CO-OP row before Quit, leading to the exe's unused multiplayer page 21 (its own background): HOST, HOST ONLINE, JOIN, DISCONNECT, REPORT BUG,
 // PLAYER, CO-OP: ON/OFF, FRAME RATE, REVIVE, BACK. Each leads to another unused page (29, 32, 33, 30 for DISCONNECT, the PS2 memory card
-// test page 20 for REPORT BUG, 31 for PLAYER, 19 for CO-OP: ON/OFF, the PS2 save-failed page 22 for FRAME RATE, its twin 23 for REVIVE: none
-// with a value drawn beside the row that leads to it; 28, the map choice, drew the map name over REPORT BUG) that is
+// test page 20 for REPORT BUG, the PS2 no-card page 25 for PLAYER, 19 for CO-OP: ON/OFF, the PS2 save-failed page 22 for FRAME RATE,
+// its twin 23 for REVIVE: none with a value drawn beside the row that leads to it; 28, the map choice, drew the map name over REPORT BUG,
+// 31, the game type, its name over PLAYER) that is
 // seen after the menu's Process and turned back to the CO-OP page before anything draws it: from the main menu a co-op new game
 // (CCoop::MenuStart 1, 2, 3), from the pause menu the running game's F9, F11, F10 (CCoop::MenuKey) and the menu closes. A menu table
 // another mod changed is left alone (logged).
 struct MenuRow { int32 action; char name[8]; int32 slot, target; };
 struct MenuPage { char name[8]; int32 shown, prev[2], parent[2]; MenuRow row[18]; };
 static MenuPage *const menuPages = (MenuPage *)ADDR_aScreens;	// aScreens
-static const int pageCoop = 21, pageHost = 29, pageOnline = 32, pageJoin = 33, pageDisc = 30, pageBug = 20, pageSkin = 31,
+static const int pageCoop = 21, pageHost = 29, pageOnline = 32, pageJoin = 33, pageDisc = 30, pageBug = 20, pageSkin = 25,
 	pageOnOff = 19, pageFps = 22, pageRevive = 23, pageMain = 51, pagePause = 52, pageQuit = 42,
 	actChange = 2;
 static bool coopPage;

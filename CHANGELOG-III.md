@@ -5,6 +5,11 @@ Changes not yet in a release wait under Unreleased.
 
 ## Unreleased
 
+## 0.19.2
+
+- Links with 0.19.1 and 0.19.0: the host and the friend do not need to update at the same time.
+- The CO-OP menu's PLAYER row reads PLAYER: <skin> again instead of garbled letters (the game drew a multiplayer game-type name over it).
+
 ## 0.19.1
 
 - Links with 0.19.0: the host and the friend do not need to update at the same time.
