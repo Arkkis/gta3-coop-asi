@@ -23,6 +23,14 @@ field	CAnimBlendAssociation::callback	m_pCallbackFunc
 class	CAnimBlendHierarchy	CAnimBlendHierarchy			
 field	CAnimBlendHierarchy::name	szName			
 field	CAnimBlendHierarchy::totalLength	m_fTotalLength			
+field	CAnimBlendHierarchy::sequences	m_pAnimBlendSequence	CAnimBlendSequence *		
+field	CAnimBlendHierarchy::numSequences	m_nNumSequences	int16		
+field	CAnimBlendHierarchy::compressed	m_nCompressed	int16		
+class	CAnimBlendSequence	-	0x2C		HAND size (a vtable first)
+field	CAnimBlendSequence::type	-	int32	0x4	HAND
+field	CAnimBlendSequence::numFrames	-	int32	0x20	HAND
+field	CAnimBlendSequence::keyFrames	-	void *	0x24	HAND
+field	CAnimBlendSequence::keyFramesCompressed	-	void *	0x28	HAND
 class	CAnimManager	CAnimManager			
 class	CAutoPilot	CAutoPilot			
 field	CAutoPilot::m_nCurrentRouteNode	m_currentAddress	int32		
@@ -82,6 +90,7 @@ field	CCamera::GenerationDistMultiplier	m_fGenerationDistMultiplier
 field	CCamera::Cams	m_asCams			
 field	CCamera::pToGarageWeAreIn	m_pToGarageWeAreIn			
 field	CCamera::pToGarageWeAreInForHackAvoidFirstPerson	m_pToGarageWeAreInForHackAvoidFirstPerson			
+field	CCamera::m_arrPathArray	m_aPathSplines	float[3200]		
 field	CCamera::m_cameraMatrix	m_CameraMatrix			
 field	CCamera::m_bFading	m_bFading			
 field	CCamera::m_bMusicFading	m_bMusicFading			

@@ -701,6 +701,7 @@ CutObjHook(int model)
 	cutModel = -1;
 	if(m < 0) return cutObjOrig(model);	// the shared files' own call (the guest's replay)
 	CCutsceneObject *o = cutObjOrig(CCoop::CutscenePlayerModel(m, CCoop::missionByGuest));
+	CCoop::CutsceneLead(o, m, CCoop::missionByGuest);
 	return o;
 }
 

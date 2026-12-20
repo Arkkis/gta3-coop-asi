@@ -271,6 +271,13 @@ extern int coopAvatarModel;
 #define COOP_ANIM_RUN ANIM_STD_RUN
 #define COOP_ANIM_RUNFAST ANIM_STD_RUNFAST
 #define COOP_ANIM_WALK ANIM_STD_WALK
+// standing idles' partial variations, a look either way, a chat's hands, a scratch: the std group's own order (no name of its own here)
+#define COOP_ANIM_ROADCROSS ((AnimationId)158)
+#define COOP_ANIM_CHAT ((AnimationId)11)
+#define COOP_ANIM_XPRESS_SCRATCH ((AnimationId)157)
+#define COOP_ANIM_TRANS_SCALE (1.0f/128.0f)	// a compressed key frame's translation unit
+#define COOP_CAM_PATH(i) (&TheCamera.m_arrPathArray[800*(i)])	// a cutscene camera's spline i (FOV, up, source, target): inline, 800 each
+#define COOP_CAM_DROP() 1.0f	// the cutscene camera sits this far below its splines plus the scene offset
 #define COOP_ANIMGRP_PLAYER ASSOCGRP_PLAYER
 #define COOP_ANIMGRP_STD ASSOCGRP_STD
 // revive (coop_revive.cpp): CPR is in the standard group, always loaded; the player's top health

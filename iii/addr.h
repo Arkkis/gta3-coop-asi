@@ -344,6 +344,7 @@ constexpr uintptr_t SITE_GettingInStub_call = 0x4E09C2;	// the call GettingInStu
 constexpr uintptr_t SITE_GettingOutStub_call = 0x4E09CD;	// the call GettingOutStub replaces
 constexpr uintptr_t SITE_FindZStub_call = 0x4E4FE5;	// the call FindZStub replaces
 constexpr uintptr_t SITE_AdrOffEbx_call = 0x4EFC54;	// the call AdrOffEbx replaces
+constexpr uintptr_t SITE_DriverDoorStatus_call = 0x4EFF22;	// the call DriverDoorStatus replaces
 constexpr uintptr_t SITE_AdrOffEbp_call = 0x4F11A7;	// the call AdrOffEbp replaces
 constexpr uintptr_t SITE_AdrOnEbp_call = 0x4F11ED;	// the call AdrOnEbp replaces
 constexpr uintptr_t SITE_AdrOffEcx_call = 0x4F374C;	// the call AdrOffEcx replaces

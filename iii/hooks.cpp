@@ -1127,7 +1127,29 @@ PoliceWeatherHooks(void)
 	patch::End();
 }
 
-// the avatar in a blown-up car, its lean at the wheel, the passenger drive-by; the one-shot sound leak fix
+// the exe's player pulls the driver's door shut when it swings (CPlayerPed::ProcessControl, PED_DRIVING, its CDamageManager::GetDoorStatus
+// (DOOR_FRONT_LEFT) call) from any seat: linked, a passenger player reached for the driver's door the other player left open when getting out,
+// again and again (the other side's door angle kept it open, the stale-flag sweep took the flag the reach set). Linked, only the driver does;
+// solo stays the exe's (host_exit_door_open)
+typedef int (__thiscall *DoorStatusFn)(CDamageManager *, int);
+static DoorStatusFn doorStatus;
+static_assert(offsetof(CAutomobile, Damage) == 0x288, "the exe's Damage offset (add ecx,0x288 before the call)");
+static int __fastcall DriverDoorStatus(CDamageManager *dm, void *, int door)
+{
+	int s = doorStatus(dm, door);
+	if(s != DOOR_STATUS_SWINGING || !CCoop::IsLinked()) return s;
+	CAutomobile *a = (CAutomobile *)((char *)dm - offsetof(CAutomobile, Damage));
+	if(a->pDriver == (CPed *)CCoop::RealHostPed()) return s;
+	static int32 said = -1;
+	int32 h = CPools::GetVehicleRef(a);
+	if(said != h){
+		said = h;
+		printf("[COOP] car %d: its driver's door swings, I ride as passenger and leave it be\n", h);
+	}
+	return 0;
+}
+
+// the avatar in a blown-up car, its lean at the wheel, the passenger drive-by, the driver's door; the one-shot sound leak fix
 static void
 AvatarCarHooks(void)
 {
@@ -1143,6 +1165,10 @@ AvatarCarHooks(void)
 	patch::Begin("passenger drive-by");
 	// call to CAutomobile::DoDriveByShootings in 0x5319F0+0x6D (an unnamed function a table points to)
 	driveBy = (VehFn)patch::Call(SITE_DriveByHook_call, DriveByHook);
+	patch::End();
+	patch::Begin("only the driver shuts the driver's door");
+	// call to CDamageManager::GetDoorStatus in CPlayerPed::ProcessControl (0x4EFD90)+0x192
+	doorStatus = (DoorStatusFn)patch::Call(SITE_DriverDoorStatus_call, DriverDoorStatus);
 	patch::End();
 	patch::Begin("fix: one-shot sound leak");
 	// 0x57CB60 cDMAudio::CreateOneShotScriptObject; 0x57C5F0 PlayOneShotScriptObject

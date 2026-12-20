@@ -624,6 +624,49 @@ void GameSetBikeLean(CVehicle *v, float angle) {}
 CVehicle *GameNewVehicle(int model) { return nil; }
 bool GameSkipContact(CEntity *a, CEntity *b) { return false; }
 bool GameCutHeroLeads(void) { return false; }	// Claude never speaks: the mission's starter leads, in its outfit
+bool GameIsHeroOutfit(const char *name) { return name && !CGeneral::faststricmp(name, "player"); }	// Claude has no outfits
+
+// the lowest and highest frame under f (RwFrame: child 0x98, next 0x9C)
+static void
+FrameSpan(RwFrame *f, CoopBodyPose *p, int depth)
+{
+	for(; f && depth < 32; f = AsiAt<RwFrame *>(f, 0x9C)){
+		float z = RwFrameGetLTM(f)->pos.z;
+		p->feetZ = Min(p->feetZ, z);
+		p->topZ = Max(p->topZ, z);
+		FrameSpan(AsiAt<RwFrame *>(f, 0x98), p, depth + 1);
+	}
+}
+bool
+GameTurnHead(CEntity *, float)
+{
+	return false;	// III's peds are frame hierarchies with no HAnim bones to turn under the anim
+}
+
+// A cutscene actor is a frame tree: the root is the first frame that branches (the hips: the legs and the spine), its turn the scene's.
+// A skinned ped (III_Anim.asi) keeps its frames in the bind pose: the object's own turn then (the follower walks the way it moves)
+bool
+GameBodyPose(CEntity *e, CoopBodyPose *p)
+{
+	RpClump *clump = e->m_rwObject && RwObjectGetType(e->m_rwObject) == rpCLUMP ? (RpClump*)e->m_rwObject : nil;
+	RwFrame *f = clump ? AsiAt<RwFrame *>(RpClumpGetFrame(clump), 0x98) : nil;
+	if(!f) return false;
+	e->GetMatrix().UpdateRW();
+	e->UpdateRwFrame();
+	for(int depth = 0; depth < 8; depth++){
+		RwFrame *c = AsiAt<RwFrame *>(f, 0x98);
+		if(!c || AsiAt<RwFrame *>(c, 0x9C)) break;
+		f = c;
+	}
+	RwMatrix *m = RwFrameGetLTM(f);
+	p->pos = CVector(m->pos.x, m->pos.y, m->pos.z);
+	p->right = CVector(m->right.x, m->right.y, m->right.z);
+	p->up = CVector(m->up.x, m->up.y, m->up.z);
+	p->fwd = CVector(m->at.x, m->at.y, m->at.z);
+	p->feetZ = p->topZ = p->pos.z;
+	FrameSpan(AsiAt<RwFrame *>(RpClumpGetFrame(clump), 0x98), p, 0);
+	return true;
+}
 void GameAddTrace(CVector src, CVector dst) { CBulletTraces::AddTrace(&src, &dst); }
 void GameReplayVehGun(CVehicle *v, int n) {}	// III has no gunship a player flies
 void GameReplayVehRockets(CVehicle *v, int n) {}
@@ -836,3 +879,8 @@ GameBoatFoamFrame(void)	// guest, each frame
 		}
 }
 
+
+// cutscene follower shots planned by hand (coop_cutfollow.cpp): none yet
+const CoopCutOverride gameCutOverrides[] = {
+	{ nil, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f },
+};
