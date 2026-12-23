@@ -5,6 +5,11 @@ Changes not yet in a release wait under Unreleased.
 
 ## Unreleased
 
+## 0.21.1
+
+- Links with 0.21.0 and 0.20.0: the host and the friend do not need to update at the same time.
+- With CLEO scripts installed, the game could crash while hosting or joining from the main menu, before the other player was in: a script asked about the player's character before the story had made it known.
+
 ## 0.21.0
 
 - Links with 0.20.0, but both players should update: some fixes work in the host's game, others in the friend's.
