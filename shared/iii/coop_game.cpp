@@ -642,6 +642,12 @@ GameTurnHead(CEntity *, float)
 {
 	return false;	// III's peds are frame hierarchies with no HAnim bones to turn under the anim
 }
+bool
+GameJaw(CEntity *, CVector [2])
+{
+	return false;	// their faces have no bones
+}
+void GameNeedCollision(const CVector &) {}	// III keeps the whole map's collision loaded
 
 // A cutscene actor is a frame tree: the root is the first frame that branches (the hips: the legs and the spine), its turn the scene's.
 // A skinned ped (III_Anim.asi) keeps its frames in the bind pose: the object's own turn then (the follower walks the way it moves)
