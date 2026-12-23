@@ -689,13 +689,48 @@ const char *CCoop::missionKeys[] = { "LM1", "LM2", "LM3", "LM4", "LM5", "JM1", "
 	"AS1", "AS2", "AS3", "HM_1", "HM_2", "HM_3", "HM_4", "HM_5", "CAT2" };
 int CCoop::numMissionKeys = ARRAY_SIZE(CCoop::missionKeys);
 
+// main.scm starts with three jumps: over the globals, over the model names, over the mission table (the main part's size after it). The
+// hash is of the main part behind the globals, as the game loaded it (a mod loader may have read another file than data/main.scm). The
+// mission table is in it, so a mission that moved or changed its length shows too. 0: no script loaded yet
+static uint32
+MainScriptHash(void)
+{
+	const uint8 *space = CTheScripts::ScriptSpace;
+	int32 names, table, size;
+	memcpy(&names, space + 3, 4);
+	if(names < 8 || names > SIZE_MAIN_SCRIPT - 16) return 0;
+	memcpy(&table, space + names + 3, 4);
+	if(table <= names || table > SIZE_MAIN_SCRIPT - 16) return 0;
+	memcpy(&size, space + table + 8, 4);
+	if(size <= table || size > SIZE_MAIN_SCRIPT) return 0;
+	uint32 h = 2166136261u;
+	for(int32 i = names; i < size; i++) h = CoopFnv(h, space[i]);
+	return h ? h : 1;
+}
+
+#define ORIGINAL_SCRIPT_HASH 0x4621DA36u
+static uint32 loadedScriptHash;	// 0 until a script is loaded; the file does not change while the game runs
+bool
+GameScriptKnown(void)
+{
+	if(!loadedScriptHash){
+		loadedScriptHash = MainScriptHash();
+		if(!loadedScriptHash) return false;
+		if(loadedScriptHash == ORIGINAL_SCRIPT_HASH) printf("[COOP] main.scm: the original\n");
+		else
+			printf("[COOP] main.scm: not the original (%08x): no shared side jobs, races or shop visits, no together rule, no checklist\n",
+				loadedScriptHash);
+	}
+	return loadedScriptHash == ORIGINAL_SCRIPT_HASH;
+}
+
 // Mission script `index` of main.scm is a story mission (CCoop::missionKeys, from FIRST_STORY_MISSION: EIGHT, Give Me Liberty + Luigi's
 // Girls, to CAT1, The Exchange; the phone and payphone strands, El Burro and Ray, among them), started by both players together
 // (CCoop::MissionStartTogether). The rest start apart: the intro, the RC toys, the 4x4 runs, the vehicle side jobs and Marty Chonks (0-18).
 bool
 GameStoryMission(int index)
 {
-	return index >= FIRST_STORY_MISSION && index < FIRST_STORY_MISSION + CCoop::numMissionKeys;
+	return GameScriptKnown() && index >= FIRST_STORY_MISSION && index < FIRST_STORY_MISSION + CCoop::numMissionKeys;
 }
 
 bool

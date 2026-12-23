@@ -360,7 +360,7 @@ GameOddJob(int n)
 	RaceEnd();
 	memset(&bling, 0, sizeof(bling));
 	raceMission = n;
-	return n == 40 || n == 63;
+	return (n == 40 || n == 63) && GameScriptKnown();
 }
 bool
 GameOddJobCommand(CRunningScript *s, const CommandStart &at, int32 cmd, int8 *r)
@@ -374,6 +374,7 @@ GameOddJobCommand(CRunningScript *s, const CommandStart &at, int32 cmd, int8 *r)
 static int
 ShopVisitVar(CRunningScript *s)
 {
+	if(!GameScriptKnown()) return -1;
 	return strcmp(s->m_abScriptName, "i_ammu") == 0 ? 819 : strcmp(s->m_abScriptName, "c_ammu") == 0 ? 820 : -1;
 }
 bool
@@ -535,6 +536,7 @@ const TaxiDest &GameTaxiDest(int region, int k){ return taxiDests[region][k]; }
 int
 GameTaxiRegion(int lo, int hi)
 {
+	if(!GameScriptKnown()) return -1;
 	return lo == 1 && hi == 11 ? 0 : lo == 11 && hi == 21 ? 1 : lo == 21 && hi == 27 ? 2 : -1;
 }
 const float *GameTaxiVanilla(int region, int lo, int r){ return taxiVanillaCentre[lo - 1 + r]; }
@@ -557,6 +559,13 @@ CCoop::TaxiDropArea(float *box)	// the drop-off box the taxi job set
 bool
 GameOnePlayerCommand(CRunningScript *s, const CommandStart &at, int32 cmd, int8 *r)
 {
+	// another main.scm: its side jobs run with the host as the player only, so the guest's car starts none (a job the guest started would
+	// find the host in no such car and fail at once, again and again)
+	if(!GameScriptKnown()){
+		if(cmd != COMMAND_IS_PLAYER_IN_MODEL) return false;
+		*r = s->ProcessOneCommandInner();
+		return true;
+	}
 	if(strcmp(s->m_abScriptName, "c_carp") != 0) return false;	// (SCRIPT_NAME is kept in lower case)
 	CVector g, c(300.0f, -545.0f, 30.0f);
 	if(!host.sensor || !GuestWorldPos(&g)) return false;

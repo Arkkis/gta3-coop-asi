@@ -7,16 +7,17 @@
 #include "patch.h"
 #include "addr.h"
 
-enum { EXE_UNKNOWN, EXE_10, EXE_11, EXE_STEAM };
+enum { EXE_UNKNOWN, EXE_10, EXE_11, EXE_STEAM, EXE_THIS = EXE_PICK(EXE_10, EXE_11) };	// EXE_THIS: the exe this plugin is built for
 
 // the .text section's bounds in the 1.0 exe
 // the pools the crash log names (core.cpp): where the pool pointer is, a slot's size. Entry sizes are the 1.0 exe's
 static const GamePool pools[] = {
 	// 0x8F2C60 CPools::ms_pPedPool; 0x9430DC CPools::ms_pVehiclePool; 0x880E28 CPools::ms_pObjectPool; 0x8F2C18 CPools::ms_pDummyPool
-	{ "ped", 0x8f2c60, 0x5F0 }, { "vehicle", 0x9430dc, 0x5A8 }, { "object", 0x880e28, 0x19C }, { "dummy", 0x8f2c18, 0x70 },
+	{ "ped", EXE_AT(0x8f2c60), 0x5F0 }, { "vehicle", EXE_AT(0x9430dc), 0x5A8 }, { "object", EXE_AT(0x880e28), 0x19C }, { "dummy", EXE_AT(0x8f2c18), 0x70 },
 	// 0x8F2C04 CPools::ms_pBuildingPool; 0x8F2568 CPools::ms_pTreadablePool; 0x943044 CPools::ms_pPtrNodePool; 0x941448
 	// CPools::ms_pEntryInfoNodePool
-	{ "building", 0x8f2c04, 0x64 }, { "treadable", 0x8f2568, 0x6C }, { "ptrnode", 0x943044, 8 }, { "entryinfo", 0x941448, 0x14 } };
+	{ "building", EXE_AT(0x8f2c04), 0x64 }, { "treadable", EXE_AT(0x8f2568), 0x6C },
+	{ "ptrnode", EXE_AT(0x943044), 8 }, { "entryinfo", EXE_AT(0x941448), 0x14 } };
 
 const GameInfo gameInfo = { "GTA III", (int*)ADDR_gGameState, (int*)ADDR_ForegroundApp, { 2, 4 }, ADDR_text_begin, ADDR_text_end,
 	// the entry point of 1.0, 1.1 and Steam, as plugin-sdk's GetGameVersion reads them (image base 0x400000)
@@ -115,8 +116,8 @@ static void __cdecl ModeInfoHook(VideoMode *vm, int idx)
 bool
 GameHooks(int build)
 {
-	if(build != EXE_10){
-		Log("[COOP] no hooks placed: only the 1.0 exe has an address table yet");
+	if(build != EXE_THIS){
+		Log("[COOP] no hooks placed: this plugin is for the " EXE_PICK("1.0", "1.1") " exe (coop3.asi: 1.0, coop3-1.1.asi: 1.1)");
 		return false;
 	}
 	// the core: co-op does not run without any of it, so it goes in whole or not at all (docs/PLAN-asi-compat.md)

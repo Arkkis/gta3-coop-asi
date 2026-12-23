@@ -166,7 +166,7 @@ GuestModScripts(void)
 	uint8 *arr = *(uint8 **)SITE_CTheScripts_Init_ScriptsArray_operand;
 	uint8 *end = arr + 128 * *(int32 *)SITE_CTheScripts_Init_ScriptsArray_size_operand;
 	int32 step = (int32)(CTimer::GetTimeStep() * 50.0f / 3.0f);
-	for(uint8 *s = *(uint8 **)0x8E2BF4, *next; s; s = next){	// CTheScripts::pActiveScripts; next at 0
+	for(uint8 *s = *(uint8 **)EXE_AT(0x8E2BF4), *next; s; s = next){	// CTheScripts::pActiveScripts; next at 0
 		next = *(uint8 **)s;
 		if(s >= arr && s < end) continue;
 		*(int32 *)(s + 0x70) += step;	// its two timers
@@ -217,7 +217,7 @@ SetAllIslands(bool all)
 static void
 AllIslands(void)
 {
-	int32 inMemory = *(int32 *)0x8F6250;	// CCollision::ms_collisionInMemory: that island's is loaded already
+	int32 inMemory = *(int32 *)EXE_AT(0x8F6250);	// CCollision::ms_collisionInMemory: that island's is loaded already
 	printf("[COOP] collision: linked, every island's collision kept in memory (level %d had it)\n", inMemory);
 	for(int32 l = 1; l <= 3; l++) if(l != inMemory) loadColOrig(l);
 	SetAllIslands(true);
@@ -243,11 +243,11 @@ CollisionHere(void)
 {
 	// in a cutscene too: Ray's places the player at his door before it starts (the exe's own rule waits for its end)
 	if(!CCoop::IsLinked() || CTimer::GetTimeInMilliseconds() < 2000) return;
-	if(!allIslands && *(int32 *)0x8F6250 != 0) AllIslands();	// CCollision::ms_collisionInMemory
+	if(!allIslands && *(int32 *)EXE_AT(0x8F6250) != 0) AllIslands();	// CCollision::ms_collisionInMemory
 	CVehicle *veh = FindPlayerVehicle();
 	if(veh && veh->IsBoat()) return;	// on water between islands: the exe's own rule
 	CVector p = FindPlayerCoors();
-	int32 &inMemory = *(int32 *)0x8F6250, &currLevel = *(int32 *)0x941514;	// CCollision::ms_collisionInMemory, CGame::currLevel
+	int32 &inMemory = *(int32 *)EXE_AT(0x8F6250), &currLevel = *(int32 *)EXE_AT(0x941514);	// CCollision::ms_collisionInMemory, CGame::currLevel
 	int32 level = ((int32 (__cdecl *)(const CVector &))FN_CTheZones_GetLevelFromPosition)(p);	// CTheZones::GetLevelFromPosition
 	if(level == 0 || level == inMemory || p.z < -4.0f) return;
 	bool found = false;
@@ -269,7 +269,7 @@ LoadSceneHook(const CVector &pos)
 	sceneOrig(pos);
 	if(!CCoop::IsLinked()) return;
 	// 0x8F6250 CCollision::ms_collisionInMemory; 0x941514 CGame::currLevel
-	int32 &inMemory = *(int32 *)0x8F6250, &currLevel = *(int32 *)0x941514;
+	int32 &inMemory = *(int32 *)EXE_AT(0x8F6250), &currLevel = *(int32 *)EXE_AT(0x941514);
 	int32 level = ((int32 (__cdecl *)(const CVector &))FN_CTheZones_GetLevelFromPosition)(pos);	// CTheZones::GetLevelFromPosition
 	if(level == 0 || level == inMemory) return;
 	printf("[COOP] collision: a scene loaded at %.0f %.0f %.0f in level %d, level %d in memory: loading its own\n",
@@ -287,7 +287,7 @@ static bool Street(void) { return !CCoop::IsGuest() && !CCoop::IsQuiet(); }
 	X(Population, SITE_CGame_Process_Population_call, if(Street()){ orig(); if(CCoop::PassBegin()){ orig(); CCoop::PassEnd(); } } \
 		else ManageObjects();) \
 	X(CarGens, SITE_CGame_Process_CarGens_call, if(Street()){ orig(); if(CCoop::PassBegin()){ /* call to CTheCarGenerators::Process in CGame::Process */ \
-		uint8 &counter = *(uint8 *)0x95CDAF, &close = *(uint8 *)0x95CDC6, c = counter, e = close; \
+		uint8 &counter = *(uint8 *)EXE_AT(0x95CDAF), &close = *(uint8 *)EXE_AT(0x95CDC6), c = counter, e = close; \
 		/* ProcessCounter, GenerateEvenIfPlayerIsCloseCounter: the pass takes the same quarter as the host's call */ \
 		counter = (c + 3) % 4; close = e ? e + 1 : 0; orig(); counter = c; close = e; CCoop::PassEnd(); } }) \
 	X(Cranes, SITE_CGame_Process_Cranes_call, if(!CCoop::IsGuest()) orig();) /* call to CCranes::UpdateCranes in CGame::Process */ \

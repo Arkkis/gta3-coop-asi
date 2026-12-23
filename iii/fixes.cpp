@@ -200,9 +200,61 @@ static bool __fastcall CloseHook(void *paths, int, CVector spot, uint8 type, CVe
 	return closeOrig(paths, player, type, spot);
 }
 
+// CPopulation::ConvertToDummyObject (0x4F45A0) builds the dummy with no look at whether the pool had a slot: with a full dummy pool it wrote
+// through nil. The object stays real then.
+typedef void (__cdecl *ToDummyFn)(CObject *);
+static ToDummyFn toDummy;
+static void __cdecl
+ToDummyHook(CObject *o)
+{
+	if(CPools::GetDummyPool()->GetNoOfUsedSpaces() < CPools::GetDummyPool()->GetSize()) toDummy(o);
+}
+
+// A restart or load turns every object back into a dummy (CPopulation::ConvertAllObjectsToDummyObjects 0x4F4410), loose car parts too, and the
+// dummies of those never came free again: that is what fills the pool in a long session. A loose part is deleted here.
+typedef bool (__thiscall *CanDeleteFn)(CObject *);
+static CanDeleteFn canDelete;
+static bool __fastcall
+RestartToDummy(CObject *o)
+{
+	if(!canDelete(o)) return false;
+	if(o->ObjectCreatedBy != 3) return true;	// TEMP_OBJECT
+	CWorld::Remove(o);
+	delete o;
+	return false;
+}
+
+// An AI car steering round a ped or an object (CCarCtrl::WeaveForPed 0x41B2D0, WeaveForObject 0x41B640) divides by the distance to it: one
+// exactly at the car's centre gives an endless angle, and the loop that brings it into range never ends (the game froze). The exe's version
+// for cars passes over anything nearer than 1 m; here the distance (st0, kept at [esp+0x20] and in eax) is never less than that.
+static __declspec(naked) void WeaveDistance(void)
+{
+	__asm {
+		fld1
+		fcomp st(1)
+		fnstsw ax
+		test ah, 0x41
+		jnz far_enough
+		fstp st(0)
+		fld1
+	far_enough:
+		fstp dword ptr [esp + 0x24]
+		mov eax, [esp + 0x24]
+		ret
+	}
+}
+
 void
 GameFixHooks(void)
 {
+	patch::Begin("fix: dummy pool full");
+	toDummy = (ToDummyFn)patch::Hook(FN_CPopulation_ConvertToDummyObject, ToDummyHook, 8);
+	canDelete = (CanDeleteFn)patch::Call(SITE_RestartToDummy_call, RestartToDummy);	// the call to CObject::CanBeDeleted
+	patch::End();
+	patch::Begin("fix: steering round a ped or object at the car's centre");
+	patch::CallAt(SITE_WeaveDistance_ped, WeaveDistance, "\xD9\x5C\x24\x20\x8B\x44\x24\x20", 8);
+	patch::CallAt(SITE_WeaveDistance_object, WeaveDistance, "\xD9\x5C\x24\x20\x8B\x44\x24\x20", 8);
+	patch::End();
 	// Untouched: these two stubs call the original function themselves, so over another mod's call they would cut that mod off
 	patch::Begin("fix: street car spawn route test");
 	closeOrig = (CloseFn)patch::Call(SITE_CloseHook_call, CloseHook);

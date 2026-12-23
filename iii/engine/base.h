@@ -7,8 +7,9 @@
 #include <string.h>
 #include <math.h>
 #include <unordered_map>
+#include "../addr/exe.h"
 
-#define A3(v10, v11, steam) (v10)	// honey: 1.0 only; a per-build pick when 1.1 and Steam become targets
+#define A3(v10, v11, steam) EXE_AT(v10)	// a generated thunk's address: plugin-sdk's 1.1 one, where it has it, is checked against the table by tools/addr11.py
 // An address of the exe as a callable: a function pointer, or a member function pointer (which gives the method's own ABI,
 // hidden return pointer included).
 // A function our Hook took at its callers is reached through the hook here too, as an entry detour would have it (patch::Redirect).
@@ -119,9 +120,9 @@ struct AsiWepModel {
 #define ASI_POOLED(newAt) \
 	static void *operator new(size_t n) noexcept { return AsiFn<void *(__cdecl *)(size_t)>(newAt)(n); } \
 	static void operator delete(void *p) { (**(void (__thiscall ***)(void *, int))p)(p, 1); }
-#define ASI_MEMBERS_CPed ASI_POOLED(A3(FN_CPed_operator_new, 0, 0))
-#define ASI_MEMBERS_CVehicle ASI_POOLED(A3(FN_CVehicle_operator_new, 0, 0))
-#define ASI_MEMBERS_CObject ASI_POOLED(A3(FN_CObject_operator_new, 0, 0))
+#define ASI_MEMBERS_CPed ASI_POOLED(FN_CPed_operator_new)
+#define ASI_MEMBERS_CVehicle ASI_POOLED(FN_CVehicle_operator_new)
+#define ASI_MEMBERS_CObject ASI_POOLED(FN_CObject_operator_new)
 #define ASI_MEMBERS_CCamera static inline bool bFreeCam = false;	// co-op's FREE_CAM: the original has no free camera
 // co-op's GTA_PS2_STUFF controller cheats (missing.cpp): the PC original reads keyboard cheats only
 #define ASI_MEMBERS_CPad void AddToCheatString(char c);

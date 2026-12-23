@@ -317,6 +317,7 @@ GameChecklistRow(int row, int *done, int *total, const char **where)
 {
 	static char name[40];
 	*where = nil;
+	if(!GameScriptKnown()) return nil;
 	if(row == 0){
 		*total = ARRAY_SIZE(storyFlags);
 		*done = 0;

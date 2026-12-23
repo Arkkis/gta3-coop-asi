@@ -150,7 +150,7 @@ static __declspec(naked) void FireStub(void) { __asm {
 	jnz blow
 	mov dword ptr [esp], SITE_unnamed_5319F0_plus2DCA	// in 0x5319F0+0x2DCA (an unnamed function a table points to)
 	ret
-blow:	movzx ecx, byte ptr ds:[0x95CD61]	// CWorld::PlayerInFocus
+blow:	movzx ecx, byte ptr ds:[ADDR_CWorld_PlayerInFocus]	// CWorld::PlayerInFocus
 	ret } }
 
 // CPed::ProcessControl: a mirror's death is the host's (the list holds it in PED_NONE or PED_DEAD); dying here every frame
@@ -175,7 +175,7 @@ static void __cdecl CopModelDeletable(int id) { if(!CCoop::MirrorWantsModel(id))
 
 // CHud::Draw: the guest's side mission's clock is the guest's (0x5077F2: cmp OnscnTimer.m_bProcessed, 1; the jne after it
 // skips the timer; the flags this stub leaves say so)
-static bool __cdecl TimerHidden(void) { return *(uint8 *)0x8622AC != 1 || CCoop::HideTimer(); }
+static bool __cdecl TimerHidden(void) { return *(uint8 *)EXE_AT(0x8622AC) != 1 || CCoop::HideTimer(); }
 static __declspec(naked) void TimerStub(void) { __asm {
 	pushad
 	call TimerHidden
@@ -474,8 +474,8 @@ static KillFn killOrig;
 static void __cdecl KillHook(CPed *victim, int weapon, int headshot)
 {
 	// CStats
-	int32 *const people = (int32 *)0x8F1B7C, *const types = (int32 *)0x880DBC, *const heads = (int32 *)0x8F647C,
-		*const since = (int32 *)0x8F2C8C;
+	int32 *const people = (int32 *)EXE_AT(0x8F1B7C), *const types = (int32 *)EXE_AT(0x880DBC), *const heads = (int32 *)EXE_AT(0x8F647C),
+		*const since = (int32 *)EXE_AT(0x8F2C8C);
 	// PedsKilledOfThisType[NUM_PEDTYPES]
 	int32 p = *people, h = *heads, s = *since, t[23];
 	memcpy(t, types, sizeof(t));
@@ -576,7 +576,7 @@ GameSyncHooks(void)	// hooks.cpp GameOptionalEngineHooks
 	patch::End();
 	// in 0x506D70+0xA82 (an unnamed function a table points to)
 	patch::Begin("the guest's side job clock");
-	patch::CallAt(SITE_TimerStub_call, TimerStub, "\x80\x3D\xAC\x22\x86\x00\x01", 7);
+	patch::CallAt(SITE_TimerStub_call, TimerStub, EXE_PICK("\x80\x3D\xAC\x22\x86\x00\x01", "\x80\x3D\x5C\x22\x86\x00\x01"), 7);
 	patch::End();
 	// call to CCamera::SetCameraDirectlyBehindForFollowPed_CamOnAString in 0x423760+0x323 (an unnamed function a table points to)
 	patch::Begin("the guest's garage camera");
@@ -595,7 +595,7 @@ GameSyncHooks(void)	// hooks.cpp GameOptionalEngineHooks
 	patch::End();
 	// in 0x5319F0+0x2D97 (an unnamed function a table points to)
 	patch::Begin("a burning car blows up on its owner's side");
-	patch::CallAt(SITE_FireStub_call, FireStub, "\x0F\xB6\x0D\x61\xCD\x95\x00", 7);
+	patch::CallAt(SITE_FireStub_call, FireStub, EXE_PICK("\x0F\xB6\x0D\x61\xCD\x95\x00", "\x0F\xB6\x0D\x19\xCF\x95\x00"), 7);
 	patch::End();
 	// call to CPed::SetDie in CPed::ProcessControl (0x4C8910)+0x518
 	patch::Begin("a mirror ped dies on the host");
@@ -629,7 +629,7 @@ GameSyncHooks(void)	// hooks.cpp GameOptionalEngineHooks
 	// C_PcSave::SaveSlot
 	patch::Begin("the guest saves with the host, and no game save or load for the guest");
 	saveSlot = (SaveFn)patch::Hook(FN_C_PcSave_SaveSlot, SaveSlotHook, 5);
-	patch::CallAt(SITE_GuestLoadStub_call, GuestLoadStub, "\x83\x3D\x78\x43\x8F\x00\x00", 7);
+	patch::CallAt(SITE_GuestLoadStub_call, GuestLoadStub, EXE_PICK("\x83\x3D\x78\x43\x8F\x00\x00", "\x83\x3D\x2C\x44\x8F\x00\x00"), 7);
 	patch::End();
 	patch::Begin("contacts the other side decides");
 	// in CPhysical::ProcessCollisionSectorList_SimpleCar (0x49E790)+0x112

@@ -101,7 +101,7 @@ inline void
 CPed::DeleteRwObject(void)
 {
 	m_pVehicleAnim = nil;
-	(this->*AsiFn<void (CEntity::*)(void)>(A3(FN_CEntity_DeleteRwObject, 0, 0)))();
+	(this->*AsiFn<void (CEntity::*)(void)>(FN_CEntity_DeleteRwObject))();
 }
 inline bool CVehicle::IsCar(void) { return m_vehType == 0; }
 inline bool CVehicle::IsBoat(void) { return m_vehType == 1; }
@@ -147,7 +147,7 @@ inline void CRunningScript::RemoveScriptFromList(CRunningScript **list)
 	if(next) AsiAt<CRunningScript *>(next, 4) = prev;
 }
 // the exe's CFont::SetColor takes a CRGBA*, the generated thunk pushed the value (the exe read it as an address: host crash in the HUD)
-inline void CFont::SetColor(CRGBA col) { AsiFn<void (__cdecl *)(CRGBA *)>(A3(FN_CFont_SetColor, 0, 0))(&col); }
+inline void CFont::SetColor(CRGBA col) { AsiFn<void (__cdecl *)(CRGBA *)>(FN_CFont_SetColor)(&col); }
 inline bool CPad::GetFJustDown(int n) { return NewKeyState.F[n] && !OldKeyState.F[n]; }
 inline bool CPad::ArePlayerControlsDisabled(void) { return DisablePlayerControls != 0; }
 inline void CPad::SetDisablePlayerControls(uint8 who) { DisablePlayerControls |= who; }
@@ -178,13 +178,13 @@ inline void CCutsceneMgr::StartCutsceneProcessing(void) { ms_cutsceneProcessing 
 inline void CCutsceneMgr::StopCutsceneProcessing(void) { ms_cutsceneProcessing = false; }
 inline int32 CCutsceneMgr::GetNumCutsceneObjs(void) { return ms_numCutsceneObjs; }
 inline void CCutsceneMgr::SetCutsceneOffset(const CVector &v) { ms_cutsceneOffset = v; }
-inline char *CCutsceneMgr::GetCutsceneName(void) { return (char *)A3(ADDR_CCutsceneMgr_ms_cutsceneName, 0, 0); }
+inline char *CCutsceneMgr::GetCutsceneName(void) { return (char *)ADDR_CCutsceneMgr_ms_cutsceneName; }
 inline CCutsceneObject *
 CCutsceneMgr::GetCutsceneObject(int i)
 {
 	return (*(CCutsceneObject *(*)[1])A3(0x862170, 0, 0))[i];
 }
-inline CPtrList &CWorld::GetBigBuildingList(eLevelName level) { return (*(CPtrList (*)[1])A3(ADDR_CWorld_ms_bigBuildingsList, 0, 0))[level]; }
+inline CPtrList &CWorld::GetBigBuildingList(eLevelName level) { return (*(CPtrList (*)[1])ADDR_CWorld_ms_bigBuildingsList)[level]; }
 // 100 x 100 sectors of 40 m, the map centred
 inline int
 CWorld::GetSectorIndexX(float x)
@@ -192,20 +192,20 @@ CWorld::GetSectorIndexX(float x)
 	return (int)(x / 40.0f + 50.0f);
 }
 inline int CWorld::GetSectorIndexY(float y) { return (int)(y / 40.0f + 50.0f); }
-inline const char *CFileMgr::GetDirName(void) { return (const char *)A3(ADDR_CFileMgr_ms_dirName, 0, 0); }
-inline char *CFileMgr::GetRootDirName(void) { return (char *)A3(ADDR_CFileMgr_ms_rootDirName, 0, 0); }
+inline const char *CFileMgr::GetDirName(void) { return (const char *)ADDR_CFileMgr_ms_dirName; }
+inline char *CFileMgr::GetRootDirName(void) { return (char *)ADDR_CFileMgr_ms_rootDirName; }
 inline uint32 CPedType::GetFlag(int type) { return (*(CPedType *(*)[1])A3(0x941594, 0, 0))[type]->m_flag; }
-inline int32 *CTheScripts::GetPointerToScriptVariable(int off) { return (int32 *)(A3(ADDR_CTheScripts_ScriptSpace, 0, 0) + off); }
+inline int32 *CTheScripts::GetPointerToScriptVariable(int off) { return (int32 *)(ADDR_CTheScripts_ScriptSpace + off); }
 // the script starts with a jump over its variables
 inline int32
 CTheScripts::GetSizeOfVariableSpace(void)
 {
-	return *(int32 *)(A3(ADDR_CTheScripts_ScriptSpace, 0, 0) + 3);
+	return *(int32 *)(ADDR_CTheScripts_ScriptSpace + 3);
 }
 inline int16
 CTheScripts::Read2BytesFromScript(uint32 *ip)
 {
-	int16 v = *(int16 *)(A3(ADDR_CTheScripts_ScriptSpace, 0, 0) + *ip);
+	int16 v = *(int16 *)(ADDR_CTheScripts_ScriptSpace + *ip);
 	*ip += 2;
 	return v;
 }
@@ -217,7 +217,7 @@ CAnimManager::GetAssocGroup(int i)
 inline CAnimBlendAssociation *
 CAnimManager::GetAnimAssociation(AssocGroupId g, AnimationId a)
 {
-	return AsiFn<CAnimBlendAssociation *(__cdecl *)(int, int)>(A3(FN_CAnimManager_GetAnimAssociation, 0, 0))(g, a);
+	return AsiFn<CAnimBlendAssociation *(__cdecl *)(int, int)>(FN_CAnimManager_GetAnimAssociation)(g, a);
 }
 inline CPedPool *CPools::GetPedPool(void) { return ms_pPedPool; }
 inline CDummyPool *CPools::GetDummyPool(void) { return ms_pDummyPool; }
@@ -291,7 +291,7 @@ inline const CVector &
 CPlayerInfo::GetPos(void)
 {
 	static CVector r;
-	(this->*AsiFn<CVector *(CPlayerInfo::*)(CVector *)>(A3(FN_CPlayerInfo_GetPos, 0, 0)))(&r);
+	(this->*AsiFn<CVector *(CPlayerInfo::*)(CVector *)>(FN_CPlayerInfo_GetPos))(&r);
 	return r;
 }
 // the exe has only the member of this name; the status word holds four bits a panel

@@ -1,0 +1,11 @@
+1.0	1.1	evidence
+0x5f5a08	0x5f57f0	the store 41 bytes after the reference to the string "Money", in the same code
+0x5f5b10	0x5f58f8	the store 41 bytes after the reference to the string "adrenaline", in the same code
+0x5f5b14	0x5f58fc	the store 41 bytes after the reference to the string "bodyarmour", in the same code
+0x5f5b1c	0x5f5904	the store 41 bytes after the reference to the string "health", in the same code
+0x5f5b24	0x5f590c	the store 41 bytes after the reference to the string "bribe", in the same code
+0x5f5b34	0x5f591c	the store 41 bytes after the reference to the string "magnet", in the same code
+0x5f5b50	0x5f5938	the store 41 bytes after the reference to the string "bodycast", in the same code
+0x5f5adc	0x5f58c4	MI_GLASS1: moved with the model indices on both sides (the rows here)
+0x5f2e60	0x5f2d58	the toggle (0x48AF5F) and the main loop's limiter test (0x582ED4) name it; the settings writer's list has one entry more in 1.1 (mouse sensitivity)
+0x95cd23	0x95cedb	the toggle (0x48B03C) and the camera and HUD reads name it; the settings writer's list has one entry more in 1.1

@@ -200,7 +200,7 @@ WarpPlayerOutOfCar(CPlayerPed *ped)
 	pl.SetMoveState(PEDMOVE_NONE);
 	CAnimManager::BlendAnimation(pl.GetClump(), pl.m_animGroup, ANIM_STD_IDLE, 100.0f);
 	((void (__thiscall *)(CPed *))FN_CPed_RestartNonPartialAnims)(ped);	// CPed::RestartNonPartialAnims
-	((void (__thiscall *)(void *))FN_cAudioManager_PlayerJustLeftCar)((void *)0x880FC0);	// AudioManager.PlayerJustLeftCar
+	((void (__thiscall *)(void *))FN_cAudioManager_PlayerJustLeftCar)((void *)EXE_AT(0x880FC0));	// AudioManager.PlayerJustLeftCar
 }
 
 int8
@@ -526,7 +526,7 @@ GameScriptCommand(CRunningScript *s, int8 (*run)(CRunningScript *))
 		break;
 	}
 	case OP_REGISTER_MONEY_MADE_TAXI:	// two taxi jobs share one shift total: each registers what the other has not
-		*(int32 *)0x941544 += CCoop::TaxiMoneyToRegister(P[0]);	// CStats::MoneyMadeWithTaxi
+		*(int32 *)EXE_AT(0x941544) += CCoop::TaxiMoneyToRegister(P[0]);	// CStats::MoneyMadeWithTaxi
 		s->m_nIp = ip;
 		return 0;
 #include "coop_script_cmds_before.inc"	// the cases both games share
@@ -784,7 +784,11 @@ static void __cdecl CutAnimHook(const char *name, void *obj)
 // swapped back to its old model leaves the list, one swapped again keeps its first old model, a new one takes the first free row.
 void CTheScripts::AddToBuildingSwapArray(CBuilding *b, int32 oldModel, int32 newModel)
 {
-	struct Swap { CBuilding *b; int32 nw, old; } *a = (Swap *)0x880E30, *e = nil;	// CTheScripts::BuildingSwapArray
+	struct Swap {
+		CBuilding *b;
+		int32 nw, old;
+	};
+	Swap *a = (Swap *)EXE_AT(0x880E30), *e = nil;	// CTheScripts::BuildingSwapArray
 	for(int i = 0; i < 25; i++){
 		if(a[i].b == b){
 			if(a[i].old == newModel){
@@ -858,6 +862,7 @@ static void __fastcall StoreCarHook(CRunningScript *s, void *, uint32 *ip, int n
 }
 
 // IS_BUTTON_PRESSED (call GetPadState at 0x43DB17): the side-mission key (19, 14) is the guest's too
+bool GameScriptKnown(void);	// shared/iii/coop_game.cpp
 typedef uint16 (__thiscall *PadFn)(CRunningScript *, int, int);
 static PadFn padOrig;
 static uint16 __fastcall PadHook(CRunningScript *s, void *, int pad, int state)
@@ -865,7 +870,7 @@ static uint16 __fastcall PadHook(CRunningScript *s, void *, int pad, int state)
 	pad = (int16)pad;
 	state = (int16)state;
 	uint16 r = padOrig(s, pad, state);
-	if(pad == 0 && (state == 19 || state == 14)) r = CCoop::MissionKey(s, r != 0);
+	if(pad == 0 && (state == 19 || state == 14) && GameScriptKnown()) r = CCoop::MissionKey(s, r != 0);
 	return r;
 }
 

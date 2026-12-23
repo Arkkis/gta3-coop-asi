@@ -35,6 +35,7 @@ static bool
 RcUnlimited(void)
 {
 	if(TestEnv("COOP_RCREGEN")) return true;
+	if(!GameScriptKnown()) return false;
 	for(CRunningScript *s = CTheScripts::pActiveScripts; s; s = s->GetNext()){
 		const char *n = s->m_abScriptName;
 		if(s->m_bMissionFlag && (n[0] == 'r' || n[0] == 'R') && (n[1] == 'c' || n[1] == 'C') && n[2] >= '1' && n[2] <= '4' && !n[3])

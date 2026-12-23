@@ -5,6 +5,21 @@ Changes not yet in a release wait under Unreleased.
 
 ## Unreleased
 
+- Experimental: co-op for the 1.1 exe, as its own download (`GTA3-exe1.1-Coop`, plugin `coop3-1.1.asi`), for total conversions built on it.
+- The game no longer freezes, and the link no longer drops, when Alt or F10 makes Windows look for a menu bar the game does not have.
+- The second player can run over an enemy who is walking up to drag them out of the car; the enemy walked through the car unharmed.
+- Hosting and joining work from the start of the game: passing the first mission first is no longer needed.
+- The game no longer crashes right after joining when the two games' mods differ by a long list: the warning about it was longer than the game can show.
+- The game could freeze when a pedestrian or a lamp post ended up in the exact middle of a computer-driven car.
+- The game could crash when a save was loaded or a new game started after a long session (no room left for street objects).
+- A passenger can fire a fire truck's water cannon and a Rhino's gun, and turn them; the buttons did nothing before.
+- Rampages: when the friend picks up the skull while the host sits in a car, the host gets unlimited ammo too, instead of a single clip. The friend's kills of people their own game was controlling now count for the weapon that made them; many were lost before.
+- When two cars of the same model drive side by side, the friend's own car is no longer removed as a duplicate.
+- Stunt jumps: when one of two players in the same car is out of it before the jump's scene ends, the camera no longer stays stuck at the jump.
+- Cutscenes: a character of a scene can no longer be thrown out on the friend's screen while the scene still plays there.
+- A side job target's car that the friend rammed and blew up far from the host no longer leaves the people in it alive.
+- With a mod that brings its own story script (`main.scm`), co-op no longer applies the original story's mission numbers and script variables to it, which could overwrite that mod's own. Free roam and its missions still run linked; shared side jobs, the two-player races, the guest's Ammu-Nation visits, the "both players must be together" rule and the 100% checklist are off there, and side jobs are the host's to start. The log says which script was found.
+
 ## 0.20.0
 
 - Links with 0.19.0, 0.19.1 and 0.19.2, but both players should update: a cutscene shows the second player, and the same player in the lead, only when both run 0.20.0.

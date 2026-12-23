@@ -54,6 +54,8 @@ jobs:
         run: core/tools/asi-build.sh
       - name: Release build and zip
         run: PACKAGE_DRAFT=1 core/tools/package.sh
+      - name: The same for the 1.1 exe
+        run: ASI_VARIANT=exe11 PACKAGE_DRAFT=1 core/tools/package.sh
       - uses: actions/upload-artifact@v4
         with:
           name: coop3-${{ steps.v.outputs.version }}
@@ -63,22 +65,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          v=$(tr -d ' \r\n' < VERSION); zip=$(ls dist/*.zip)
+          v=$(tr -d ' \r\n' < VERSION); zip=$(ls dist/GTA3-Coop-*.zip) zip11=$(ls dist/GTA3-exe1.1-Coop-*.zip)
           # the plugin's update check downloads the .asi on its own and checks it against SHA256SUMS (core/docs/UPDATES.md)
-          cp build-release/coop3.asi coop3.asi
-          ( cd dist && sha256sum "$(basename "$zip")" ) > SHA256SUMS; sha256sum coop3.asi >> SHA256SUMS
+          cp build-release/coop3.asi coop3.asi; cp build-exe11-release/coop3-1.1.asi coop3-1.1.asi
+          ( cd dist && sha256sum "$(basename "$zip")" "$(basename "$zip11")" ) > SHA256SUMS; sha256sum coop3.asi coop3-1.1.asi >> SHA256SUMS
           released=$(gh release view "v$v" --json tagName --jq .tagName 2>/dev/null || true)
           if [[ $zip != *-draft.zip ]]; then
             [ -z "$released" ] || { echo "v$v is already released"; exit 0; }
             awk -v v="$v" '$0 ~ "^## " v "( |$)" {on=1; next} /^## /{on=0} on' CHANGELOG-III.md > notes.md
-            gh release create "v$v" "$zip" coop3.asi SHA256SUMS --title "GTA III co-op $v" --notes-file notes.md --target "$GITHUB_SHA" --latest
+            gh release create "v$v" "$zip" coop3.asi "$zip11" coop3-1.1.asi SHA256SUMS --title "GTA III co-op $v" --notes-file notes.md --target "$GITHUB_SHA" --latest
           elif [ -n "$released" ]; then
             echo "::warning file=VERSION::v$v is already released: bump VERSION, a dev build of it would sort below the release"
           else
             t="v$v-dev.$GITHUB_RUN_NUMBER"
             { echo "Development build of $v (commit ${GITHUB_SHA::7}), not a release. Changes since the last release:"; echo
               awk '/^## Unreleased/{on=1; next} /^## /{on=0} on' CHANGELOG-III.md; } > notes.md
-            gh release create "$t" "$zip" coop3.asi SHA256SUMS --prerelease --title "GTA III co-op $v-dev.$GITHUB_RUN_NUMBER" --notes-file notes.md --target "$GITHUB_SHA"
+            gh release create "$t" "$zip" coop3.asi "$zip11" coop3-1.1.asi SHA256SUMS --prerelease --title "GTA III co-op $v-dev.$GITHUB_RUN_NUMBER" --notes-file notes.md --target "$GITHUB_SHA"
             gh release list --limit 100 --json tagName,isPrerelease --jq '.[] | select(.isPrerelease) | .tagName' \
               | grep -e '-dev\.' | grep -vx "$t" | while read -r old; do gh release delete "$old" --yes --cleanup-tag; done
           fi

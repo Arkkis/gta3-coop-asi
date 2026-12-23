@@ -10,8 +10,8 @@ Videos: the [GTA III co-op playlist](https://www.youtube.com/playlist?list=PLXMD
 
 ## Requirements
 
-- **The 1.0 exe** of GTA III: the co-op plugin only knows that build. Steam and other later releases ship a newer exe: downgrade it
-  first. Versions and downgrading: [PCGamingWiki](https://www.pcgamingwiki.com/wiki/Grand_Theft_Auto_III)
+- **The 1.0 exe** of GTA III (or, experimental, **the 1.1 exe**: a separate download, see below). Steam and other later releases ship a
+  newer exe: downgrade it first. Versions and downgrading: [PCGamingWiki](https://www.pcgamingwiki.com/wiki/Grand_Theft_Auto_III)
 
   This project does not distribute game files or exes.
 - **ASI Loader**: download the [Ultimate ASI Loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader/releases) by ThirteenAG.
@@ -19,7 +19,8 @@ Videos: the [GTA III co-op playlist](https://www.youtube.com/playlist?list=PLXMD
 
 ## Installation
 
-1. Download `GTA3-Coop-<version>.zip` from this repository's Releases page.
+1. Download `GTA3-Coop-<version>.zip` from this repository's Releases page; for a 1.1 exe `GTA3-exe1.1-Coop-<version>.zip` instead
+   (its plugin is `coop3-1.1.asi`, its settings file `coop3-1.1.ini`). Only one of the two in a game folder; the log names the exe.
 2. Unzip it into the game folder (the one with the game exe and `dinput8.dll`). It adds a `scripts` folder (created if missing) holding
    the plugin `coop3.asi` and `coop3.ini.example` beside it; `README.txt`, `LICENSE.txt` and `CHANGELOG.txt` land in the game folder.
 3. Optional: copy `coop3.ini.example` to `coop3.ini` (same folder) to change the keys: `host`, `join`,
@@ -28,6 +29,9 @@ Videos: the [GTA III co-op playlist](https://www.youtube.com/playlist?list=PLXMD
    PLAYER in the CO-OP menu. Outfits: `<outfit>.dff`/`.txd` beside it (such as `player2`). The other player sees your skin only if they have the same folder; otherwise the game's own model.
 
 Both players need the same plugin version, and the same other mods.
+
+With a mod that brings its own story script (a total conversion), free roam and its missions run linked, but its story is untested in co-op:
+shared side jobs, two-player races and the 100% checklist are off, and the host starts the side jobs.
 
 ## Playing
 

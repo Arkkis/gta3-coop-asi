@@ -5,7 +5,7 @@
 #include "../core/src/patch.h"
 
 typedef void (__thiscall *VFn)(CVehicle *);
-static uint32 &Now(void) { return *(uint32 *)0x885B48; }	// CTimer::m_snTimeInMilliseconds
+static uint32 &Now(void) { return *(uint32 *)EXE_AT(0x885B48); }	// CTimer::m_snTimeInMilliseconds
 
 
 // --- boats (CBoat::ProcessControl, STATUS_PLAYER). The exe's `push 0; call [edi+0x48]` (ProcessControlInputs of pad 0) at 0x53F305 and its
@@ -59,7 +59,7 @@ static PadFn tankJustDown, fireSpray;
 // CPad::CarGunJustDown at 0x53D6ED: the guest's shot is a counter; on the guest the copy says "fired" and the host shoots
 static int __fastcall TankShot(CPad *pad)
 {
-	uint32 &last = *(uint32 *)(0x9413E0 + 0x13C * CWorld::PlayerInFocus);	// CPlayerInfo::m_nTimeTankShotGun
+	uint32 &last = *(uint32 *)(EXE_AT(0x9413E0) + 0x13C * CWorld::PlayerInFocus);	// CPlayerInfo::m_nTimeTankShotGun
 	if(CCoop::IsMirror(gunV)){
 		if(tankJustDown(pad) && Now() > last + 800){
 			last = Now();
@@ -76,15 +76,21 @@ FireSpray(CPad *pad)
 	return pad == CPad::GetPad(1) ? CCoop::GuestCannonOn(gunV) : fireSpray(pad);
 }
 static VFn tankOrig, fireOrig;
+void SwapKeptPad(void);	// hooks.cpp
 static void RunGun(VFn orig, CVehicle *v)
 {
+	// a gunner riding along: the car is not its to drive, so the car's step blanked pad 0 (AutoControlHook)
+	SwapKeptPad();
 	gunPad = CCoop::GunnerPad(v);
+	bool mine = gunPad == CPad::GetPad(0);
+	if(!mine) SwapKeptPad();
 	gunV = gunPad ? v : nil;
 	if(gunPad){
 		CAutomobile *a = (CAutomobile *)v;
 		CCoop::GuestGunAngles(v, &a->m_fCarGunLR, &a->m_fCarGunUD);
 	}
 	orig(v);
+	if(mine) SwapKeptPad();
 	gunV = nil;
 	gunPad = nil;
 }
@@ -463,7 +469,7 @@ void CPlane::CoopApply(const int32 *in)
 		last[k * 2 + 1] = start;
 		// 0x8E2A38 pDropOffCesna; 0x8F5F80 pDrugRunCesna
 		int32 *mv = CesnaVars() + k * 2;
-		CPlane *&plane = *(CPlane **)(k ? 0x8E2A38 : 0x8F5F80);
+		CPlane *&plane = *(CPlane **)(k ? EXE_AT(0x8E2A38) : EXE_AT(0x8F5F80));
 		printf("[COOP] %s plane: host status %d\n", k ? "drop-off" : "drug", (int)status);
 		if(status == 1){	// flying
 			// CPlane::CreateDropOffCesna
@@ -784,7 +790,7 @@ static void __cdecl RcTakeHook(void)
 		return;
 	}
 	// 0x8F1B54 CCarCtrl::NumMissionCars; 0x943118 CCarCtrl::NumRandomCars
-	int32 &missionCars = *(int32 *)0x8F1B54, &randomCars = *(int32 *)0x943118;
+	int32 &missionCars = *(int32 *)EXE_AT(0x8F1B54), &randomCars = *(int32 *)EXE_AT(0x943118);
 	int32 m = missionCars, r = randomCars;
 	uint8 by = v->VehicleCreatedBy;
 	rcTake();
@@ -810,7 +816,7 @@ typedef void (__thiscall *CheatFn)(void *, char);
 static CheatFn pcCheat;
 static void __fastcall PcCheatHook(void *pad, void *, char c)
 {
-	char *kb = (char *)0x885B90;	// CPad::KeyBoardCheatString
+	char *kb = (char *)EXE_AT(0x885B90);	// CPad::KeyBoardCheatString
 	char typed[30];
 	memset(typed, 0, sizeof(typed));
 	typed[0] = c;
@@ -833,7 +839,7 @@ CPad::CoopReplayCheat(const char *typed, bool buttons)
 			printf("[COOP] the other player's cheat %s is its own\n", own);
 			return;
 		}
-	char *kb = (char *)0x885B90;	// CPad::KeyBoardCheatString
+	char *kb = (char *)EXE_AT(0x885B90);	// CPad::KeyBoardCheatString
 	memcpy(kb, typed + 1, 19);
 	kb[19] = 0;
 	pcCheat(CPad::GetPad(0), typed[0]);
@@ -844,7 +850,8 @@ static void __cdecl TankCheatHook(void)
 {
 	if(CCoop::IsGuest()){	// the world is the host's: the host's game makes the tank, beside whoever typed it
 		// CHud::SetHelpMessage(TheText.Get)
-		((void (__cdecl *)(wchar *, bool))FN_CHud_SetHelpMessage)(((wchar *(__thiscall *)(void *, const char *))FN_CText_Get)((void *)0x941520, "CHEAT1"),
+		((void (__cdecl *)(wchar *, bool))FN_CHud_SetHelpMessage)(
+		((wchar *(__thiscall *)(void *, const char *))FN_CText_Get)((void *)EXE_AT(0x941520), "CHEAT1"),
 			true);
 		return;
 	}
@@ -933,7 +940,7 @@ static void __cdecl PlanesHook(void) { SharedClock(planesOrig); }
 static void __cdecl
 AdrSet(CPlayerPed *p, int on)
 {
-	if(GameAdrenalineTimeScale(p, on != 0)) *(float *)0x8F2C20 = on ? 1.0f / 3 : 1.0f;
+	if(GameAdrenalineTimeScale(p, on != 0)) *(float *)EXE_AT(0x8F2C20) = on ? 1.0f / 3 : 1.0f;
 }
 #define ADR_STUB(name, reg, on) static __declspec(naked) void name(void) { __asm { pushfd } __asm { pushad } __asm { push on } __asm { push reg } __asm { call AdrSet } __asm { add esp, 8 } __asm { popad } __asm { popfd } __asm { ret } }
 ADR_STUB(AdrOffEbp, ebp, 0)
@@ -1000,7 +1007,7 @@ static void __cdecl
 MilitaryHook(uint32 mi)
 {
 	militaryOrig(mi);
-	printf("[COOP] military crane collected model %d (collected mask now %x)\n", mi, *(uint32 *)0x8F6248);
+	printf("[COOP] military crane collected model %d (collected mask now %x)\n", mi, *(uint32 *)EXE_AT(0x8F6248));
 }
 
 // ---- a chasing car's route (co-op's FIX_PATHFIND_BUG, CCarCtrl::PickNextNodeToChaseCar 0x41C480): the original searches its path to the
@@ -1032,7 +1039,7 @@ static void __cdecl PmUpdateHook(void)
 {
 	pmUpdate();
 	// 0x95CD6F CPacManPickups::bPMActive; 0x95CC7A CollectGameState
-	if(CCoop::IsHostLinked() && (*(bool *)0x95CD6F || *(bool *)0x95CC7A) && CCoop::SensorSwap(true)){
+	if(CCoop::IsHostLinked() && (*(bool *)EXE_AT(0x95CD6F) || *(bool *)EXE_AT(0x95CC7A)) && CCoop::SensorSwap(true)){
 		pmUpdate();
 		CCoop::SensorSwap(false);
 	}
@@ -1129,7 +1136,7 @@ static void __fastcall HeliControlHook(CVehicle *h, void *)
 	lx += (at.x - lx) * k;
 	ly += (at.y - ly) * k;
 	float d = (CVector2D(lx, ly) - CVector2D(pos)).Magnitude(), was = li;
-	bool noRain = (*(uint32 *)0x9415F0 & 8) != 0;	// CCullZones::PlayerNoRain (ATTRZONE_NORAIN)
+	bool noRain = (*(uint32 *)EXE_AT(0x9415F0) & 8) != 0;	// CCullZones::PlayerNoRain (ATTRZONE_NORAIN)
 	li = h->GetModelIndex() != 125 || noRain || d > 60.0f ? 0.0f : d < 40.0f ? 1.0f : 1.0f - (d - 40.0f) / 20.0f;	// MI_CHOPPER
 	if(was < 0.5f && li > 0.5f) printf("[COOP] mirror police heli lights its searchlight, %.0f m from its target\n", d);
 }
@@ -1275,11 +1282,11 @@ SharedWorldHooks(void)
 {
 	patch::Begin("adrenaline: the host sets the shared time scale");
 	// 0x4F11A7 in CPlayerPed::SetRealMoveAnim (0x4F0880)+0x927; 0x4F11ED in CPlayerPed::SetRealMoveAnim (0x4F0880)+0x96D
-	patch::CallAt(SITE_AdrOffEbp_call, AdrOffEbp, "\xC7\x05\x20\x2C\x8F\x00\x00\x00\x80\x3F", 10);
-	patch::CallAt(SITE_AdrOnEbp_call, AdrOnEbp, "\xC7\x05\x20\x2C\x8F\x00\xAB\xAA\xAA\x3E", 10);
+	patch::CallAt(SITE_AdrOffEbp_call, AdrOffEbp, EXE_PICK("\xC7\x05\x20\x2C\x8F\x00\x00\x00\x80\x3F", "\xC7\x05\xD4\x2C\x8F\x00\x00\x00\x80\x3F"), 10);
+	patch::CallAt(SITE_AdrOnEbp_call, AdrOnEbp, EXE_PICK("\xC7\x05\x20\x2C\x8F\x00\xAB\xAA\xAA\x3E", "\xC7\x05\xD4\x2C\x8F\x00\xAB\xAA\xAA\x3E"), 10);
 	// 0x4F374C in CPlayerPed::ClearAdrenaline (0x4F3730)+0x1C; 0x4EFC54 in CPlayerPed::SetInitialState (0x4EFC40)+0x14
-	patch::CallAt(SITE_AdrOffEcx_call, AdrOffEcx, "\xC7\x05\x20\x2C\x8F\x00\x00\x00\x80\x3F", 10);
-	patch::CallAt(SITE_AdrOffEbx_call, AdrOffEbx, "\xC7\x05\x20\x2C\x8F\x00\x00\x00\x80\x3F", 10);
+	patch::CallAt(SITE_AdrOffEcx_call, AdrOffEcx, EXE_PICK("\xC7\x05\x20\x2C\x8F\x00\x00\x00\x80\x3F", "\xC7\x05\xD4\x2C\x8F\x00\x00\x00\x80\x3F"), 10);
+	patch::CallAt(SITE_AdrOffEbx_call, AdrOffEbx, EXE_PICK("\xC7\x05\x20\x2C\x8F\x00\x00\x00\x80\x3F", "\xC7\x05\xD4\x2C\x8F\x00\x00\x00\x80\x3F"), 10);
 	patch::End();
 	patch::Begin("shared clock: traffic lights, trains, planes");
 	// 0x4557D0 CTrafficLights::LightForPeds; 0x455760 CTrafficLights::LightForCars1; 0x455790 CTrafficLights::LightForCars2
@@ -1354,11 +1361,11 @@ GuestVehicleHooks(void)
 	// 0x53F305 in 0x53F2F0+0x15 (an unnamed function a table points to); 0x53F319 call to CVehicle::DoFixedMachineGuns in 0x53F2F0+0x29 (an
 	// unnamed function a table points to)
 	patch::CallAt(SITE_BoatInputs_call, BoatInputs, "\x6A\x00\xFF\x57\x48", 5);
-	patch::CallAt(SITE_BoatGuns_call, BoatGuns, "\xE8\xE2\x4F\x02\x00", 5);
+	patch::CallAt(SITE_BoatGuns_call, BoatGuns, EXE_PICK("\xE8\xE2\x4F\x02\x00", "\xE8\xD2\x4E\x02\x00"), 5);
 	patch::End();
 	patch::Begin("abandoned boats keep going near either player");
 	// in CBoat::ProcessControl (0x53EF10)+0x4FA: call CPlayerInfo::GetPos
-	patch::CallAt(SITE_BoatParkStub_call, BoatParkStub, "\xE8\xD1\x1B\xF6\xFF", 5);
+	patch::CallAt(SITE_BoatParkStub_call, BoatParkStub, EXE_PICK("\xE8\xD1\x1B\xF6\xFF", "\xE8\x81\x1A\xF6\xFF"), 5);
 	patch::End();
 	patch::Begin("damaged boats burn near either camera");
 	// in CBoat::ProcessControl (0x53EF10)+0x74C: lea edi,[ebp+0x34]; mov ebx,0x6FAD2C
@@ -1408,7 +1415,9 @@ PoliceGarageHooks(void)
 	roadOrig = (RoadFn)patch::Hook(FN_CRoadBlocks_GenerateRoadBlocks, RoadHook, 10);
 	patch::Call(SITE_RoadCarAdd_call, RoadCarAdd);
 	// in CRoadBlocks::GenerateRoadBlockCopsForCar (0x4376A0)+0x150
-	patch::CallAt(SITE_RoadTarget_call, RoadTarget, "\x0F\xB6\x15\x61\xCD\x95\x00\x6B\xD2\x4F\x8B\x04\x95\xF0\x12\x94\x00", 17);
+	patch::CallAt(SITE_RoadTarget_call, RoadTarget,
+		EXE_PICK("\x0F\xB6\x15\x61\xCD\x95\x00\x6B\xD2\x4F\x8B\x04\x95\xF0\x12\x94\x00",
+			"\x0F\xB6\x15\x19\xCF\x95\x00\x6B\xD2\x4F\x8B\x04\x95\xA8\x14\x94\x00"), 17);
 	patch::End();
 	patch::Begin("police");	// cops after either player, arrests of the guest
 	clearPursuit = (CopFn)patch::Call(SITE_CopGone_call, CopGone);	// call to CCopPed::ClearPursuit in CCopPed::dtor (0x4C13E0)+0x9
@@ -1416,7 +1425,7 @@ PoliceGarageHooks(void)
 	manCops = (ManFn)patch::Call(SITE_ManCops_call, ManCops);
 	// 0x418390 call to FindPlayerCentreOfWorld in CCarCtrl::RemoveDistantCars (0x418320)+0x70; 0x418402 in CCarCtrl::RemoveDistantCars
 	// (0x418320)+0xE2
-	patch::CallAt(SITE_RoadCentreStub_call, RoadCentreStub, "\xE8\xDB\x8D\x08\x00", 5);
+	patch::CallAt(SITE_RoadCentreStub_call, RoadCentreStub, EXE_PICK("\xE8\xDB\x8D\x08\x00", "\xE8\xCB\x8E\x08\x00"), 5);
 	patch::CallAt(SITE_RoadTailStub_call, RoadTailStub, "\x81\x6C\x24\x04\xA8\x05\x00\x00", 8);
 	// 0x4C2B00 CCopPed::SetArrestPlayer; 0x4C2CA3 in CCopPed::ArrestPlayer (0x4C2C90)+0x13
 	arrestOrig = (ArrestFn)patch::Hook(FN_CCopPed_SetArrestPlayer, SetArrestHook, 8);

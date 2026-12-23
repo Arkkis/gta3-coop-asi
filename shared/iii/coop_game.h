@@ -141,11 +141,14 @@ static const int16 taxiShared[] = { 1452, 1455 };
 #define COOP_TAXI_DRAW 398	// the drawn destination number
 #define COOP_TAXI_FARE 1451	// the fare (ped handle)
 #define COOP_TAXI_FARES 1452	// the shift's fares
-// a side mission's number (7-14), 0: not one
+// the game runs its original main.scm. The mission numbers, the script globals ($N) and the script positions in the co-op code are that
+// script's: with another one (a total conversion) nothing may read or write by them
+bool GameScriptKnown(void);
+// a side mission's number (7-14), 0: not one (none is known in another main.scm)
 static inline int
 CoopSideNum(int n)
 {
-	return n >= 7 && n <= 14 ? n : 0;
+	return n >= 7 && n <= 14 && GameScriptKnown() ? n : 0;
 }
 #define COOP_EXIT_BUDGET 4000	// ms an exit or drag sequence this game's engine plays on a copy is left alone
 // made as a CHeli: Catalina's heli too (as a CAutomobile its suspension lines would go into the ped collision model both helis share, and

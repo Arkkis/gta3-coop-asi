@@ -43,7 +43,7 @@ What `SYNC-III.md` lists, checked on the plugin. Each item below "Verified" pass
 - The guest's timed car bomb
 - RC cars (an RC Bandit each)
 - Colours, variation parts of mirrored cars
-- Tank turret, fire truck cannon, police boat guns (their hits the guest's)
+- Tank turret, fire truck cannon, police boat guns (their hits the guest's); a passenger works the turret and the cannon
 - Radio station
 - Bomb shop bomb and detonator
 - A car a script moves, turns, freezes, blows up or makes bulletproof
@@ -57,7 +57,7 @@ What `SYNC-III.md` lists, checked on the plugin. Each item below "Verified" pass
 - Mirrored cars' lights, taxi light, reverse lights, burning, scorched, wrecked
 - Cars the guest's car rams, its own and the host's; street traffic it hits
 - Script objects (doors, the broken bridge): position, collision, visibility, flashing
-- Peds and cars the guest's game runs (handed over and back), with their state kept: wounded, fleeing, following, chatting
+- Peds and cars the guest's game runs (handed over and back), with their state kept: wounded, fleeing, following, chatting; one that walks up to drag the guest out can be run over
 - Dead peds stay dead
 - The guest's kills counted, across a relink and in a save
 - Passengers in cars (all seats), their talk
@@ -110,6 +110,7 @@ What `SYNC-III.md` lists, checked on the plugin. Each item below "Verified" pass
 - A mission's cleanup frees the guest too: police ignore, held controls
 
 ### Side jobs
+Only with the original `main.scm` (`GameScriptKnown`, `shared/iii/coop_game.cpp`); with another one the host alone starts them and they run as the host's.
 - Taxi: one taxi each, one shift total of fares and money
 - Paramedic: patients shared, one level and timer
 - Fire truck: one target fire; passenger cannon or the partner's own truck

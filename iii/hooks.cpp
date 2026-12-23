@@ -399,9 +399,19 @@ void GameReplayHooks(void);	// ui.cpp
 void GameMenuPageHooks(void);	// ui.cpp: the CO-OP menu page
 void GameSyncHooks(void);	// sync.cpp
 static bool __fastcall DriverLeansHook(CPed *p) { return p->IsPlayer() || CCoop::IsProxy(p); }
-// pad 0 as it was before AutoControlHook blanked it, while the blank stands: a passenger's drive-by inside the step reads it (DriveByHook)
+// pad 0 as it was before AutoControlHook blanked it, while the blank stands: a passenger's drive-by (DriveByHook) and car gun (RunGun, veh.cpp)
+// inside the step read it
 static CPad padKept;
 static bool padBlanked;
+// the real pad 0 back for a call inside the step, and the same call again to blank it after; nothing while no blank stands
+void
+SwapKeptPad(void)
+{
+	if(!padBlanked) return;
+	CPad *pad = CPad::GetPad(0), now = *pad;
+	*pad = padKept;
+	padKept = now;
+}
 static void __fastcall AutoControlHook(CVehicle *v)
 {
 	bool blank = CCoop::IsLinked() && v->GetStatus() == STATUS_PLAYER && !CCoop::LocalPlayerDrives(v);
@@ -500,7 +510,7 @@ static void __cdecl AiStep(CEntity *e)
 // named in the log, and no pose check for it (always on)
 {
 	int mi = e->GetModelIndex();
-	if(mi < 0 || mi >= 5500 || !((void **)0x83D408)[mi]){	// CModelInfo::ms_modelInfoPtrs
+	if(mi < 0 || mi >= 5500 || !((void **)EXE_AT(0x83D408))[mi]){	// CModelInfo::ms_modelInfoPtrs
 		static int said;
 		if(said++ < 5)
 			printf("[COOP] moving entity %p has model %d with no model info: type %d, vtable %08x, flags %08x %08x\n",
@@ -569,16 +579,16 @@ static int32 lawCarsHere, copsHere;
 static void LawCountsHere(bool peds)	// peds: the population's call (counts the cops only there; the car generator's calls every frame
 {					// took CopCount's one log line for the host's pass every time)
 	CPlayerPed *p = FindPlayerPed();
-	lawCarsHere = p && p->m_pWanted ? CCoop::LawCarCount(p->m_pWanted) : *(int32 *)0x8F1B38;	// CCarCtrl::NumLawEnforcerCars
+	lawCarsHere = p && p->m_pWanted ? CCoop::LawCarCount(p->m_pWanted) : *(int32 *)EXE_AT(0x8F1B38);	// CCarCtrl::NumLawEnforcerCars
 	// co-op asks above two stars only, where the exe reads it
 	if(peds)
-		copsHere = p && p->m_pWanted && *(int32 *)((uint8 *)p->m_pWanted + 0x18) > 2 ? CCoop::CopCount(p->m_pWanted) : *(int32 *)0x885AFC;
+		copsHere = p && p->m_pWanted && *(int32 *)((uint8 *)p->m_pWanted + 0x18) > 2 ? CCoop::CopCount(p->m_pWanted) : *(int32 *)EXE_AT(0x885AFC);
 }
 // FindPlayerCentreOfWorld(PlayerInFocus): the stand-in during the pass
 static CVector
 PassCentre(void)
 {
-	return *((CVector *(__cdecl *)(int))FN_FindPlayerCentreOfWorld)(*(uint8 *)0x95CD61);
+	return *((CVector *(__cdecl *)(int))FN_FindPlayerCentreOfWorld)(*(uint8 *)EXE_AT(0x95CD61));
 }
 // the exe's out-of-view removal distances (CPopulation::ManagePopulation 0x4F3FC9: (40 + 10) x 0.5, CCarCtrl::PossiblyRemoveVehicle 0x418504)
 #define COOP_PED_OUT_OF_VIEW_M 25.0f
@@ -601,7 +611,7 @@ AsiAddToPopulation(AddPopFn addPop, float a, float b, float c, float d)
 	}
 	CVector centre = PassCentre();
 	CPedPool *pool = CPools::GetPedPool();
-	int32 &total = *(int32 *)0x95CB50, mine = 0, kept = 0;	// CPopulation::ms_nTotalPeds
+	int32 &total = *(int32 *)EXE_AT(0x95CB50), mine = 0, kept = 0;	// CPopulation::ms_nTotalPeds
 	for(int i = pool->GetSize() - 1; i >= 0; i--){
 		CPed *p = pool->GetSlot(i);
 		if(!p || p->IsPlayer() || (p->GetPosition() - centre).MagnitudeSqr() >= 120.0f*120.0f) continue;
@@ -668,13 +678,13 @@ OneCarHook(void)
 		int32 level = *(int32 *)(w + 0x18);
 		// CTimer::m_snTimeInMilliseconds, CCarCtrl::LastTimeLawEnforcerCreated
 		// (the exe's own CTimer clock, compared in the exe's form: it starts at 0 each game, not a NowMs time)
-		uint32 now = *(uint32 *)0x885B48, last = *(uint32 *)0x8F5FF0;
+		uint32 now = *(uint32 *)EXE_AT(0x885B48), last = *(uint32 *)EXE_AT(0x8F5FF0);
 		copPasses = level > 1 && lawCarsHere < w[0x12] && w[0x10] < w[0x11]
 			&& (level > 3 || level > 2 && now > last + 5000 || now > last + 8000);
 	}
 	if(copPasses) maxCarsHere = cap + 6;
 	CVector centre = PassCentre();
-	int32 &total = *(int32 *)0x943118, mine = 0, kept = 0;	// CCarCtrl::NumRandomCars
+	int32 &total = *(int32 *)EXE_AT(0x943118), mine = 0, kept = 0;	// CCarCtrl::NumRandomCars
 	CVehiclePool *pool = CPools::GetVehiclePool();
 	for(int i = pool->GetSize() - 1; i >= 0; i--){
 		CVehicle *v = pool->GetSlot(i);
@@ -694,8 +704,8 @@ OneCarHook(void)
 // a police car among the random cars (GenerateOneRandomCar, LastTimeLawEnforcerCreated set at 0x417D26, car in ebx)
 static void __cdecl PoliceCarC(CVehicle *v) { CCoop::LawCarMade("police car", v); }
 static __declspec(naked) void PoliceCarStub(void) { __asm {
-	mov eax, dword ptr ds:[0x885B48]	// CTimer::m_snTimeInMilliseconds
-	mov dword ptr ds:[0x8F5FF0], eax	// CCarCtrl::LastTimeLawEnforcerCreated
+	mov eax, dword ptr ds:[ADDR_CTimer_m_snTimeInMilliseconds]	// CTimer::m_snTimeInMilliseconds
+	mov dword ptr ds:[ADDR_CCarCtrl_LastTimeLawEnforcerCreated], eax	// CCarCtrl::LastTimeLawEnforcerCreated
 	pushad
 	push ebx
 	call PoliceCarC
@@ -727,14 +737,9 @@ static void __fastcall DriveByHook(CVehicle *v)
 			v->pDriver = me;
 			v->pPassengers[0] = nil;
 		}
-		CPad *pad = CPad::GetPad(0), blanked;
-		bool unblank = seat >= 0 && padBlanked;
-		if(unblank){
-			blanked = *pad;
-			*pad = padKept;
-		}
+		if(seat >= 0) SwapKeptPad();
 		driveBy(v);
-		if(unblank) *pad = blanked;
+		if(seat >= 0) SwapKeptPad();
 		v->pDriver = driver;
 		v->pPassengers[0] = front;
 		left = wasLeft;
@@ -748,7 +753,7 @@ static void __fastcall DriveByHook(CVehicle *v)
 // nil once its pool of 256 is full (crash at 0x57C60A in a gunfight). Both functions are replaced whole.
 static void __fastcall OneShotCreate(void *, void *, uint16_t *o)
 {
-	void *am = (void *)0x880FC0;	// AudioManager
+	void *am = (void *)EXE_AT(0x880FC0);	// AudioManager
 	int e = ((int (__thiscall *)(void *, int, void *))FN_cAudioManager_CreateEntity)(am, 5, o);	// cAudioManager::CreateEntity, 5: a script object
 	// cAudioScriptObject::operator delete (sdk cAudioScriptObject.cpp:23)
 	if(e < 0){
@@ -1123,7 +1128,7 @@ PoliceWeatherHooks(void)
 	patch::Pointer(SITE_copsHere_pointer, ADDR_copsHere_orig, &copsHere);
 	patch::Pointer(SITE_lawCarsHere_pointer_4F4AB3, ADDR_lawCarsHere_orig, &lawCarsHere);
 	// in CCarCtrl::GenerateOneRandomCar (0x4165F0)+0x1736
-	patch::CallAt(SITE_PoliceCarStub_call, PoliceCarStub, "\xA1\x48\x5B\x88\x00\xA3\xF0\x5F\x8F\x00", 10);
+	patch::CallAt(SITE_PoliceCarStub_call, PoliceCarStub, EXE_PICK("\xA1\x48\x5B\x88\x00\xA3\xF0\x5F\x8F\x00", "\xA1\xF8\x5A\x88\x00\xA3\xA4\x60\x8F\x00"), 10);
 	patch::End();
 }
 

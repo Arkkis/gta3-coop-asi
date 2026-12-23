@@ -3,6 +3,7 @@ build/
 build-*/
 dist/
 gameasi/
+gameasi-exe11/
 gameasivc/
 
 # game files: never commit Rockstar's (exe, archives, scripts, models, saves)
