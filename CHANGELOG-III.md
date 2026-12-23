@@ -5,6 +5,9 @@ Changes not yet in a release wait under Unreleased.
 
 ## Unreleased
 
+## 0.21.0
+
+- Links with 0.20.0, but both players should update: some fixes work in the host's game, others in the friend's.
 - Experimental: co-op for the 1.1 exe, as its own download (`GTA3-exe1.1-Coop`, plugin `coop3-1.1.asi`), for total conversions built on it.
 - The game no longer freezes, and the link no longer drops, when Alt or F10 makes Windows look for a menu bar the game does not have.
 - The second player can run over an enemy who is walking up to drag them out of the car; the enemy walked through the car unharmed.
