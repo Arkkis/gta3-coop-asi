@@ -5,7 +5,7 @@
 name: build
 on:
   push:
-    paths: &code [iii/**, shared/**, core, VERSION, game.env, CHANGELOG-III.md, .github/workflows/build.yml]
+    paths: &code [iii/**, shared/**, core, VERSION, game.env, game-exe11.env, CHANGELOG-III.md, .github/workflows/build.yml]
   pull_request:
     paths: *code
   workflow_dispatch:
