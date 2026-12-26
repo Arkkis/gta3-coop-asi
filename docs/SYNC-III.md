@@ -100,6 +100,7 @@ What `SYNC-III.md` lists, checked on the plugin. Each item below "Verified" pass
 - Ammu-Nation: the guest can buy
 - The guest's own money, weapons, armour and stats, saved on its side when the host saves
 - A save point reached by the guest opens no save menu (the guest cannot save or load a game while linked)
+- The host's visit to a save point holds, fades and moves the camera of the host alone (`iii_save_host`)
 - Mission sounds, music, the mission-passed jingle, script radio channel, credits
 - Pager messages
 - Script particle effects, camera shake, controller rumble, on-screen pictures a mission draws

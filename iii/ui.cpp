@@ -73,7 +73,7 @@ static void __cdecl ReplayUpdateHook(void)
 	}
 	replayUpdate();
 }
-// The menu while linked (SwitchMenuOnAndOff, Game.cpp): the world goes on behind it -- the exe's user pause stopped the world
+// The menu while linked (SwitchMenuOnAndOff): the world goes on behind it -- the exe's user pause stopped the world
 // step, and with it every state packet the co-op frame sends after it: the other side timed the link out (guest_pause_newgame) -- and the keys
 // and mouse that work the menu are hidden from the world step, put back after CGame::Process (the menu's next "just pressed" needs them)
 static void (__cdecl *startUserPause)(void);

@@ -667,6 +667,40 @@ GameBodyPose(CEntity *e, CoopBodyPose *p)
 	FrameSpan(AsiAt<RwFrame *>(RpClumpGetFrame(clump), 0x98), p, 0);
 	return true;
 }
+// III loads collision an island at a time, not a place at a time, and linked every island's stays in memory (AllIslands, iii/coopframe.cpp):
+// the floors and walls at any place are there already
+void GameNeedCollision(const CVector &) {}
+// A cutscene actor's face is an object of its own (CCutsceneHead) on a frame of the actor's clump, skinned, its bones played from the
+// scene's .anm. Its hierarchy's frames hold each bone's turn in its parent's frame, new each step also off the screen; the jaw's parent is
+// the head. An actor without such a face (a street ped's model) has no jaw to read
+bool
+GameJaw(CEntity *e, CVector axes[2])
+{
+	enum { BONE_JAW = 2002 };	// "jawD" in every head model of the game
+	RpClump *body = e->m_rwObject && RwObjectGetType(e->m_rwObject) == rpCLUMP ? (RpClump*)e->m_rwObject : nil;
+	if(!body) return false;
+	for(uint32 i = 0; i < CCutsceneMgr::ms_numCutsceneObjs && i < ARRAY_SIZE(CCutsceneMgr::ms_pCutsceneObjects); i++){
+		CObject *o = CCutsceneMgr::ms_pCutsceneObjects[i];
+		if(!o || AsiAt<uintptr_t>(o, 0) != ADDR_CCutsceneHead_vtable || !o->m_rwObject) continue;
+		if(!AsiFrameUnder(RpClumpGetFrame(body), AsiAt<RwFrame *>(o, 0x198))) continue;	// m_pHeadNode
+		RpAtomic *face = GetFirstAtomic((RpClump*)o->m_rwObject);
+		// the hierarchy: 4 its bones' number, 0x30 the bones (16 bytes each, the id first), 0x3C a frame's size, 0x5C the frames of now (8 the turn)
+		uint8 *hier = face ? ((uint8 *(__cdecl *)(RpAtomic *))FN_RpSkinAtomicGetHAnimHierarchy)(face) : nil;
+		if(!hier) return false;
+		int32 n = AsiAt<int32>(hier, 4), size = AsiAt<int32>(hier, 0x3C);
+		uint8 *bones = AsiAt<uint8 *>(hier, 0x30);
+		for(int32 b = 0; bones && b < n; b++){
+			if(AsiAt<int32>(bones, b*16) != BONE_JAW) continue;
+			const float *q = (float *)(hier + 0x5C + b*size + 8);
+			float x = q[0], y = q[1], z = q[2], w = q[3];
+			axes[0] = CVector(1.0f - 2.0f*(y*y + z*z), 2.0f*(x*y + z*w), 2.0f*(x*z - y*w));
+			axes[1] = CVector(2.0f*(x*y - z*w), 1.0f - 2.0f*(x*x + z*z), 2.0f*(y*z + x*w));
+			return true;
+		}
+		return false;
+	}
+	return false;
+}
 void GameAddTrace(CVector src, CVector dst) { CBulletTraces::AddTrace(&src, &dst); }
 void GameReplayVehGun(CVehicle *v, int n) {}	// III has no gunship a player flies
 void GameReplayVehRockets(CVehicle *v, int n) {}

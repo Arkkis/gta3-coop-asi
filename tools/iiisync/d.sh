@@ -1,7 +1,7 @@
 # GTA III sync gaps, peds and world, pickups, property: scenarios for tools/asi-scn.sh
 # (sourced after tools/scenarios.sh: IIIONLY and the RUN/EXPECT/REJECT helpers come from there and asi-scn.sh)
 
-scn_follower_nearer_iii(){ IIIONLY || return 0	# III's follower_nearer: a ped in the host's group follows the nearer player (CCoop::FollowNearerPlayer before UpdateFromLeader, PedAI.cpp): the host goes 95 m off, the guest stands by her; then the host comes back and the guest goes
+scn_follower_nearer_iii(){ IIIONLY || return 0	# III's follower_nearer: a ped in the host's group follows the nearer player (CCoop::FollowNearerPlayer before UpdateFromLeader): the host goes 95 m off, the guest stands by her; then the host comes back and the guest goes
 	RUN -t 60 -d "host:group: ped [0-9]+ \\(model 9\\) now follows the host" -h "COOP_GOTO=flat COOP_STEPS=+2000:spawnped:9;~1000:leader:m=9;~3000:tp:1394,-826,11.5;~8000:tp:1306,-881,-100" -g "COOP_NOFOLLOW=1 COOP_GOTO=flat,6,-3 COOP_STEPS=+18000:tp:1394,-826,11.5"
 	EXPECT host "test: step leader: ped [0-9]+ follows the host"
 	EXPECT host "group: ped [0-9]+ \\(model 9\\) now follows the guest's stand-in"

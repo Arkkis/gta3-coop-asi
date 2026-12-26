@@ -281,12 +281,18 @@ GameScriptCommand(CRunningScript *s, int8 (*run)(CRunningScript *))
 			s->m_nIp = ip;
 			return 0;
 		}
-		if(!(hostSide = CCoop::HostSideCommand())) CCoop::scriptHoldsPlayer = P[1] == 0;
+		if(!(hostSide = CCoop::HostSideCommand() || CCoop::HostAloneCommand())) CCoop::scriptHoldsPlayer = P[1] == 0;
 		break;
 	case OP_DO_FADE:
-		if(!CCoop::GuestOwnsCamera()) return run(s);
+		if(!CCoop::GuestOwnsCamera()){
+			if(CCoop::HostAloneCommand()) CCoop::HostOwnFade();
+			return run(s);
+		}
 		s->m_nIp = ip;
 		return 0;
+	case OP_ADD_PAGER_MESSAGE:
+		skip = CCoop::GuestTaxiCommand();
+		break;
 	case OP_POINT_CAMERA_AT_PLAYER: case OP_POINT_CAMERA_AT_CAR: case OP_POINT_CAMERA_AT_CHAR: case OP_RESTORE_CAMERA:
 	case OP_SET_FIXED_CAMERA_POSITION:
 	case OP_POINT_CAMERA_AT_POINT: case OP_SWITCH_WIDESCREEN: case OP_RESTORE_CAMERA_JUMPCUT:
@@ -308,7 +314,7 @@ GameScriptCommand(CRunningScript *s, int8 (*run)(CRunningScript *))
 	case OP_LOAD_SPECIAL_CHARACTER: case OP_LOAD_SPECIAL_MODEL: case OP_LOAD_SPRITE: case OP_LOAD_MISSION_AUDIO:
 		for(char *p = name; *p; p++) *p = tolower(*p);
 		break;
-	case OP_IS_PLAYER_PLAYING:	// in a side job both players (Script3.cpp: a failure fails both)
+	case OP_IS_PLAYER_PLAYING:	// in a side job both players (a failure fails both)
 		if(P[0] == 0){
 			extra = CCoop::ScriptPlayerPlaying(CWorld::Players[0].m_WBState == WBSTATE_PLAYING);
 			replace = true;
@@ -329,7 +335,7 @@ GameScriptCommand(CRunningScript *s, int8 (*run)(CRunningScript *))
 		replace = true;
 		break;
 	}
-	// the guest's call counts (Script6.cpp)
+	// the guest's call counts
 	case OP_IS_PLAYER_LIFTING_A_PHONE:
 		extra = P[0] == 0 && CoopGuestOnPhone();
 		break;
@@ -476,11 +482,11 @@ GameScriptCommand(CRunningScript *s, int8 (*run)(CRunningScript *))
 		s->m_nIp = ip;
 		return 0;
 	}
-	// the script's end of the RC cars: the guest's goes too (Script6.cpp)
+	// the script's end of the RC cars: the guest's goes too
 	case OP_BLOW_UP_RC_BUGGY:
 		CCoop::RcTake(true);
 		break;
-	// always on (Script3.cpp; before the handler: its count to come)
+	// always on (before the handler: its count to come)
 	case OP_REGISTER_UNIQUE_JUMP_FOUND:
 		printf("[COOP] unique jump found: %d of %d\n", CStats::NumberOfUniqueJumpsFound + 1, CStats::TotalNumberOfUniqueJumps);
 		break;
@@ -592,7 +598,7 @@ GameScriptCommand(CRunningScript *s, int8 (*run)(CRunningScript *))
 	case OP_SET_MISSION_AUDIO_POSITION:
 		CCoop::CutEvent(CUT_MISSION_AUDIO_POSITION, 0, 0, 0, V(0));
 		break;
-	// a contact's start is both players' scene (Script6.cpp)
+	// a contact's start is both players' scene
 	case OP_MAKE_PLAYER_SAFE_FOR_CUTSCENE:
 		CCoop::CutEvent(CUT_SAFE_FOR_CUTSCENE);
 		CCoop::MissionStartCommitted(s);
@@ -647,7 +653,9 @@ GameScriptCommand(CRunningScript *s, int8 (*run)(CRunningScript *))
 			bool g = FindPlayerPed() == CCoop::GuestStandIn();
 			CCoop::guestLocateScript = g ? (void *)s : nil;
 			s->m_coop.guestLocate = g;
+			CCoop::SavePointCheck(s, !g);
 		}
+		else CCoop::SavePointCheck(s, false);
 		break;
 	case OP_SET_INTERPOLATION_PARAMETERS: {
 		CVector v(F(0), 50.0f - F(0), 0.0f);
@@ -920,7 +928,7 @@ static __declspec(naked) void DeadStub(void) { __asm { call dword ptr [deadOrig]
 	add esp, 4
 done:	ret } }
 
-// CRunningScript::Init: the co-op state of a script slot starts empty (Script.cpp; the side table outlives the slot's last script)
+// CRunningScript::Init: the co-op state of a script slot starts empty (the side table outlives the slot's last script)
 typedef void (__thiscall *InitFn)(CRunningScript *);
 static InitFn scriptInit;
 static void __fastcall

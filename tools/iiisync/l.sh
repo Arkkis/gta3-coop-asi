@@ -17,7 +17,7 @@ scn_iii_car_pose_guest(){ IIIONLY || return 0	# SET_CAR_HEADING and a short SET_
 
 scn_iii_explode_car_guest(){ IIIONLY || return 0	# EXPLODE_CAR on the car the guest drives: the guest's own copy blows up too (it died in a whole car before)
 	RUN -t 50 -d "guest:the host's script blew up my car [0-9]+ \\(wrecked" -h "COOP_GOTO=runway COOP_SPAWNCAR=+500 COOP_SPAWNHEADING=270 COOP_STEPS=+7000:explodecar:wait" -g "COOP_GOTO=runway,0,7 COOP_ENTERCAR=+3500"
-	EXPECT host "script blows up car [0-9]+, which the guest drives: the guest's own copy too"
+	EXPECT host "car [0-9]+, which the guest drives, blows up here: the guest's own copy too"
 	EXPECT guest "the host's script blew up my car [0-9]+ \\(wrecked 1\\)"
 }
 

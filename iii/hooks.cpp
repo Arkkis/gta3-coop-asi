@@ -122,7 +122,7 @@ VehProof(CVehicle *v, int w)	// the original's own proof rules, needed before Gu
 static void __fastcall
 VehDamageHook(CVehicle *v, void *, CEntity *by, int weapon, float damage)
 {
-	if(!by) by = CCoop::FixedGunShooter();	// a boat gun's round (Weapon.cpp)
+	if(!by) by = CCoop::FixedGunShooter();	// a boat gun's round
 	if(CCoop::IsAvatarHarmless(by) || (CCoop::IsProxy(by) && v == FindPlayerVehicle())) return;
 	if(CCoop::OnDamage(v, by, weapon, damage, 0)) return;
 	if(!v->bCanBeDamaged) return;
@@ -930,7 +930,7 @@ static void __cdecl TraceHook(float x, float y, uint32 size, uint8 r, uint8 g, u
 {
 	if(TheCamera.m_WideScreenOn || !CCoop::RadarTrace(x, y, r, g, b)) traceOrig(x, y, size, r, g, b, a);
 }
-// on the guest a coordinate blip standing in for a car, ped or object the host marked with no copy here keeps its arrow (Radar.cpp)
+// on the guest a coordinate blip standing in for a car, ped or object the host marked with no copy here keeps its arrow
 static void __cdecl Draw3dHook(void)
 {
 	HideBlips();
@@ -1108,7 +1108,7 @@ PoliceWeatherHooks(void)
 {
 	patch::Begin("police helis");
 	patch::Call(SITE_HelisNeeded_call_549A18, HelisNeeded);	// UpdateHelis: FindPlayerPed()->m_pWanted->NumOfHelisRequired()
-	patch::Call(SITE_HelisNeeded_call_40AFA8, HelisNeeded);	// CStreaming::StreamCopModels: the heli model loaded for either player's stars (Streaming.cpp)
+	patch::Call(SITE_HelisNeeded_call_40AFA8, HelisNeeded);	// CStreaming::StreamCopModels: the heli model loaded for either player's stars
 	// GenerateHeli: where it is sent
 	patch::Call(SITE_HeliCoors_call_54A6B9, HeliCoors);
 	patch::Call(SITE_HeliCoors_call_54A75C, HeliCoors);

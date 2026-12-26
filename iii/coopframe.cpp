@@ -82,7 +82,7 @@ GameCoopBefore(void)
 	CCoop::ApplyFrameCap(CMenuManager::m_PrefsFrameLimiter);
 }
 void GameCoopAfter(void) { CCoop::PostWorld(); }
-// CGame::ShutDownForRestart (0x48C6B0) before the world is cleared: the stand-in goes with the old world (Game.cpp). Done later (from
+// CGame::ShutDownForRestart (0x48C6B0) before the world is cleared: the stand-in goes with the old world. Done later (from
 // Init, after the load) it deleted the slot the loaded game's player had taken in the ped pool: that player's ped was gone and the first
 // script check of it read nil (host crash 0x446AB2, a save loaded after a mission). On the first call of the function (0x48C6B2).
 static void (__cdecl *restartFirstOrig)(void);
@@ -111,7 +111,7 @@ TimerBeat(void)
 	timerUpdate();
 }
 
-// The calls of CGame::Process (1.0) co-op guards (Game.cpp): the guest runs no scripts, street life, traffic, helis or
+// The calls of CGame::Process (1.0) co-op guards: the guest runs no scripts, street life, traffic, helis or
 // cranes of its own, a quiet test run no street life, and the host runs a second pass around a far guest.
 typedef void (__cdecl *Fn)(void);
 

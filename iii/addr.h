@@ -187,6 +187,8 @@ constexpr uintptr_t FN_cMusicManager_UsesPoliceRadio = EXE_AT(0x57E6A0);
 constexpr uintptr_t FN_C_PcSave_SaveSlot = EXE_AT(0x591EC0);
 constexpr uintptr_t FN_unnamed_593170 = EXE_AT(0x593170);	// hooked at its entry by ReplayUpdateHook
 constexpr uintptr_t FN_RwEngineGetNumVideoModes = EXE_AT(0x5A0ED0);	// plugin-sdk RenderWare.cpp
+// (atomic): CCutsceneHead's PlayAnimation, ProcessControl and Render take the face's from it
+constexpr uintptr_t FN_RpSkinAtomicGetHAnimHierarchy = EXE_AT(0x5B1070);
 
 // Globals and data
 constexpr uintptr_t ADDR_image_base = 0x400000;	// the 1.0 exe image base
@@ -204,6 +206,7 @@ constexpr uintptr_t ADDR_CCamera_m_bUseMouse3rdPerson = EXE_AT(0x5F03D8);
 constexpr uintptr_t ADDR_CFileMgr_ms_rootDirName = EXE_AT(0x5F18F8);
 constexpr uintptr_t ADDR_MI_GLASS1_ids = EXE_AT(0x5F5ADC);	// MI_GLASS1..8: int16s 4 bytes apart in the exe (it compares words)
 constexpr uintptr_t ADDR_CTimer_m_snTimeInMillisecondsPauseMode = EXE_AT(0x5F7614);
+constexpr uintptr_t ADDR_CCutsceneHead_vtable = EXE_AT(0x5F7C08);	// stored by CCutsceneHead's constructor (0x4BA5E0)
 constexpr uintptr_t ADDR_CDummyObject_vtable = EXE_AT(0x5F7CEC);	// the vtable a live CDummyObject carries
 constexpr uintptr_t ADDR_CPopulation_MaxNumberOfPedsInUse = EXE_AT(0x5FA574);
 // data, used by CPlane::TestRocketCollision (the squared reach it compares with)

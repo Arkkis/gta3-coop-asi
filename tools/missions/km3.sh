@@ -9,7 +9,7 @@
 # The guest variant: the guest drives the Yardie car (the host warps it, tpguest; the ped boards the guest's car, ~5 s wait before the 2nd warp or the
 # group loses him: HEY7) and honks; the guest does the kills, the car kills and the pickup, and stops at the end marker.
 # CO-OP BUG, so scn_mission_km3_guest FAILS (stuck at WAIT 2793): the guest's honk in a Yardie car never reaches the host. The Yardie has no horn
-# (Automobile.cpp:1033 `GetModelIndex() != MI_YARDIE`: m_nCarHornTimer stays 0), the state packet's COOP_ACT_HORN is built from that timer
+# (CAutomobile::ProcessControl skips MODEL_YARDIE at 0x534180: m_nCarHornTimer stays 0), the state packet's COOP_ACT_HORN is built from that timer
 # (coop_net.cpp:590) and CCoop::GuestHonking (coop_avatar.cpp:1931, IS_PLAYER_PRESSING_HORN) reads it: the horn button itself is never sent.
 # (The host honking does not help: IS_PLAYER_PRESSING_HORN wants the host's ped PED_DRIVING.) With the horn done by the host driving the first half and
 # the guest doing the kills/pickup/end (checked by hand with a temporary scenario) the rest passes, but the host must walk away from the Yardie ped

@@ -3,7 +3,7 @@
 # 1381,-382, a driver of model 49 inside, loop WAIT 938 until "the player is in model 113"). The script arms the van with a remote bomb
 # (ARM_CAR_WITH_BOMB 3), gives the detonator and sets it the current weapon (SET_CURRENT_PLAYER_WEAPON 12), then (loop WAIT 1060) needs the
 # van stopped inside 1210.38..1215.88 x -1128.69..-1123.25 x 11.19..14.19 with the player in it AND its jingle on (IS_ICECREAM_JINGLE_ON =
-# m_bSirenOrAlarm, which a horn press toggles on Mr. Whoopee: the history of the horn pad is what Automobile.cpp reads, so the `horn` step
+# m_bSirenOrAlarm, which a horn press toggles on Mr. Whoopee: the history of the horn pad is what CAutomobile reads, so the `horn` step
 # fills it too). Then four thugs (model 10, $2393-$2396) appear at 1190-1197,-1141 and walk to the van (about 26 s after the van stops they
 # stand round it); the player gets out and detonates (the `detonate` step: aim held, fire, with the detonator in hand): the thugs near the
 # van die, the mission waits (loop 1826) for all four, and passes when each has died (one usually runs off hurt: `kill` finishes it).

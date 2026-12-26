@@ -105,7 +105,7 @@ typedef CPool<CTreadable> CTreadablePool;
 #define MAX_PARTICLEOBJECTS (100)
 #define rpCLUMP 2
 // CPed::m_pWeaponModel: the original's CPed has no weapon atomic (VC's), only the in-hand weapon's model id, -1 with none
-// (CPed::AddWeaponModel sets it, RemoveWeaponModel puts -1 back: re3 Ped.cpp). The shared files test VC's pointer for nil.
+// (CPed::AddWeaponModel sets it at 0x4CF938, RemoveWeaponModel puts -1 back at 0x4CF99C). The shared files test VC's pointer for nil.
 struct AsiWepModel {
 	int32_t id;
 	explicit operator bool() const { return id >= 0; }
@@ -124,7 +124,7 @@ struct AsiWepModel {
 #define ASI_MEMBERS_CVehicle ASI_POOLED(FN_CVehicle_operator_new)
 #define ASI_MEMBERS_CObject ASI_POOLED(FN_CObject_operator_new)
 #define ASI_MEMBERS_CCamera static inline bool bFreeCam = false;	// co-op's FREE_CAM: the original has no free camera
-// co-op's GTA_PS2_STUFF controller cheats (missing.cpp): the PC original reads keyboard cheats only
+// co-op's controller cheats (missing.cpp): the PC original reads keyboard cheats only
 #define ASI_MEMBERS_CPad void AddToCheatString(char c);
 #define ASI_MEMBERS_CMenuManager enum { ISLAND_LOADING_LOW, ISLAND_LOADING_MEDIUM, ISLAND_LOADING_HIGH }; \
 	static inline int8 m_PrefsIslandLoading = ISLAND_LOADING_LOW;

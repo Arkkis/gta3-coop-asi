@@ -1,5 +1,5 @@
 # GTA III sync gaps: the guest's bullet on a mission object, the blow-up-cars cheat, lightning and a corpse that stands up: scenarios to merge into tools/scenarios.sh
-scn_iii_guest_shoots_object(){ IIIONLY || return 0	# the guest's bullet on a mirrored mission object reaches the host (III's Weapon.cpp had no CCoop::GuestShotObject): the host's bullet would push it, so the host's copy is pushed (or named as rooted)
+scn_iii_guest_shoots_object(){ IIIONLY || return 0	# the guest's bullet on a mirrored mission object reaches the host (III's shots had no CCoop::GuestShotObject): the host's bullet would push it, so the host's copy is pushed (or named as rooted)
 	RUN -t 40 -d "host:the guest shot mission object [0-9]+" -h "COOP_TESTSWING=+2000 COOP_SWINGSTEPS=0 COOP_SWINGOBJS=8" -g "COOP_STEPS=+9000:shootobj"
 	EXPECT host "test: 8 swing objects made"
 	EXPECT guest "I shot mirror object [0-9]+ \\(model [0-9]+\\)"

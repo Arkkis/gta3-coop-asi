@@ -33,7 +33,7 @@ scn_iii_cross_script_guest(){ IIIONLY || return 0	# a real script's IS_BUTTON_PR
 	EXPECT host "script [A-Za-z]+: its cross check passed by the guest's cross"
 }
 
-scn_iii_ram_mission_car_no_stuck(){	# the guest's car shoves a mission car (refused to the guest: pushed on the host from the guest's physics): the host's copy of the guest's car overlaps the host's car for a moment and is never treated as the host's stuck player car (STUCK: Final Step damped it every frame, World.cpp)
+scn_iii_ram_mission_car_no_stuck(){	# the guest's car shoves a mission car (refused to the guest: pushed on the host from the guest's physics): the host's copy of the guest's car overlaps the host's car for a moment and is never treated as the host's stuck player car (STUCK: Final Step damped it every frame)
 	RUN -t 50 -d "guest:ram: .*speed [0-9.]+ health [0-8][0-9]{2};guest:ram#200" -h "COOP_GOTO=runway,0,30 COOP_SPAWNCAR=+500 COOP_SPAWNAT=-1373,-985,11 COOP_SPAWNHEADING=270 COOP_SPAWNAT2=-1328,-985,11,270 COOP_RAMLOG=1" -g "COOP_GOTO=runway,0,7 COOP_ENTERCAR=+3500 COOP_DRIVE=1 COOP_DRIVESTEER=0 COOP_DRIVEFROM=+8000 COOP_RAMLOG=1 COOP_AUDIT=1"
 	EXPECT guest "ram: my car"
 	EXPECT host "the guest's car hit it"

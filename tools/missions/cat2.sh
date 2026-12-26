@@ -8,8 +8,8 @@
 # the cross button skips (`cross:3000` after 45 s) and the script ends: REGISTER_MISSION_PASSED. The steps tp through the zones in one go (each loop only needs the player there once; the heli is far behind
 # at the shot, 640 m from the player).
 # The guest variant CRASHES THE GUEST (co-op bug, see the report): the host's Catalina heli (model 147 "escape") is mirrored by MakeVehicle (coop_mirror.cpp:41-45: boats CBoat, MI_CHOPPER CHeli, everything
-# else `new CAutomobile`), whose constructor's SetupSuspensionLines writes four suspension lines into the model's collision model: MI_ESCAPE's and MI_CHOPPER's is the shared CTempColModels::ms_colModelPed1 (Heli.cpp:789),
-# which is every ped's collision model: afterwards numLines is 4 and the next ped collision calls CCollision::ProcessLineBox with the nil line distances CPed::ProcessEntityCollision passes (Ped.cpp:3277):
+# else `new CAutomobile`), whose constructor's SetupSuspensionLines writes four suspension lines into the model's collision model: MI_ESCAPE's and MI_CHOPPER's is the shared CTempColModels::ms_colModelPed1,
+# which is every ped's collision model: afterwards numLines is 4 and the next ped collision calls CCollision::ProcessLineBox with the nil line distances CPed::ProcessEntityCollision passes:
 # signal 11, log line `mirror escape variation -1 -1 (host -1 -1)` just before it. The host-played run has no mirror (the guest stays 640 m away).
 scn_mission_cat2(){ mission_run CAT2 450 "COOP_STEPS=+1000:launch:79;@1934:tp:-470,300,-100;@2259:tp:-1000,300,-100;@2600:tp:-1000,430,-100;@3457:tp:-1165,405,25;@4313:shoot:heli;@4825:tp:-1196,341,31;@7180:say:credits;~45000:cross:3000"; }
 scn_mission_cat2_guest(){	# the guest does the whole run: out of the first area, into the dam zones, Catalina's heli shot down by its rocket blast, Maria, the credits skipped with its cross button

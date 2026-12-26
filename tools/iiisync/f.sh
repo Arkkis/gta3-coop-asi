@@ -20,7 +20,7 @@ scn_alarm_guest(){ IIIONLY || return 0	# the guest gets into a parked car with a
 	EXPECT host "the guest set off the alarm of vehicle"
 	EXPECT guest "the alarm of [0-9]+ rings"
 }
-scn_replay_linked(){ IIIONLY || return 0	# F1 while linked starts no replay (Replay.cpp)
+scn_replay_linked(){ IIIONLY || return 0	# F1 while linked starts no replay
 	RUN -t 25 -d "host:replay key ignored" -h "COOP_STEPS=+3000:fkey:1"
 	EXPECT host "replay key ignored: linked"
 }

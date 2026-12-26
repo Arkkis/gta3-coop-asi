@@ -517,7 +517,7 @@ static void __fastcall GarageUpd(CGarage *g, void *)
 	garUpdate(g);
 	// GARAGE_COLLECTCARS_1..3, GS_CLOSING -> GS_FULLYCLOSED with its car
 	if(g->m_eGarageType >= 8 && g->m_eGarageType <= 10 && was == 2 && g->m_eGarageState == 0 && model >= 0)
-		printf("[COOP] import garage type %d took model %d\n", g->m_eGarageType, model);	// always on (Garages.cpp)
+		printf("[COOP] import garage type %d took model %d\n", g->m_eGarageType, model);	// always on
 	// co-op: the check in the update was the guest's; the host's own player gets its own too
 	if(forGuest){
 		CCoop::GarageEnd();
@@ -802,7 +802,7 @@ static void __cdecl RcTakeHook(void)
 	if(CCoop::IsGuest()) v->bRemoveFromWorld = false;
 }
 
-// --- shared cheats (Pad.cpp): a cheat either player types on the keyboard runs in both games (CCoop::CheatTyped sends what was typed,
+// --- shared cheats: a cheat either player types on the keyboard runs in both games (CCoop::CheatTyped sends what was typed,
 // CPad::CoopReplayCheat runs it here). A look is the typer's own, the money cheat pays the one wallet once, the tank is the host's, made
 // beside whoever typed it, and the host's blow-up-cars spares what the guest's game simulates. CPad::AddToPCCheatString 0x492450,
 // KeyBoardCheatString 0x885B90 (20, newest first; the exe blanks nothing on a match: the hook compares the list itself)
@@ -880,7 +880,7 @@ static __declspec(naked) void BlowUpStub(void) { __asm {	// at 0x49108F `mov edi
 	call dword ptr [edi+0x74]
 spared:	ret } }
 
-// ---- the shared clock (CCoop::SyncedMs in TrafficLights.cpp, Train.cpp, Plane.cpp): both games show the same light phase, the
+// ---- the shared clock (CCoop::SyncedMs for the traffic lights, trains and planes): both games show the same light phase, the
 // same trains and the same Cesnas. Own bodies of the three light functions; the train and plane updates run with the game's clock set
 // to the shared one for the length of the call (they read it at several places, and write back what they read)
 // PED_LIGHTS_DONT_WALK, _WALK, _WALK_BLINK
@@ -934,7 +934,7 @@ TrainsHook(void)
 }
 static void __cdecl PlanesHook(void) { SharedClock(planesOrig); }
 
-// ---- the adrenaline pill (GameAdrenalineTimeScale in PlayerPed.cpp): linked, the host alone sets the shared world's time
+// ---- the adrenaline pill (GameAdrenalineTimeScale): linked, the host alone sets the shared world's time
 // scale; the guest's pill tells the host. The exe writes CTimer::ms_fTimeScale with a 10-byte mov at four places: each calls here
 // instead (flags and registers kept: a compare before the mov is tested after it)
 static void __cdecl
@@ -1064,7 +1064,7 @@ static void __cdecl PmResetHook(void)
 	}
 }
 
-// ---- mines (Pickups.cpp): on the guest a mine its copy of a car touches does not explode; the host's does and its blast comes over
+// ---- mines: on the guest a mine its copy of a car touches does not explode; the host's does and its blast comes over
 // (two explosions otherwise). CPickup::Update tests its explode flag at 0x4309D1 (cmp byte [esp+0Ch], 0; the pickup in esi)
 static bool __cdecl MineGuest(char *pickup)
 {
@@ -1154,7 +1154,7 @@ static bool __fastcall SwatNeed(void *w, void *) { return LawAlso(FN_CWanted_Are
 static bool __fastcall FbiNeed(void *w, void *) { return LawAlso(FN_CWanted_AreFbiRequired, w); }	// CWanted::AreFbiRequired
 static bool __fastcall ArmyNeed(void *w, void *) { return LawAlso(FN_CWanted_AreArmyRequired, w); }	// CWanted::AreArmyRequired
 
-// ---- running over and stepping away (KillPedWithCar, Ped.cpp SetEvasiveStep/Dive): a copy of a host ped the guest's car
+// ---- running over and stepping away (KillPedWithCar, SetEvasiveStep/Dive): a copy of a host ped the guest's car
 // hits sends the hit (the host runs the ped over) and takes no knock-back here; a ped the guest owns is run over here and logged; the other
 // player's avatar and the host's copies never step or dive away on their own
 typedef void (__thiscall *KillCarFn)(CPed *, CVehicle *, float);
@@ -1465,7 +1465,7 @@ GameVehHooks(void)
 	PoliceGarageHooks();
 }
 
-// CGarage::UpdateCamera (Garages.cpp): the exe has this part in line in CGarage::Update, which the guest does not run;
+// CGarage::UpdateCamera: the exe has this part in line in CGarage::Update, which the guest does not run;
 // GameGarageCameras calls it on the guest so its camera stays outside a garage it stands or drives in, as for a solo player
 void
 CGarage::UpdateCamera(void)

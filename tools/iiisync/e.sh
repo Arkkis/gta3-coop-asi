@@ -55,7 +55,7 @@ scn_iii_rocket_guest(){	# the guest fires a rocket through the engine's AddProje
 	REJECT guest "explosion type [0-9]+ shown at"
 }
 
-scn_iii_molotov_guest(){	# the guest throws a molotov: the host's copy of its explosion starts the ground fire there (Explosion.cpp's EXPLOSION_MOLOTOV), seen by the host 3 s later
+scn_iii_molotov_guest(){	# the guest throws a molotov: the host's copy of its explosion starts the ground fire there (EXPLOSION_MOLOTOV), seen by the host 3 s later
 	RUN -t 40 -d "host:test: step fires" -h "COOP_STEPS=+5000:fires" -g "COOP_STEPS=+1500:throw:molotov"
 	EXPECT guest "test: step throw: guest molotov launched"
 	EXPECT host "guest's explosion type 1"

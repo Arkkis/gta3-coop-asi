@@ -33,7 +33,7 @@ static void
 Step_plane(CPed *me, const char *verb, char *args)
 {
 	if(isHost){
-		// Plane.cpp: the drop-off Cessna flies for 521 s from this moment
+		// the drop-off Cessna flies for 521 s from this moment
 		DropOffCesnaMissionStartTime -= atoi(args);
 		printf("[COOP] test: step plane: the drop-off plane is %d ms further along its flight\n", atoi(args));
 	}
@@ -571,7 +571,7 @@ GameTestWatch(void)
 	if(fpOn){
 		uint32 now = NowMs();
 		if(!fpOffSince && TheCamera.m_bLookingAtPlayer && (int32)(now - fpUntil) < 0){
-			// the free camera has no first person either (Camera.cpp)
+			// the free camera has no first person either
 			CCamera::m_bUseMouse3rdPerson = false;
 			CCamera::bFreeCam = false;
 			TheCamera.m_bFirstPersonBeingUsed = true;
