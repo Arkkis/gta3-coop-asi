@@ -816,6 +816,7 @@ typedef void (__thiscall *CheatFn)(void *, char);
 static CheatFn pcCheat;
 static void __fastcall PcCheatHook(void *pad, void *, char c)
 {
+	if(CCoop::NameTyping()) return;	// a player name with a cheat in it is no cheat
 	char *kb = (char *)EXE_AT(0x885B90);	// CPad::KeyBoardCheatString
 	char typed[30];
 	memset(typed, 0, sizeof(typed));
