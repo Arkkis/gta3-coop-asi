@@ -16,6 +16,8 @@ What `SYNC-III.md` lists, checked on the plugin. Each item below "Verified" pass
 - The pause menu while linked: the world goes on behind it for both
 
 ### Players
+- The tag over the other player: name, armour, health and the weapon's icon, drawn on foot and over a car, hidden behind a building; the PLAYER TAG switch of each player (on by default) hides it and holds after a restart. The numbers go in the vitals block, the name in the name block (core `docs/WIRE.md`) (pair runs looked at, 2026-12-27)
+- PLAYER NAME on the CO-OP page, in the main and pause menus: typed into the row, Enter saves it, Esc keeps the old one; the other game's tag shows it, also after a restart; an empty one is PLAYER 1 or PLAYER 2; a cheat typed as a name (GUNSGUNSGUNS) does nothing (pair runs looked at, 2026-12-27)
 - The other player on the radar: an arrow turned the way it faces
 - A mission hiding the player for a cutscene: shown again for both when the scene shows it
 - Cutscenes: only the host skips them
@@ -127,7 +129,6 @@ Only with the original `main.scm` (`GameScriptKnown`, `shared/iii/coop_game.cpp`
 - Shared frame rate 60 (`framerate_lock_60`: 9-38 fps under Wine, the test machine's limit, not the plugin's)
 
 ## Not verified: no scenario on the plugin
-- The tag over the other player: name, armour, health and the weapon's icon (each player's own PLAYER TAG switch, on by default); the numbers go in the vitals block, the name in the name block (core `docs/WIRE.md`). Built, not yet seen in a running game
 - Boats near the guest and far from the host: an empty one keeps moving, a damaged one burns and blows up
 - Cars and people near either player are not removed while out of view (a sharp turn made them vanish around the guest); the street counts stay at the game's own level (`pop_*` pass, none checks the removal itself)
 - Smoke, effects, loose objects pushed by shots
