@@ -45,6 +45,7 @@ void GameCoopHooks(void);
 // hooks.cpp
 void GameCoreEngineHooks(void);
 void GameStartupEngineHooks(void);
+void GameReadWaitHooks(void);	// fixes.cpp
 void GameOptionalEngineHooks(void);
 void GameCoreVehHooks(void);	// veh.cpp
 void GameUiHooks(void);	// ui.cpp
@@ -141,5 +142,6 @@ GameHooks(int build)
 		patch::End();
 	}
 	GameStartupEngineHooks();
+	GameReadWaitHooks();
 	return true;
 }

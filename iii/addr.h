@@ -22,6 +22,8 @@ constexpr uintptr_t FN_GetModelFromName = EXE_AT(0x4010D0);
 constexpr uintptr_t FN_CAnimManager_GetAnimAssociation = EXE_AT(0x4035E0);
 constexpr uintptr_t FN_CCutsceneMgr_CreateCutsceneObject = EXE_AT(0x404BE0);
 constexpr uintptr_t FN_CCutsceneMgr_SetCutsceneAnim = EXE_AT(0x404D20);
+constexpr uintptr_t FN_CdStreamSync = EXE_AT(0x406010);
+constexpr uintptr_t FN_CdStreamThread = EXE_AT(0x406140);
 constexpr uintptr_t FN_CStreaming_LoadScene = EXE_AT(0x40A6D0);
 constexpr uintptr_t FN_CStreaming_RequestSpecialModel = EXE_AT(0x40A890);	// hooked at its entry by SpecialHook
 constexpr uintptr_t FN_CCollision_LoadCollisionWhenINeedIt = EXE_AT(0x40B5B0);
@@ -213,6 +215,7 @@ constexpr uintptr_t ADDR_CPopulation_MaxNumberOfPedsInUse = EXE_AT(0x5FA574);
 constexpr uintptr_t ADDR_CPlane_TestRocketCollision_reach = EXE_AT(0x602070);
 constexpr uintptr_t ADDR_ForegroundApp = EXE_AT(0x60F000);	// the focus flag WinMain's loop tests at 0x582A50
 constexpr uintptr_t ADDR_aScreens = EXE_AT(0x611930);
+constexpr uintptr_t ADDR_gpReadInfo = EXE_AT(0x6212A4);	// the read channels; nil until the game starts its reader thread
 constexpr uintptr_t ADDR_PhoneEnableControlsTimer = EXE_AT(0x6283A8);
 constexpr uintptr_t ADDR_pPhoneDisplayingMessages = EXE_AT(0x6283B0);
 constexpr uintptr_t ADDR_CesnaMissionStatus = EXE_AT(0x64CFE8);
@@ -247,6 +250,8 @@ constexpr uintptr_t SITE_FreeNodes_call = EXE_AT(0x4016F4);	// the call FreeNode
 constexpr uintptr_t SITE_HoldLastFrameStub_jump = EXE_AT(0x402240);	// the jump HoldLastFrameStub replaces
 constexpr uintptr_t SITE_CollectStub_call = EXE_AT(0x40250B);	// the call CollectStub replaces
 constexpr uintptr_t SITE_SkipHook_call = EXE_AT(0x405131);	// the call SkipHook replaces
+constexpr uintptr_t SITE_ReadWaitStub_call = EXE_AT(0x406040);	// waits = 1; sleep, in CdStreamSync: the code ReadWaitStub replaces
+constexpr uintptr_t SITE_ReadDoneStub_call = EXE_AT(0x406245);	// left = 0; if(waits), in CdStreamThread: the code ReadDoneStub replaces
 constexpr uintptr_t SITE_SkinsHook_call = EXE_AT(0x406A13);	// the call SkinsHook replaces
 constexpr uintptr_t SITE_SwatNeed_call = EXE_AT(0x40AEBB);	// the call SwatNeed replaces
 constexpr uintptr_t SITE_CopModelDeletable_call_40AEF3 = EXE_AT(0x40AEF3);	// the call CopModelDeletable replaces

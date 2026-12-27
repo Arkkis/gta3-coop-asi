@@ -1,7 +1,9 @@
 // fixes.cpp -- GTA III 1.0: the fixes of vanilla engine bugs co-op runs into, as patches of the exe. Own code.
 #include "engine.h"
 #include "coop.h"
+#include "../core/src/game.h"	// Log
 #include "../core/src/patch.h"
+#include "../core/src/readwait.h"
 
 // 1. RpAnimBlendClumpUpdateAnimations (0x4024B0) collects the clump's associations into a stack array at esp+0x10 of 12 slots (frame 0x40) with
 // a terminator; a ped carrying more smashes its stack. The call at 0x40250B (the per-association test, thiscall, 1 stack arg, returns al)
@@ -242,6 +244,29 @@ static __declspec(naked) void WeaveDistance(void)
 		mov eax, [esp + 0x24]
 		ret
 	}
+}
+
+// 9. The game's wait for a file read (CdStreamSync 0x406010) and the end of a read in the reader thread (CdStreamThread 0x406140) can
+// miss each other, and the game then stands still for good while loading (core/src/readwait.h). In before the game makes the reader
+// thread: DllMain runs ahead of the exe's own start, and with a reader already there the code could be running while it changes, so the
+// fix stays out then.
+void
+GameReadWaitHooks(void)
+{
+	if(*(void **)ADDR_gpReadInfo){
+		Log("[COOP] patch: fix: lost wake-up of a file read OFF: the game's reader thread already runs");
+		return;
+	}
+	ReadWaitInit();
+	patch::Begin("fix: lost wake-up of a file read");
+	// the code round the two sites that they rely on: another mod's own cure of the same fault turns this one off
+	patch::Untouched(FN_CdStreamSync, SITE_ReadWaitStub_call - FN_CdStreamSync);
+	patch::Untouched(SITE_ReadWaitStub_call + 16, 10);	// busy = 0; return status
+	patch::Untouched(FN_CdStreamThread, SITE_ReadDoneStub_call - FN_CdStreamThread);
+	patch::Untouched(SITE_ReadDoneStub_call + 11, 21);	// je; ReleaseSemaphore; busy = 0
+	patch::CallAt(SITE_ReadWaitStub_call, ReadWaitStub, "\xC6\x43\x0D\x01\x8B\x43\x14\x6A\xFF\x50\xFF\x15\x18\xD4\x61\x00", 16);
+	patch::CallAt(SITE_ReadDoneStub_call, ReadDoneStub, "\xC7\x43\x04\x00\x00\x00\x00\x80\x7B\x0D\x00", 11);
+	patch::End();
 }
 
 void
