@@ -56,15 +56,16 @@ void GameBikeWheels(CVehicle *v, uint8 *wheels, bool apply) {}	// III has no bik
 void GameBurstTyre(CVehicle *v, int wheel) { v->BurstTyre(wheel); }
 void GameFixBike(CVehicle *v) {}	// III has no bikes
 float GameMaxArmour(void) { return 100.0f; }
-// the weapons a player holds, by the exe's weapon number
-const char *
-GameWeaponName(int weapon)
+bool
+GameDrawWeaponIcon(int weapon, const CRect &to)
 {
-	static const char *const names[] = {	// style-ok: function-static, a constant table
-		"", "BASEBALL BAT", "PISTOL", "UZI", "SHOTGUN", "AK-47", "M16", "SNIPER RIFLE", "ROCKET LAUNCHER", "FLAMETHROWER",
-		"MOLOTOVS", "GRENADES", "DETONATOR",
-	};
-	return weapon >= 0 && weapon < (int)ARRAY_SIZE(names) ? names[weapon] : "";
+	if(weapon < 0 || weapon > WEAPONTYPE_DETONATOR) return false;
+	void **icon = (void **)A3(0x95CB9C, 0, 0) + weapon;	// CHud::Sprites, a texture each: the first ones are the weapons' by their number
+	if(!*icon) return false;
+	CRGBA white(255, 255, 255, 255);
+	// CSprite2d::Draw(const CRect &, const CRGBA &)
+	AsiFn<void (__thiscall *)(void *, const CRect &, const CRGBA &)>(A3(0x51ED50, 0x51EF80, 0x51EF10))(icon, to, white);
+	return true;
 }
 
 bool
