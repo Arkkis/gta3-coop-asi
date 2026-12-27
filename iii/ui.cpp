@@ -82,9 +82,11 @@ typedef void (__thiscall *MenuProcFn)(void *);
 static MenuProcFn menuProcess;
 static uint8 menuPad[0x54], menuMouse[0x10];
 static bool menuPadHidden;
+static void CoopPageBeforeProcess(void *menu);
 static void CoopPageAfterProcess(void *menu, bool mainMenu);
 static void __fastcall MenuProcessHook(void *menu, int)
 {
+	CoopPageBeforeProcess(menu);
 	menuProcess(menu);
 	CoopPageAfterProcess(menu, false);
 	menuPadHidden = MenuActiveFlag(menu) && CCoop::IsLinked();
@@ -201,10 +203,10 @@ GameMenuCoopStart(int mode)
 
 // ---- the CO-OP page of the menu. The main menu and the pause menu get a
 // CO-OP row before Quit, leading to the exe's unused multiplayer page 21 (its own background): HOST, HOST ONLINE, JOIN, DISCONNECT, REPORT BUG,
-// PLAYER, CO-OP: ON/OFF, FRAME RATE, REVIVE, BACK. Each leads to another unused page (29, 32, 33, 30 for DISCONNECT, the PS2 memory card
+// PLAYER, CO-OP: ON/OFF, FRAME RATE, REVIVE, PLAYER TAG, BACK. Each leads to another unused page (29, 32, 33, 30 for DISCONNECT, the PS2 memory card
 // test page 20 for REPORT BUG, the PS2 no-card page 25 for PLAYER, 19 for CO-OP: ON/OFF, the PS2 save-failed page 22 for FRAME RATE,
 // its twin 23 for REVIVE: none with a value drawn beside the row that leads to it; 28, the map choice, drew the map name over REPORT BUG,
-// 31, the game type, its name over PLAYER) that is
+// 31, the game type, its name over PLAYER; PLAYER TAG shares REVIVE's, the row it was picked from tells them apart) that is
 // seen after the menu's Process and turned back to the CO-OP page before anything draws it: from the main menu a co-op new game
 // (CCoop::MenuStart 1, 2, 3), from the pause menu the running game's F9, F11, F10 (CCoop::MenuKey) and the menu closes. A menu table
 // another mod changed is left alone (logged).
@@ -214,7 +216,15 @@ static MenuPage *const menuPages = (MenuPage *)ADDR_aScreens;	// aScreens
 static const int pageCoop = 21, pageHost = 29, pageOnline = 32, pageJoin = 33, pageDisc = 30, pageBug = 20, pageSkin = 25,
 	pageOnOff = 19, pageFps = 22, pageRevive = 23, pageMain = 51, pagePause = 52, pageQuit = 42,
 	actChange = 2;
+static const int rowTag = 9;	// PLAYER TAG's row on the CO-OP page
 static bool coopPage;
+static int coopRowBefore = -1;	// the CO-OP page's highlighted row as the menu's Process began (picking a row resets it), -1 another page
+
+static void
+CoopPageBeforeProcess(void *menu)
+{
+	coopRowBefore = coopPage && MenuCurrScreen(menu) == pageCoop ? MenuCurrOption(menu) : -1;
+}
 
 static bool
 InsertMenuRow(MenuPage &p, int at, const MenuRow &r)
@@ -233,6 +243,7 @@ CoopPageAfterProcess(void *menu, bool mainMenu)
 	int pick = screen == pageHost ? 1 : screen == pageOnline ? 2 : screen == pageJoin ? 3 : screen == pageDisc ? 4 : screen == pageBug ? 5 :
 		screen == pageSkin ? 6 : screen == pageOnOff ? 7 : screen == pageFps ? 8 : screen == pageRevive ? 9 : 0;
 	if(!pick) return;
+	if(pick == 9 && coopRowBefore == rowTag) pick = rowTag + 1;
 	screen = pageCoop;
 	option = pick - 1;
 	if(pick == 6){	// PLAYER: the next skin, the menu stays
@@ -250,6 +261,10 @@ CoopPageAfterProcess(void *menu, bool mainMenu)
 	}
 	if(pick == 9){	// REVIVE: on <-> off, the host's (the row's text follows)
 		CCoop::ReviveMenuNext();
+		return;
+	}
+	if(pick == rowTag + 1){	// PLAYER TAG: on <-> off, the menu stays open (the row's text follows)
+		CCoop::TagMenuNext();
 		return;
 	}
 	if(pick == 5){	// REPORT BUG: the crash handler's report window opens beside the game; the pause menu closes
@@ -293,6 +308,11 @@ TextGetHook(void *text, void *, const char *key)
 		AsciiToUnicode(CCoop::ReviveMenuText(), rev);
 		return rev;
 	}
+	if(key && !strcmp(key, "CO_TAG")){	// and the PLAYER TAG row its setting
+		static wchar tag[24];	// style-ok: function-static, the game keeps the returned text
+		AsciiToUnicode(CCoop::TagMenuText(), tag);
+		return tag;
+	}
 	const unsigned short *m = key && !strcmp(key, "CO_SKIN") ? CCoop::SkinMenuText() : CoreMenuText(key);
 	return m ? (wchar *)m : textGet(text, key);
 }
@@ -300,6 +320,7 @@ TextGetHook(void *text, void *, const char *key)
 static void __fastcall
 MainMenuProcessHook(void *menu, int)
 {
+	CoopPageBeforeProcess(menu);
 	idleProcess(menu);
 	CoopPageAfterProcess(menu, true);
 }
@@ -343,8 +364,8 @@ GameMenuPageHooks(void)
 		c.shown = 1;
 		c.parent[0] = 2;
 		c.parent[1] = 5;
-		const char *rows[] = { "CO_HOST", "CO_ONLN", "CO_JOIN", "CO_DISC", "CO_BUG", "CO_SKIN", "CO_ONOF", "CO_FPS", "CO_REV", "FEDS_TB" };
-		const int to[] = { pageHost, pageOnline, pageJoin, pageDisc, pageBug, pageSkin, pageOnOff, pageFps, pageRevive, 0 };
+		const char *rows[] = { "CO_HOST", "CO_ONLN", "CO_JOIN", "CO_DISC", "CO_BUG", "CO_SKIN", "CO_ONOF", "CO_FPS", "CO_REV", "CO_TAG", "FEDS_TB" };
+		const int to[] = { pageHost, pageOnline, pageJoin, pageDisc, pageBug, pageSkin, pageOnOff, pageFps, pageRevive, pageRevive, 0 };
 		for(int i = 0; i < (int)ARRAY_SIZE(rows); i++){
 			c.row[i].action = actChange;
 			strcpy(c.row[i].name, rows[i]);

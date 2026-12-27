@@ -56,6 +56,29 @@ void GameBikeWheels(CVehicle *v, uint8 *wheels, bool apply) {}	// III has no bik
 void GameBurstTyre(CVehicle *v, int wheel) { v->BurstTyre(wheel); }
 void GameFixBike(CVehicle *v) {}	// III has no bikes
 float GameMaxArmour(void) { return 100.0f; }
+// the weapons a player holds, by the exe's weapon number
+const char *
+GameWeaponName(int weapon)
+{
+	static const char *const names[] = {	// style-ok: function-static, a constant table
+		"", "BASEBALL BAT", "PISTOL", "UZI", "SHOTGUN", "AK-47", "M16", "SNIPER RIFLE", "ROCKET LAUNCHER", "FLAMETHROWER",
+		"MOLOTOVS", "GRENADES", "DETONATOR",
+	};
+	return weapon >= 0 && weapon < (int)ARRAY_SIZE(names) ? names[weapon] : "";
+}
+
+bool
+GameWorldToScreen(const CVector &at, float &x, float &y)
+{
+	RwV3d in = { at.x, at.y, at.z }, out;
+	float w, h;
+	// CSprite::CalcScreenCoors; false: no test against the far plane
+	if(!AsiFn<bool (__cdecl *)(const RwV3d &, RwV3d *, float *, float *, bool)>(A3(0x51C3A0, 0x51C5D0, 0x51C560))(in, &out, &w, &h, false) || out.z <= 0.0f)
+		return false;
+	x = out.x;
+	y = out.y;
+	return true;
+}
 // event 63's game flags on the car this guest drives (its own copy collides and takes the pad): VC's numbers where VC has the command, 14
 // III's own
 void
