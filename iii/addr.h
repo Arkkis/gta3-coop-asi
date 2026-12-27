@@ -324,6 +324,7 @@ constexpr uintptr_t SITE_TimerBeat_call_48E483 = EXE_AT(0x48E483);	// the call T
 constexpr uintptr_t SITE_Idle_GameProcess_call = EXE_AT(0x48E49B);	// Idle: call CGame::Process
 constexpr uintptr_t SITE_TimerBeat_call_48E703 = EXE_AT(0x48E703);	// the call TimerBeat replaces
 constexpr uintptr_t SITE_MainMenuProcessHook_call = EXE_AT(0x48E721);	// the call MainMenuProcessHook replaces
+constexpr uintptr_t SITE_MenuPageStartHook_call = EXE_AT(0x47B42F);	// the call MenuPageStartHook replaces
 constexpr uintptr_t SITE_EventHandler_FrontendIdle_call = EXE_AT(0x48E90F);	// the app's event handler: call FrontendIdle
 constexpr uintptr_t SITE_CheatCoors_call = EXE_AT(0x490F49);	// the call CheatCoors replaces
 constexpr uintptr_t SITE_BlowUpStub_call = EXE_AT(0x49108F);	// the call BlowUpStub replaces

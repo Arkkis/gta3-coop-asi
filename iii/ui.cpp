@@ -291,6 +291,19 @@ CoopPageAfterProcess(void *menu, bool mainMenu)
 		*(bool *)EXE_AT(0x95CD6A) = true;	// CMenuManager::m_bShutDownFrontEndRequested: back to the game
 	}
 }
+// The page's 11 rows, started where the exe starts a page without a place of its own (40, 24 apart), put BACK under the title bar: start higher.
+// The exe sets the first row's y just before its call to CFont::SetFontStyle, 13 dwords above the argument.
+static const int coopPageTop = 12;
+typedef void (__cdecl *SetFontStyleFn)(int);
+static SetFontStyleFn menuFontStyle;
+static void __cdecl
+MenuPageStartHook(int style)
+{
+	int32 *volatile arg = (int32 *)&style;	// volatile: the compiler drops a write it knows is outside the argument
+	if(coopPage && MenuCurrScreen((void *)ADDR_FrontEndMenuManager) == pageCoop) arg[13] = coopPageTop;
+	menuFontStyle(style);
+}
+
 static MenuProcFn idleProcess;
 typedef wchar *(__thiscall *TextGetFn)(void *, const char *);
 static TextGetFn textGet;
@@ -366,6 +379,7 @@ GameMenuPageHooks(void)
 	textGet = (TextGetFn)patch::Hook(FN_CText_Get, TextGetHook, 5);	// CText::Get
 	// FrontendIdle's FrontEndMenuManager.Process (the pause menu's: MenuProcessHook)
 	idleProcess = (MenuProcFn)patch::Call(SITE_MainMenuProcessHook_call, MainMenuProcessHook);
+	menuFontStyle = (SetFontStyleFn)patch::Call(SITE_MenuPageStartHook_call, MenuPageStartHook);
 	if(patch::End()){
 		MenuPage &c = p[pageCoop];
 		memset(&c, 0, sizeof(c));
