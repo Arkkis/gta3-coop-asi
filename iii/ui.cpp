@@ -204,7 +204,8 @@ GameMenuCoopStart(int mode)
 // ---- the CO-OP page of the menu. The main menu and the pause menu get a
 // CO-OP row before Quit, leading to the exe's unused multiplayer page 21 (its own background): HOST, HOST ONLINE, JOIN, DISCONNECT, REPORT BUG,
 // PLAYER, CO-OP: ON/OFF, FRAME RATE, REVIVE, PLAYER TAG, PLAYER NAME, BACK. Each leads to another unused page (29, 32, 33,
-// 30 for DISCONNECT, the PS2 memory card test page 20 for REPORT BUG, the PS2 no-card page 25 for PLAYER, 19 for CO-OP: ON/OFF, the PS2 save-failed page 22 for FRAME RATE,
+// 30 for DISCONNECT, the PS2 memory card test page 20 for REPORT BUG, the PS2 no-card page 25 for PLAYER,
+// 19 for CO-OP: ON/OFF, the PS2 save-failed page 22 for FRAME RATE,
 // its twin 23 for REVIVE: none with a value drawn beside the row that leads to it; 28, the map choice, drew the map name over REPORT BUG,
 // 31, the game type, its name over PLAYER; PLAYER TAG and PLAYER NAME share REVIVE's, the row picked tells them apart) that is
 // seen after the menu's Process and turned back to the CO-OP page before anything draws it: from the main menu a co-op new game
