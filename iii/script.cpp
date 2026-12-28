@@ -267,7 +267,7 @@ GameScriptCommand(CRunningScript *s, int8 (*run)(CRunningScript *))
 					pos.x, pos.y, pos.z);
 				WarpPlayerOutOfCar(ped);
 			}
-			CCoop::ScriptMovesHost(pos);
+			CCoop::ScriptMovesHost(pos, s);
 			break;
 		}
 		printf("[COOP] script moves the guest to %.0f %.0f %.0f (its own check started this)\n", pos.x, pos.y, pos.z);
