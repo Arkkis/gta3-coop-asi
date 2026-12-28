@@ -714,9 +714,18 @@ static __declspec(naked) void PoliceCarStub(void) { __asm {
 	ret } }
 static VehFn driveBy;
 void GameSeatDriveByPose(CPed *p);	// coop_game.cpp
+// The exe's drive-by starts every shot at the car model's front seat (the bullet, what it hits, the flash and the smoke). A shooter on the
+// back seat (seat 1 up): the model's front seat is the back one for the length of the call.
+static void SwapSeatPos(CVehicle *v)
+{
+	CVector *at = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(v->GetModelIndex()))->m_positions;
+	CVector front = at[CAR_POS_FRONTSEAT];
+	at[CAR_POS_FRONTSEAT] = at[CAR_POS_BACKSEAT];
+	at[CAR_POS_BACKSEAT] = front;
+}
 // The exe's drive-by is the driver's alone. The shooter is the local player in any seat (CCoop::DriveByShooter): a passenger takes
 // the driver's place for the call and leans out of its own side only (rear left: left; the others: right); a driver with the other
-// player riding along holds fire. The look flags are CCam's at +8 (left) and +9 (right). A rear seat's shot starts at the front one's.
+// player riding along holds fire. The look flags are CCam's at +8 (left) and +9 (right). A rear seat's shot: SwapSeatPos.
 // A passenger's car is not its to drive, so the car's step blanked pad 0 (AutoControlHook): the call gets the real pad back, else the fire
 // button never reads down.
 static void __fastcall DriveByHook(CVehicle *v)
@@ -738,7 +747,9 @@ static void __fastcall DriveByHook(CVehicle *v)
 			v->pPassengers[0] = nil;
 		}
 		if(seat >= 0) SwapKeptPad();
+		if(seat >= 1) SwapSeatPos(v);
 		driveBy(v);
+		if(seat >= 1) SwapSeatPos(v);
 		if(seat >= 0) SwapKeptPad();
 		v->pDriver = driver;
 		v->pPassengers[0] = front;
