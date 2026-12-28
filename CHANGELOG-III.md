@@ -5,7 +5,11 @@ Changes not yet in a release wait under Unreleased.
 
 ## Unreleased
 
-- New: over the other player's head a small tag shows their name, armour, health and weapon (over the car while they sit in one). Set your name in the game: menu, CO-OP, PLAYER NAME, type it and press Enter; without one it says PLAYER 1 (host) or PLAYER 2. Each player turns it on or off for themselves: pause menu, CO-OP, PLAYER TAG. It is on by default.
+## 0.22.0
+
+- Links with 0.21.1, 0.21.0 and 0.20.0, but both players should update: the name, health and armour over the other player show only when both run 0.22.0.
+- New: over the other player's head a small tag shows their name, armour, health and weapon (over the car while they sit in one). Set your name in the game: menu, CO-OP, PLAYER NAME, type it and press Enter; without one it says PLAYER 1 (host) or PLAYER 2. Each player turns it on or off for themselves: pause menu, CO-OP, PLAYER TAG. It is on by default. It gets smaller and fades out as you get farther apart: gone at 35 metres.
+- The other player's weapon is seen in their hand again: it could vanish the moment they took it out.
 - What a mission does reaches the other player sooner: camera cuts, sounds, texts, fades and map markers went out up to a tenth of a second late.
 - The other player and the traffic are shown closer to where they really are.
 - The ping shown no longer includes a frame of waiting: it read about 30 ms too high at 30 fps.

@@ -57,14 +57,15 @@ void GameBurstTyre(CVehicle *v, int wheel) { v->BurstTyre(wheel); }
 void GameFixBike(CVehicle *v) {}	// III has no bikes
 float GameMaxArmour(void) { return 100.0f; }
 bool
-GameDrawWeaponIcon(int weapon, const CRect &to)
+GameDrawWeaponIcon(int weapon, const CRect &to, uint8 alpha)
 {
 	if(weapon < 0 || weapon > WEAPONTYPE_DETONATOR) return false;
 	void **icon = (void **)A3(0x95CB9C, 0, 0) + weapon;	// CHud::Sprites, a texture each: the first ones are the weapons' by their number
 	if(!*icon) return false;
-	CRGBA white(255, 255, 255, 255);
+	CRGBA white(255, 255, 255, alpha);
+	CRect upright(to.left, to.top, to.right, to.bottom);	// the sprite's upper edge goes to the rect's top, which holds the larger y in ours
 	// CSprite2d::Draw(const CRect &, const CRGBA &)
-	AsiFn<void (__thiscall *)(void *, const CRect &, const CRGBA &)>(A3(0x51ED50, 0x51EF80, 0x51EF10))(icon, to, white);
+	AsiFn<void (__thiscall *)(void *, const CRect &, const CRGBA &)>(A3(0x51ED50, 0x51EF80, 0x51EF10))(icon, upright, white);
 	return true;
 }
 
