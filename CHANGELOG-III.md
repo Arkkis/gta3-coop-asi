@@ -5,6 +5,8 @@ Changes not yet in a release wait under Unreleased.
 
 ## Unreleased
 
+- The tag over the other player now also shows their wanted level, as a row of stars above the name.
+
 ## 0.22.1
 
 - Links with 0.20.0 to 0.22.0.
