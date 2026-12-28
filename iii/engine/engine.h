@@ -2723,6 +2723,7 @@ struct CoopScriptState {
 		struct { uint8 player; };
 		struct { char _p2[0x1]; uint8 car; };
 		struct { char _p3[0x2]; bool stuntTurn; };
+		struct { char _pg[0x3]; uint8 guestNo; };	// whose context it runs in (coop_multi.cpp), 0 the first guest
 		struct { char _p4[0x4]; uint32 guestOnlyIp; };
 		struct { char _p5[0x8]; uint32 guestOnlyFrame; };
 		struct { char _p6[0xC]; bool guestLocate; };
@@ -2969,6 +2970,8 @@ struct tBigMessage {
 		char _size[0xB0];
 		struct { tMessage m_Stack[4]; };
 	};
+	tBigMessage(const tBigMessage &o) { memcpy((void *)this, &o, sizeof(*this)); }
+	tBigMessage &operator=(const tBigMessage &o) { memcpy((void *)this, &o, sizeof(*this)); return *this; }
 	tBigMessage() {}
 };
 

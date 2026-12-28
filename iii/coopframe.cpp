@@ -1,6 +1,7 @@
 // coopframe.cpp -- GTA III: the shared co-op code's frame, called around the game's own (game.cpp's hook).
 #include "engine.h"
 #include "coop.h"
+#include "coop_multi.h"
 #include "../core/src/patch.h"
 #include "../core/src/game.h"
 #include "coop_plugins.h"	// PluginRole
@@ -76,12 +77,12 @@ GameCoopBefore(void)
 	}
 	CCoop::MissionPassedWatch();
 	GuardModelInfoTable();
-	CCoop::Process();
+	CoopMultiProcess();
 	RadioKeyWatch();
 	FollowersDefend();
 	CCoop::ApplyFrameCap(CMenuManager::m_PrefsFrameLimiter);
 }
-void GameCoopAfter(void) { CCoop::PostWorld(); }
+void GameCoopAfter(void) { CoopMultiPostWorld(); }
 // CGame::ShutDownForRestart (0x48C6B0) before the world is cleared: the stand-in goes with the old world. Done later (from
 // Init, after the load) it deleted the slot the loaded game's player had taken in the ped pool: that player's ped was gone and the first
 // script check of it read nil (host crash 0x446AB2, a save loaded after a mission). On the first call of the function (0x48C6B2).
@@ -280,7 +281,7 @@ LoadSceneHook(const CVector &pos)
 static bool Street(void) { return !CCoop::IsGuest() && !CCoop::IsQuiet(); }
 #define SITE(name, at, ...) static Fn name##Orig; static void __cdecl name(void) { Fn orig = name##Orig; __VA_ARGS__ }
 #define SITES \
-	X(Scripts, SITE_CGame_Process_Scripts_call, if(!CCoop::IsGuest()) orig(); else GuestModScripts(); CCoop::TextForScript(nil);) \
+	X(Scripts, SITE_CGame_Process_Scripts_call, if(!CCoop::IsGuest()) orig(); else GuestModScripts(); CoopMultiScriptsDone(); CCoop::TextForScript(nil);) \
 		/* a call in CGame::Process (the macro names it) */ \
 	X(Collision, SITE_CGame_Process_Collision_call, orig(); CollisionHere();) /* call to CCollision::Update in CGame::Process */ \
 	X(Helis, SITE_CGame_Process_Helis_call, if(!CCoop::IsGuest()) orig();) /* call to CHeli::UpdateHelis in CGame::Process */ \

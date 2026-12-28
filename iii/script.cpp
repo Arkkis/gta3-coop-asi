@@ -4,6 +4,7 @@
 // the guest's alone) and then records the event. What an event means is the shared files' (CCoop::CutEvent, coop_script.cpp).
 #include "engine.h"
 #include "coop.h"
+#include "coop_multi.h"
 #include "../core/src/patch.h"
 #include "opcodes.h"
 #include <ctype.h>
@@ -942,6 +943,14 @@ ScriptInitHook(CRunningScript *s)
 // here and the host's player stays free. Run after the exe's Update (its call in CGame::Process, 0x48C9EB). IS_PLAYER_LIFTING_A_PHONE
 // counts the guest's call (CmdHook). States (Phones.h): 4 one-time set, 5 repeated set, 6 repeated shown once, 7 one-time started, 8 repeated started
 static bool guestCall;
+struct PhoneGuest { CPhone *ph; int num; };	// the player number of the guest at that phone, 0 none
+static void
+AskAtPhone(const void *arg)
+{
+	PhoneGuest &g = **(PhoneGuest *const *)arg;
+	if(g.num || !(g.ph->m_visibleToCam || CCoop::GuestNear(g.ph->m_vecPos, 30.0f))) return;
+	if(CCoop::GuestAtPhone(g.ph->m_vecPos, g.ph->m_pEntity->GetForward())) g.num = CoopGuestNum();
+}
 static void __cdecl PhonesAfter(void)
 {
 	bool &picking = CPhoneInfo::bPickingUpPhone, &showing = CPhoneInfo::bDisplayingPhoneMessage;
@@ -955,13 +964,15 @@ static void __cdecl PhonesAfter(void)
 		CPhone *ph = &pi.m_aPhones[i];
 		int st = ph->m_nState;
 		if(st != 4 && st != 5 && st != 6) continue;
-		if(!ph->m_pEntity || !(ph->m_visibleToCam || CCoop::GuestNear(ph->m_vecPos, 30.0f))) continue;
-		if(!CCoop::GuestAtPhone(ph->m_vecPos, ph->m_pEntity->GetForward())) continue;
+		if(!ph->m_pEntity) continue;
+		PhoneGuest at = { ph, 0 }, *atp = &at;
+		CoopMultiEach(AskAtPhone, &atp);
+		if(!at.num) continue;
 		guestCall = true;
-		printf("[COOP] the guest took the payphone call\n");
+		printf("[COOP] player %d took the payphone call\n", at.num);
 		wchar **msgs = (wchar **)((char *)ph + 0xC);
 		uint32 t = 0;
-		CCoop::textFor = 2;	// the caller's text
+		CCoop::textFor = at.num;	// the caller's text
 		for(int m = 0; m < 6; m++) if(msgs[m]){
 			CMessages::AddMessage(msgs[m], 3000, 0);
 			t += 3000;

@@ -126,6 +126,12 @@ Only with the original `main.scm` (`GameScriptKnown`, `shared/iii/coop_game.cpp`
 ### Money
 - One wallet for both players
 
+## Four players (branch `four-player`)
+
+`COOP_GUESTS=3` on the host takes up to three guests on its one port. The mod's one-guest code runs once per guest (core
+`shared/coop_multi.h`). Of the game's own parts these ask every guest: mission script checks, payphones, the train doors and the el
+train, Pac-Man, the police models by wanted level, frightened peds, and abandoned boats. Needs the core branch `four-player-iii`.
+
 ## Not verified: the scenario fails on the plugin
 - Shared frame rate 60 (`framerate_lock_60`: 9-38 fps under Wine, the test machine's limit, not the plugin's)
 

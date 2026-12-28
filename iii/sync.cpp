@@ -5,6 +5,7 @@
 #include <windows.h>
 #include "engine.h"
 #include "coop.h"
+#include "coop_multi.h"
 #include "coop_game.h"
 #include "coop_rules.h"	// the time compares on the NowMs clock (CoopEveryAt)
 #include "../core/src/patch.h"
@@ -260,17 +261,23 @@ push_it:	ret } }
 // stand-in are a player to the peds around them (fear, a random ped's view of a mission character). The exe reads the type's flag in line:
 // for the call they are of type PLAYER1 (nothing there casts on it; the avatar's own scan keeps its type)
 struct ThreatScope {
-	CPed *p[2]; uint32 type[2];
+	enum { N = 2*MULTI_MAX };
+	CPed *p[N]; uint32 type[N];
 	ThreatScope(CPed *self) {
-		p[0] = p[1] = nil;
+		memset(p, 0, sizeof(p));
 		if(!CCoop::IsHostLinked()) return;
-		CPlayerPed *si = CCoop::GuestStandIn(); CPed *av = si ? CCoop::AttackTarget(si) : nil;
-		CPed *c[2] = { av != si ? av : nil, si };
-		for(int i = 0; i < 2; i++)
+		CPed *c[N] = {};
+		CoopPlace g;
+		for(int i = 0; i < MULTI_MAX; i++) if(CoopMultiPlace(i, g) && g.sensor){
+			CPed *av = CCoop::AttackTarget(g.sensor);
+			c[2*i] = av != g.sensor ? av : nil;
+			c[2*i + 1] = g.sensor;
+		}
+		for(int i = 0; i < N; i++)
 			if(c[i] && c[i] != self && CCoop::ThreatFlag(c[i]) == 1u
 				&& c[i]->m_nPedType != 0){ p[i] = c[i]; type[i] = c[i]->m_nPedType; c[i]->m_nPedType = 0; }
 	}
-	~ThreatScope() { for(int i = 0; i < 2; i++) if(p[i]) p[i]->m_nPedType = type[i]; }
+	~ThreatScope() { for(int i = 0; i < N; i++) if(p[i]) p[i]->m_nPedType = type[i]; }
 };
 typedef uint32 (__thiscall *ScanFn)(CPed *);
 static ScanFn scanThreats;

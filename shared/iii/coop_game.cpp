@@ -824,9 +824,15 @@ GameBoatBurnFrom(CVehicle *boat)
 	static uint32 said;
 	const CVector *c = &TheCamera.GetPosition();
 	if(!CCoop::IsHostLinked() || !haveRemote) return c;
-	g = WireVec(remote.cam);
 	const CVector &p = boat->GetPosition();
-	float dc = Max(Abs(c->x - p.x), Abs(c->y - p.y)), dg = Max(Abs(g.x - p.x), Abs(g.y - p.y));
+	auto off = [&](const CVector &v){
+		return Max(Abs(v.x - p.x), Abs(v.y - p.y));
+	};
+	g = WireVec(remote.cam);
+	CoopPlace o;
+	for(int i = 0; i < MULTI_MAX; i++)
+		if(CoopMultiPlace(i, o) && o.hasCam && off(o.cam.GetPosition()) < off(g)) g = o.cam.GetPosition();
+	float dc = off(*c), dg = off(g);
 	if(dg >= dc) return c;
 	if(dc >= 200.0f && dg < 200.0f && CoopEvery(said, 2000))
 		printf("[COOP] boat %d (health %.0f) burns by the guest's camera, %.0f m off (mine %.0f m)\n", CPools::GetVehicleRef(boat),
@@ -845,6 +851,9 @@ GameBoatParkFrom(CVehicle *boat, const CVector *mine)
 	CVehicle *rc = host.game.rcRef ? CPools::GetVehicle(host.game.rcRef) : nil;
 	g = rc && rc->GetStatus() != STATUS_WRECKED ? rc->GetPosition() : CVector(remote.x, remote.y, remote.z);
 	const CVector &p = boat->GetPosition();
+	CoopPlace o;
+	for(int i = 0; i < MULTI_MAX; i++)
+		if(CoopMultiPlace(i, o) && (o.at - p).Magnitude() < (g - p).Magnitude()) g = o.at;
 	float dm = (*mine - p).Magnitude(), dg = (g - p).Magnitude();
 	if(dg >= dm) return mine;
 	if(dm > 150.0f && dg <= 150.0f && CoopEvery(said, 2000))

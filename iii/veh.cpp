@@ -1,6 +1,7 @@
 // veh.cpp -- GTA III 1.0: the co-op hooks in the exe's vehicle, cop and road-block code. Own code.
 #include "engine.h"
 #include "coop.h"
+#include "coop_multi.h"
 #include "coop_game.h"
 #include "../core/src/patch.h"
 
@@ -99,7 +100,7 @@ static void __fastcall FireHook(CVehicle *v) { RunGun(fireOrig, v); }
 
 // --- road blocks (CRoadBlocks). The second pass for the guest keeps its own in-or-out table (the exe's at 0x733810, 600 flags); a cop
 // car's target is never the hidden stand-in (the inlined FindPlayerPed at 0x4377F0); a road block car made for the guest is logged
-static bool guestInOrOut[600];
+static bool guestInOrOut[MULTI_MAX][600];
 typedef void (__cdecl *RoadFn)(void);
 static RoadFn roadOrig;
 static void __cdecl RoadHook(void)
@@ -112,9 +113,9 @@ static void __cdecl RoadHook(void)
 		return;
 	}
 	memcpy(host, io, sizeof(host));
-	memcpy(io, guestInOrOut, sizeof(host));
+	memcpy(io, guestInOrOut[CoopMultiCur()], sizeof(host));
 	roadOrig();
-	memcpy(guestInOrOut, io, sizeof(host));
+	memcpy(guestInOrOut[CoopMultiCur()], io, sizeof(host));
 	memcpy(io, host, sizeof(host));
 }
 static CPed *__cdecl RoadTarget(void) { return CCoop::AttackTarget(FindPlayerPed()); }
@@ -950,6 +951,12 @@ TrainsHook(void)
 	static bool elByOther;
 	CVector &cam = *(CVector *)ADDR_TheCamera_plus34, other;	// TheCamera+0x34, used by CStreaming::Update
 	bool otherEl = !InElTrainBox(cam) && CCoop::OtherPlayerAt(&other) && InElTrainBox(other);
+	CoopPlace p;
+	for(int i = 0; !otherEl && !InElTrainBox(cam) && CoopMultiMany() && i < CoopMultiCount(); i++)
+		if(CoopMultiPlace(i, p) && InElTrainBox(p.at)){
+			other = p.at;
+			otherEl = true;
+		}
 	if(otherEl != elByOther){
 		elByOther = otherEl;
 		printf("[COOP] el-train %s for the other player (this camera is off Portland)\n", otherEl ? "runs" : "no longer runs");
@@ -1062,33 +1069,66 @@ static const float rocketReachSqr = 25.0f * 25.0f;
 typedef void (__cdecl *VoidFn)(void);
 static VoidFn pmUpdate, pmReset;
 static uint32 (__cdecl *pmQuery)(void);
-static void __cdecl PmUpdateHook(void)
+static void
+PmUpdateGuest(const void *)
 {
-	pmUpdate();
 	// 0x95CD6F CPacManPickups::bPMActive; 0x95CC7A CollectGameState
 	if(CCoop::IsHostLinked() && (*(bool *)EXE_AT(0x95CD6F) || *(bool *)EXE_AT(0x95CC7A)) && CCoop::SensorSwap(true)){
 		pmUpdate();
 		CCoop::SensorSwap(false);
 	}
 }
-static uint32 __cdecl PmQueryHook(void)
+static void __cdecl
+PmUpdateHook(void)
 {
-	uint32 n = pmQuery();
-	CVehicle *mine = FindPlayerVehicle();
-	if(CCoop::IsHostLinked() && CCoop::SensorSwap(true)){
-		if(FindPlayerVehicle() && FindPlayerVehicle() != mine) n += pmQuery();
-		CCoop::SensorSwap(false);
-	}
-	return n;
+	pmUpdate();
+	CoopMultiEach(PmUpdateGuest, nil);
 }
-static void __cdecl PmResetHook(void)
+struct PmCars {	// the players' cars asked so far: two players in one car count once
+	CVehicle *car[MULTI_MAX + 1];
+	int count;
+	uint32 pills;
+};
+static bool
+PmNewCar(PmCars &c)
 {
-	CVehicle *mine = FindPlayerVehicle();
+	CVehicle *v = FindPlayerVehicle();
+	for(int i = 0; i < c.count; i++) if(c.car[i] == v) return false;
+	c.car[c.count++] = v;
+	return true;
+}
+static void
+PmQueryGuest(const void *arg)
+{
+	PmCars &c = **(PmCars *const *)arg;
+	if(!CCoop::IsHostLinked() || !CCoop::SensorSwap(true)) return;
+	if(FindPlayerVehicle() && PmNewCar(c)) c.pills += pmQuery();
+	CCoop::SensorSwap(false);
+}
+static uint32 __cdecl
+PmQueryHook(void)
+{
+	PmCars c = {}, *at = &c;
+	PmNewCar(c);
+	c.pills = pmQuery();
+	CoopMultiEach(PmQueryGuest, &at);
+	return c.pills;
+}
+static void
+PmResetGuest(const void *arg)
+{
+	PmCars &c = **(PmCars *const *)arg;
+	if(!CCoop::IsHostLinked() || !CCoop::SensorSwap(true)) return;
+	if(PmNewCar(c)) pmReset();
+	CCoop::SensorSwap(false);
+}
+static void __cdecl
+PmResetHook(void)
+{
+	PmCars c = {}, *at = &c;
+	PmNewCar(c);
 	pmReset();
-	if(CCoop::IsHostLinked() && CCoop::SensorSwap(true)){
-		if(FindPlayerVehicle() != mine) pmReset();
-		CCoop::SensorSwap(false);
-	}
+	CoopMultiEach(PmResetGuest, &at);
 }
 
 // ---- mines: on the guest a mine its copy of a car touches does not explode; the host's does and its blast comes over
@@ -1155,6 +1195,7 @@ static void __fastcall HeliControlHook(CVehicle *h, void *)
 	CVector at = FindPlayerCoors(), other, pos = h->GetPosition();
 	if(CCoop::OtherPlayerAt(&other) && (CVector2D(other) - CVector2D(pos)).MagnitudeSqr() < (CVector2D(at) - CVector2D(pos)).MagnitudeSqr())
 		at = other;
+	CoopPeerNearer(pos, &at);
 	if(lx == 0.0f && ly == 0.0f){
 		lx = pos.x;
 		ly = pos.y;
@@ -1174,8 +1215,10 @@ static bool LawAlso(uintptr_t fn, void *w)
 {
 	typedef bool (__thiscall *NeedFn)(void *);
 	if(((NeedFn)fn)(w)) return true;
-	CPlayerPed *si = CCoop::GuestStandIn();
-	return CCoop::IsHostLinked() && si && si->m_pWanted && ((NeedFn)fn)(si->m_pWanted);
+	CoopPlace p;
+	for(int i = 0; CCoop::IsHostLinked() && i < MULTI_MAX; i++)
+		if(CoopMultiPlace(i, p) && p.sensor && p.sensor->m_pWanted && ((NeedFn)fn)(p.sensor->m_pWanted)) return true;
+	return false;
 }
 static bool __fastcall SwatNeed(void *w, void *) { return LawAlso(FN_CWanted_AreSwatRequired, w); }	// CWanted::AreSwatRequired
 static bool __fastcall FbiNeed(void *w, void *) { return LawAlso(FN_CWanted_AreFbiRequired, w); }	// CWanted::AreFbiRequired

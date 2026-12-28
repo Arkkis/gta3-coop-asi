@@ -2,6 +2,7 @@
 // Own code; what each hook does is the shared files' (coop.h).
 #include "engine.h"
 #include "coop.h"
+#include "coop_multi.h"
 #include "coop_rules.h"	// the time compares on the NowMs clock (CoopEveryAt)
 #include "../core/src/patch.h"
 
@@ -950,12 +951,14 @@ static void __cdecl Draw3dHook(void)
 			(i | (t.m_BlipIndex << 16), 1, pos, was == 1 ? 2.5f : was == 2 ? 1.5f : 1.0f, 0, 128, 255, 255, 1024, 0.2f, 5);
 	}
 }
-static int8 __fastcall CmdHook(CRunningScript *s, void *)
+static int8
+CmdBody(CRunningScript *s)
 {
 	CCoop::runningScript = s;
 	CCoop::TextForScript(s);
 	return CCoop::IsHostLinked() || CCoop::HoldMode() ? CCoop::RunScriptCommand(s) : s->ProcessOneCommandInner();
 }
+static int8 __fastcall CmdHook(CRunningScript *s, void *) { return CoopMultiCommand(s, CmdBody); }
 static void __fastcall
 CmpHook(CRunningScript *s, void *, int flag)
 {
@@ -1228,9 +1231,9 @@ static void __cdecl MsgDisplayHook(void)	// CMessages::Display: the guest's text
 	msgDisplay();
 	if(CCoop::IsGuest()) return;
 	for(int i = 0; i < 6; i++)
-		if(CMessages::BIGMessages[i].m_Stack[0].m_pText && CMessages::BIGMessages[i].m_Stack[0].m_nCoopFor == 2)
+		if(CMessages::BIGMessages[i].m_Stack[0].m_pText && CMessages::BIGMessages[i].m_Stack[0].m_nCoopFor >= 2)
 			CHud::m_BigMessage[i][0] = 0;
-	if(CMessages::BriefMessages[0].m_pText && CMessages::BriefMessages[0].m_nCoopFor == 2) ((wchar *)ADDR_CHud_m_Message)[0] = 0;	// CHud::m_Message
+	if(CMessages::BriefMessages[0].m_pText && CMessages::BriefMessages[0].m_nCoopFor >= 2) ((wchar *)ADDR_CHud_m_Message)[0] = 0;	// CHud::m_Message
 }
 void
 GameTextOwnerHooks(void)
