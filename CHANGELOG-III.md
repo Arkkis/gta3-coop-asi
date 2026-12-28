@@ -5,6 +5,11 @@ Changes not yet in a release wait under Unreleased.
 
 ## Unreleased
 
+## 0.22.1
+
+- Links with 0.20.0 to 0.22.0.
+- Riding as a passenger in the other player's car is smoother: when the connection was uneven, the car turned in small jerks on the passenger's screen.
+
 ## 0.22.0
 
 - Links with 0.21.1, 0.21.0 and 0.20.0, but both players should update: the name, health and armour over the other player show only when both run 0.22.0.
