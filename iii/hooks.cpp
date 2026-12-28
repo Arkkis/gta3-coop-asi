@@ -725,7 +725,7 @@ static void SwapSeatPos(CVehicle *v)
 }
 // The exe's drive-by is the driver's alone. The shooter is the local player in any seat (CCoop::DriveByShooter): a passenger takes
 // the driver's place for the call and leans out of its own side only (rear left: left; the others: right); a driver with the other
-// player riding along (mayFire false) shoots out of the left only. The look flags are CCam's at +8 (left) and +9 (right). A rear seat's shot: SwapSeatPos.
+// player in the front seat (mayFire false) shoots out of the left only. The look flags are CCam's at +8 (left) and +9 (right). A rear seat's shot: SwapSeatPos.
 // A passenger's car is not its to drive, so the car's step blanked pad 0 (AutoControlHook): the call gets the real pad back, else the fire
 // button never reads down.
 static void __fastcall DriveByHook(CVehicle *v)
