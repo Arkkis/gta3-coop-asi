@@ -31,7 +31,7 @@ What `SYNC-III.md` lists, checked on the plugin. Each item below "Verified" pass
 - Weapons, aim, shots, muzzle flash, thrown grenades and molotovs (where they land, thrown as hard)
 - Hits on either player, applied in the player's own game
 - Melee hit reactions (the guest's punch on the host's ped); the guest punching a mission ped dead; a player flinches at the other's gunshots
-- Drive-by from the passenger seat; leaning at the wheel
+- Drive-by from any seat, the driver too (left side only while the other player sits beside it); leaning at the wheel
 - Rockets in flight (seen on the other screen, not only their blast)
 - What a mission gives the player: weapons, ammo, health, armour, infinite sprint, free jail and hospital
 - Death and arrest: own fade, own hospital or police station, mission restart point; dying in a car that blows up
