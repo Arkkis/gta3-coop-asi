@@ -18,7 +18,7 @@ DrawFontsHook(void)
 	drawFonts();
 }
 
-// coop3.ini beside the plugin: [keys] host, join, online (F1-F12, a letter or a digit) and paste (a letter or digit, with Ctrl);
+// coop3.ini beside the plugin: [keys] host, join, online (F1-F12, a letter or a digit) chat (the same, or empty), paste (one, with Ctrl);
 // trainers and mod menus take F keys. No file, or a line missing or unreadable: the default
 void GameReadKeys(void)
 {
@@ -31,20 +31,22 @@ void GameReadKeys(void)
 	char *dot = strrchr(path, '.');
 	if(!dot || dot + 5 > path + sizeof(path)) return;
 	strcpy(dot, ".ini");
-	static const char *names[4] = { "host", "join", "online", "paste" };
-	for(int i = 0; i < 4; i++){
+	static const char *names[5] = { "host", "join", "online", "paste", "chat" };
+	for(int i = 0; i < 5; i++){
 		char v[16];
-		if(!GetPrivateProfileStringA("keys", names[i], "", v, sizeof(v), path)) continue;
+		GetPrivateProfileStringA("keys", names[i], "?", v, sizeof(v), path);
+		if(!v[0] && i == 4) CCoop::keys[i] = 0;	// chat= with nothing after it: no chat here
+		if(!v[0] || !strcmp(v, "?")) continue;
 		CharUpperA(v);
 		int f = v[0] == 'F' && v[1] ? atoi(v + 1) : 0;
-		if(i < 3 && f >= 1 && f <= 12) CCoop::keys[i] = f;
+		if(i != 3 && f >= 1 && f <= 12) CCoop::keys[i] = f;
 		else if(!v[1] && ((v[0] >= 'A' && v[0] <= 'Z') || (v[0] >= '0' && v[0] <= '9'))) CCoop::keys[i] = v[0];
 		else
 			printf("[COOP] coop3.ini: %s=%s is no key (F1-F12, a letter or a digit%s): the default stays\n",
 				names[i], v, i == 3 ? "; paste takes no F key" : "");
 	}
-	printf("[COOP] keys: host %s, join %s, online %s, paste Ctrl+%s\n",
-		CCoop::KeyName(0), CCoop::KeyName(1), CCoop::KeyName(2), CCoop::KeyName(3));
+	printf("[COOP] keys: host %s, join %s, online %s, paste Ctrl+%s, chat %s\n",
+		CCoop::KeyName(0), CCoop::KeyName(1), CCoop::KeyName(2), CCoop::KeyName(3), CCoop::KeyName(4));
 }
 
 // the HUD's scale beside the widescreen fix (core/src/coreui.cpp), at the screen's size

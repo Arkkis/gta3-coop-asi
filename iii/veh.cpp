@@ -818,6 +818,13 @@ static void __fastcall PcCheatHook(void *pad, void *, char c)
 {
 	if(CCoop::NameTyping()) return;	// a player name with a cheat in it is no cheat
 	char *kb = (char *)EXE_AT(0x885B90);	// CPad::KeyBoardCheatString
+	static bool chatted;	// style-ok: function-static, a chat line was typed since the last letter here
+	if(CCoop::ChatOpen()){	// a chat line is text (GameLineCheat runs what is not)
+		chatted = true;
+		return;
+	}
+	if(chatted) memset(kb, ' ', 19);	// letters from before the line complete nothing after it
+	chatted = false;
 	char typed[30];
 	memset(typed, 0, sizeof(typed));
 	typed[0] = c;
@@ -827,6 +834,25 @@ static void __fastcall PcCheatHook(void *pad, void *, char c)
 		CCoop::CheatTyped(typed);
 		break;
 	}
+}
+bool
+GameLineCheat(const char *line)
+{
+	char *kb = (char *)EXE_AT(0x885B90);	// CPad::KeyBoardCheatString as it was when the chat opened: newest first, the chat's key in front
+	char typed[30] = "";	// and the line's letters in front of those
+	int len = (int)strlen(line);
+	if(len >= 19) return false;
+	for(int i = 0; i < len; i++) typed[i] = line[len - 1 - i] & ~0x20;	// capitals
+	memcpy(typed + len, kb, 20 - len);
+	for(const char *ch : pcCheats){
+		int n = (int)strlen(ch);
+		if(n <= len || strncmp(ch, typed, n)) continue;	// all of it in the line: that is text
+		memcpy(kb, typed + 1, 19);
+		pcCheat(CPad::GetPad(0), typed[0]);
+		CCoop::CheatTyped(typed);
+		return true;
+	}
+	return false;
 }
 void
 CPad::CoopReplayCheat(const char *typed, bool buttons)
