@@ -614,7 +614,7 @@ AsiAddToPopulation(AddPopFn addPop, float a, float b, float c, float d)
 	int32 &total = *(int32 *)ADDR_CPopulation_ms_nTotalPeds, mine = 0, kept = 0;
 	for(int i = pool->GetSize() - 1; i >= 0; i--){
 		CPed *p = pool->GetSlot(i);
-		if(!p || p->IsPlayer() || (p->GetPosition() - centre).MagnitudeSqr() >= 120.0f*120.0f) continue;
+		if(!p || p->IsPlayer() || (p->GetPosition() - centre).MagnitudeSqr() >= COOP_POP_COUNT_M*COOP_POP_COUNT_M) continue;
 		kept++;
 		if(SeenOrNear(p, centre, COOP_PED_OUT_OF_VIEW_M)) mine++;
 	}
@@ -688,7 +688,7 @@ OneCarHook(void)
 	CVehiclePool *pool = CPools::GetVehiclePool();
 	for(int i = pool->GetSize() - 1; i >= 0; i--){
 		CVehicle *v = pool->GetSlot(i);
-		if(!v || v->VehicleCreatedBy != RANDOM_VEHICLE || (v->GetPosition() - centre).MagnitudeSqr2D() >= 120.0f*120.0f) continue;
+		if(!v || v->VehicleCreatedBy != RANDOM_VEHICLE || (v->GetPosition() - centre).MagnitudeSqr2D() >= COOP_POP_COUNT_M*COOP_POP_COUNT_M) continue;
 		kept++;
 		if(SeenOrNear(v, centre, COOP_CAR_OUT_OF_VIEW_M)) mine++;
 	}

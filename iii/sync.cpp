@@ -9,6 +9,7 @@
 #include "coop_game.h"
 #include "coop_rules.h"	// the time compares on the NowMs clock (CoopEveryAt)
 #include "../core/src/patch.h"
+#define COOP_GUN_AT_COP_M 15.0f	// a gun pointed at a cop from within this makes it react (metres, the exe's own)
 
 // CObject::ObjectDamage: on the guest the host smashes things and sends the result, except what the car this guest
 // drives runs into (ApplyingObjects: the host's result being applied here)
@@ -213,7 +214,7 @@ static void __cdecl ClearExcitingHook(const CVector &at, float r, bool particles
 		CPedPool *pp = CPools::GetPedPool();
 		for(int i = pp->GetSize() - 1; all && i >= 0 && np < 256; i--){
 			CPed *p = pp->GetSlot(i);
-			if(p && p->CharCreatedBy != 2 && CCoop::GuestNear(p->GetPosition(), 160.0f)){
+			if(p && p->CharCreatedBy != 2 && CCoop::GuestNear(p->GetPosition(), COOP_CLEAR_KEEP_M)){
 				pedWas[np] = p->CharCreatedBy;
 				p->CharCreatedBy = 2;	// MISSION_CHAR
 				peds[np++] = p;
@@ -222,7 +223,7 @@ static void __cdecl ClearExcitingHook(const CVector &at, float r, bool particles
 		CVehiclePool *vp = CPools::GetVehiclePool();
 		for(int i = vp->GetSize() - 1; i >= 0 && nc < 256; i--){
 			CVehicle *v = vp->GetSlot(i);
-			if(v && v->VehicleCreatedBy != 2 && (CCoop::IsGuestCar(v) || all && CCoop::GuestNear(v->GetPosition(), 160.0f))){
+			if(v && v->VehicleCreatedBy != 2 && (CCoop::IsGuestCar(v) || all && CCoop::GuestNear(v->GetPosition(), COOP_CLEAR_KEEP_M))){
 				carWas[nc] = v->VehicleCreatedBy;
 				v->VehicleCreatedBy = 2;	// MISSION_VEHICLE
 				cars[nc++] = v;
@@ -513,7 +514,7 @@ static void __fastcall ReactToGunHook(CPed *p, void *, CEntity *e)
 	CWanted *w;
 	if(e && e->IsPed() && p->m_nPedType == PEDTYPE_COP && !isPlayer(p) && p->CharCreatedBy != MISSION_CHAR && p->IsPedInControl()
 		&& !CCoop::IsMirrorPed(p) && !isPlayer((CPed *)e) && (w = CCoop::WantedOf((CPed *)e))
-		&& (p->GetPosition() - e->GetPosition()).MagnitudeSqr2D() <= 225.0f)
+		&& (p->GetPosition() - e->GetPosition()).MagnitudeSqr2D() <= COOP_GUN_AT_COP_M*COOP_GUN_AT_COP_M)
 		wantedNoDrop(w, 2);
 	reactToGun(p, e);
 }
@@ -621,7 +622,7 @@ static void __cdecl ShotHook(void)
 		for(int j = pool->GetSize() - 1; j >= 0 && n < COOP_SPARED_MAX; j--){
 			CPed *p = pool->GetSlot(j);
 			// (a mirror may be fireproof already: GuestFlame first)
-			if(!p || p == me || (p->GetPosition() - start).MagnitudeSqr() > 15.0f*15.0f) continue;
+			if(!p || p == me || (p->GetPosition() - start).MagnitudeSqr() > COOP_FLAME_SPARE_M*COOP_FLAME_SPARE_M) continue;
 			bool spareDone = false;
 			for(int k = 0; k < n; k++) spareDone |= spared[k] == p;
 			if(spareDone) continue;

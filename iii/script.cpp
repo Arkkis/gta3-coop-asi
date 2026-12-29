@@ -262,7 +262,7 @@ GameScriptCommand(CRunningScript *s, int8 (*run)(CRunningScript *))
 			bool gInVeh, gStopped;
 			// the guest stands at the contact on foot: the host goes alone
 			if(ped->bInVehicle && CCoop::PlayerCandidate(1, nil, &gpos, &gInVeh, &gStopped) && !gInVeh
-				&& (ped->m_pMyVehicle->GetPosition() - pos).MagnitudeSqr2D() > 25.0f
+				&& (ped->m_pMyVehicle->GetPosition() - pos).MagnitudeSqr2D() > COOP_HOST_CAR_AWAY_M*COOP_HOST_CAR_AWAY_M
 				&& (gpos - pos).MagnitudeSqr2D() < (ped->m_pMyVehicle->GetPosition() - pos).MagnitudeSqr2D()){
 				printf("[COOP] script moves the host to %.0f %.0f %.0f where the guest stands on foot: the host leaves its car behind\n",
 					pos.x, pos.y, pos.z);
@@ -856,7 +856,7 @@ static bool __cdecl FareZone(void *pos, void *zone, CPed *ped)
 	if(!exe::PointInZone(pos, zone)) return false;
 	return !fareNear
 		|| ((((CVector *)pos)->x - farePos.x) * (((CVector *)pos)->x - farePos.x)
-			+ (((CVector *)pos)->y - farePos.y) * (((CVector *)pos)->y - farePos.y) <= 90.0f * 90.0f
+			+ (((CVector *)pos)->y - farePos.y) * (((CVector *)pos)->y - farePos.y) <= COOP_FARE_NEAR_M*COOP_FARE_NEAR_M
 			&& !CCoop::SideFareRecent(ped));
 }
 static __declspec(naked) void FareZoneStub(void)
@@ -966,7 +966,7 @@ static void
 AskAtPhone(const void *arg)
 {
 	PhoneGuest &g = **(PhoneGuest *const *)arg;
-	if(g.num || !(g.ph->m_visibleToCam || CCoop::GuestNear(g.ph->m_vecPos, 30.0f))) return;
+	if(g.num || !(g.ph->m_visibleToCam || CCoop::GuestNear(g.ph->m_vecPos, COOP_PHONE_NEAR_M))) return;
 	if(CCoop::GuestAtPhone(g.ph->m_vecPos, g.ph->m_pEntity->GetForward())) g.num = CoopGuestNum();
 }
 static void __cdecl PhonesAfter(void)

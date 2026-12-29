@@ -128,7 +128,7 @@ ManageObjects(void)
 		CVector nearest = CCoop::NearestPlayer(obj->m_objectMatrix.GetPosition(), playerPos);
 		uint32 endOfLife = ObjectEndOfLifeTime(obj);
 		bool temp = obj->ObjectCreatedBy == 3;	// TEMP_OBJECT
-		if((obj->GetPosition() - nearest).Magnitude() <= 80.0f || (obj->m_objectMatrix.GetPosition() - nearest).Magnitude() <= 80.0f){
+		if((obj->GetPosition() - nearest).Magnitude() <= COOP_OBJ_REAL_M || (obj->m_objectMatrix.GetPosition() - nearest).Magnitude() <= COOP_OBJ_REAL_M){
 			if(temp && CTimer::GetTimeInMilliseconds() > endOfLife){
 				CWorld::Remove(obj);
 				delete obj;
@@ -150,7 +150,7 @@ ManageObjects(void)
 			if(said++ < 5) printf("[COOP] dummy pool slot %d holds no live dummy (vtable %x): skipped\n", i, *(uint32 *)d);
 			continue;
 		}
-		if(d && (d->GetPosition() - CCoop::NearestPlayer(d->GetPosition(), playerPos)).Magnitude() < 80.0f)
+		if(d && (d->GetPosition() - CCoop::NearestPlayer(d->GetPosition(), playerPos)).Magnitude() < COOP_OBJ_REAL_M)
 			exe::PopulationConvertToRealObject(d);
 	}
 }

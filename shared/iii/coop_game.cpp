@@ -1,6 +1,9 @@
 // GTA III's side of the co-op code (see coop_game.h)
 #include "coop_internal.h"
 #include "Garages.h"
+// distances (metres)
+#define COOP_HOOKER_FAR_M 40.0f	// a hooker on her way to the guest is let go past this
+#define COOP_TRAIN_BOARD_M 15.0f	// the avatar boards a standing train within this of it
 
 // host: the guest's rocket, as the stand-in (GuestRocketAt): the Cesnas only its rocket test sees
 void
@@ -119,7 +122,7 @@ GuestHookerFrame(void)
 		bool busy = p->bInVehicle || p->m_nPedState == PED_SOLICIT || p->m_objective == OBJECTIVE_SOLICIT_VEHICLE
 			|| p->m_objective == OBJECTIVE_ENTER_CAR_AS_PASSENGER || p->EnteringCar() || p->m_nPedState == PED_EXIT_CAR;
 		float d = me ? (p->GetPosition() - me->GetPosition()).Magnitude() : 999.0f;
-		const char *why = p->DyingOrDead() ? "dead" : d > 40.0f ? "far" : !busy && guest.game.hookerSat ? "done"
+		const char *why = p->DyingOrDead() ? "dead" : d > COOP_HOOKER_FAR_M ? "far" : !busy && guest.game.hookerSat ? "done"
 			: !busy && (int32)(now - guest.game.hookerAt) > 15000 ? "never came" : nil;
 		if(why){
 			printf("[COOP] the prostitute (ped %d) I took goes back to the host: %s\n", m->id, why);	// always on
@@ -456,7 +459,7 @@ AvatarTrain(void)
 	if(remote.act & COOP_ACT_TRAIN){
 		CVector tp(remote.trainPos[0], remote.trainPos[1], remote.trainPos[2]);
 		CVehicle *best = nil;
-		float bd = 40.0f;
+		float bd = COOP_TRAIN_MATCH_M;
 		CPool<CVehicle,CAutomobile> *vp = CPools::GetVehiclePool();
 		for(int i = 0; i < vp->GetSize(); i++){
 			CVehicle *v = vp->GetSlot(i);
@@ -472,7 +475,7 @@ AvatarTrain(void)
 			CVector door;
 			proxy->GetNearestTrainPedPosition(best, door);	// picks its entry slot (m_vehDoor): the train lines its passengers up by it
 			if(!in && t->GetStatus() == STATUS_TRAIN_NOT_MOVING && t->Doors[0].IsFullyOpen()
-				&& (proxy->GetPosition() - best->GetPosition()).Magnitude() < 15.0f){
+				&& (proxy->GetPosition() - best->GetPosition()).Magnitude() < COOP_TRAIN_BOARD_M){
 				proxy->SetEnterTrain(best, 0);	// the engine's step-in (seated by its callback)
 				printf("[COOP] avatar steps into train %d, %.1f m from the other player's\n", CPools::GetVehiclePool()->GetIndex(best), bd);
 			}else{

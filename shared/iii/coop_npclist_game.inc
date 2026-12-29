@@ -7,7 +7,7 @@ GameMirrorPedRide(MirrorPed *m, const NpcPed &np, CPed *ped, const CVector &pos)
 	if(!(np.flags & NPF_RIDER)) return false;
 	CVehicle *in = ped->bInVehicle && ped->m_pMyVehicle && ped->m_pMyVehicle->IsTrain() ? ped->m_pMyVehicle : nil;
 	CVehicle *best = nil;
-	float bd = 40.0f;
+	float bd = COOP_TRAIN_MATCH_M;
 	CPool<CVehicle,CAutomobile> *vp = CPools::GetVehiclePool();
 	for(int k = 0; k < vp->GetSize(); k++){
 		CVehicle *v = vp->GetSlot(k);

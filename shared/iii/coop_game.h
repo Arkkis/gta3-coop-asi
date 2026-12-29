@@ -11,6 +11,8 @@
 #define COOP_PROTOCOL_MIN 76
 #define COOP_PROTOCOL_WIRE 0xa423f265u
 
+#define COOP_TRAIN_MATCH_M 40.0f	// metres: the train nearest a listed place within this is the one meant
+
 // WIRE BEGIN (hashed into COOP_WIRE_HASH, see coop_internal.h)
 #define COOP_MISC_BLIPS NUMRADARBLIPS	// the misc packet carries every script radar blip
 #define COOP_MISC_TEXTS MAX_NUM_INTRO_TEXT_LINES	// ... and every DISPLAY_TEXT line
