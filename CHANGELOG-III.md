@@ -3,8 +3,9 @@
 What changed for players of the GTA III co-op plugin (the ASI for the original exe), newest first.
 Changes not yet in a release wait under Unreleased.
 
-## Unreleased
+## 0.24.0
 
+- Links with 0.20.0 to 0.23.1, but both players should update.
 - More than two players (experimental): the host sets how many on the new row CO-OP > GAME > PLAYERS. It starts at 2, and with 2 nothing changes. For more, everyone needs this version, and every guest links to the host. The host's upload grows by about 35 KB/s for each guest.
 - With more than two players: name tags of players in the same car are smaller and side by side, and a player who wants a ride gets in as a passenger instead of taking the car from another guest.
 - The CO-OP menu is sorted into sub-menus, in the main and pause menus: PLAYER (skin, name, tag), GAME (CO-OP: ON/OFF, FRAME RATE, REVIVE), KEYS, and NETWORK AND UPDATES (NET MTU, UPDATES, UPDATE CHANNEL, CRASH REPORTS).
