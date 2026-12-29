@@ -1731,6 +1731,7 @@ enum	FightMoveHitLevel	eFightMoveHitLevel
 const	HITLEVEL_MEDIUM	sdk			
 const	HITLEVEL_HIGH	sdk			
 enum	ModelInfoType	ModelInfoType			
+const	MITYPE_SIMPLE	MODEL_INFO_SIMPLE			
 const	MITYPE_VEHICLE	MODEL_INFO_VEHICLE			
 const	MITYPE_PED	MODEL_INFO_PED			
 enum	PedNode	-	int		HAND
@@ -1962,6 +1963,7 @@ enum	ePedStats	ePedStats
 enum	ePedType	ePedType			
 const	PEDTYPE_PLAYER2	sdk			
 const	PEDTYPE_CIVMALE	sdk			
+const	PEDTYPE_CIVFEMALE	sdk			
 const	PEDTYPE_COP	sdk			
 const	PEDTYPE_GANG6	sdk			
 const	PEDTYPE_EMERGENCY	sdk			
