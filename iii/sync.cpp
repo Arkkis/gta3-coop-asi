@@ -40,6 +40,16 @@ static bool __fastcall PointGunHook(void *ik, void *, float dir, float pitch)
 	return pointGun(ik, dir, pitch);
 }
 
+// the leg turn of a player walking aslant under the mouse camera: CPed::CalculateNewVelocity turns both thighs, the local player's alone
+void CoopLegsTurned(float a);	// coop_game.cpp
+typedef void (__thiscall *TurnLimbFn)(void *, AnimBlendFrameData *, const float *, bool);
+static TurnLimbFn legTurn;
+static void __fastcall LegTurnHook(void *ik, void *, AnimBlendFrameData *node, const float *yawPitch, bool changeRoll)
+{
+	CoopLegsTurned(yawPitch[0]);
+	legTurn(ik, node, yawPitch, changeRoll);
+}
+
 // the other player's cheat run here (CCoop::cheatRemote) skips a look (its typer's own) and the money (one wallet: the
 // typer's game adds it once)
 typedef void (__cdecl *VoidFn)(void);
@@ -90,7 +100,9 @@ static bool __fastcall SaveSlotHook(void *pcs, void *, int32 slot)
 		return false;
 	}
 	CCoop::BeforeGameSave();
+	CCoop::SkinOffForSave(true);
 	bool ok = saveSlot(pcs, slot);
+	CCoop::SkinOffForSave(false);
 	if(ok) CCoop::OnGameSaved();
 	return ok;
 }
@@ -174,6 +186,191 @@ typedef void (__cdecl *DeletableFn)(int);
 static DeletableFn setDeletable;
 static void __cdecl CopModelDeletable(int id) { if(!CCoop::MirrorWantsModel(id)) setDeletable(id); }
 
+// --- wasted or busted, the clock runs on (CGameLogic::Update's PassTime(720)): both players share the clock
+typedef void (__cdecl *PassTimeFn)(uint32);
+static PassTimeFn passTime;
+static void __cdecl RespawnPassTime(uint32 minutes)
+{
+	if(CCoop::IsLinked()){
+		printf("[COOP] wasted or busted: the clock runs on (no 12 hours passed)\n");
+		return;
+	}
+	passTime(minutes);
+}
+
+// the host's wasted/busted restart clears the whole world (radius 4000 round the host): the guest still stands in it. What is near the
+// guest, and its car, is a mission entity for the call; a script's CLEAR_AREA (a small radius) spares the car only
+typedef void (__cdecl *ClearAreaFn)(const CVector &, float, bool);
+static ClearAreaFn clearExciting;
+static void __cdecl ClearExcitingHook(const CVector &at, float r, bool particles)
+{
+	static CPed *peds[256];	// style-ok: function-static, scratch, refilled every call
+	static CVehicle *cars[256];	// style-ok: function-static, scratch, refilled every call
+	static uint8 pedWas[256], carWas[256];	// style-ok: function-static, scratch, refilled every call
+	int np = 0, nc = 0;
+	if(CCoop::IsHostLinked()){
+		bool all = r >= 1000.0f;
+		CPedPool *pp = CPools::GetPedPool();
+		for(int i = pp->GetSize() - 1; all && i >= 0 && np < 256; i--){
+			CPed *p = pp->GetSlot(i);
+			if(p && p->CharCreatedBy != 2 && CCoop::GuestNear(p->GetPosition(), 160.0f)){
+				pedWas[np] = p->CharCreatedBy;
+				p->CharCreatedBy = 2;	// MISSION_CHAR
+				peds[np++] = p;
+			}
+		}
+		CVehiclePool *vp = CPools::GetVehiclePool();
+		for(int i = vp->GetSize() - 1; i >= 0 && nc < 256; i--){
+			CVehicle *v = vp->GetSlot(i);
+			if(v && v->VehicleCreatedBy != 2 && (CCoop::IsGuestCar(v) || all && CCoop::GuestNear(v->GetPosition(), 160.0f))){
+				carWas[nc] = v->VehicleCreatedBy;
+				v->VehicleCreatedBy = 2;	// MISSION_VEHICLE
+				cars[nc++] = v;
+			}
+		}
+		if(all) printf("[COOP] restart clear: %d peds and %d cars near the guest kept\n", np, nc);	// always on
+	}
+	clearExciting(at, r, particles);
+	while(np){
+		np--;
+		peds[np]->CharCreatedBy = pedWas[np];
+	}
+	while(nc){
+		nc--;
+		cars[nc]->VehicleCreatedBy = carWas[nc];
+	}
+}
+
+// --- the guest's world is the host's copy: its mission timer, rampage clock and time of day come from the host
+typedef void (__thiscall *TimerFn)(void *);
+static TimerFn timerProcess;
+static int32 timerSecondsShown = -1;	// the guest's, for its beeps
+static void __fastcall TimerProcessHook(void *e)
+{
+	int32 off = *(int32 *)e;
+	if(!CCoop::IsGuest()){
+		// the guest's taxi clock ticks here unseen, and its last seconds aloud: the exe beeps under 12 s, so it counts down from an hour more
+		int32 *left = off && CCoop::HideTimer() ? CTheScripts::GetPointerToScriptVariable(off) : nil;
+		if(!left || *left >= 13000){
+			timerProcess(e);
+			return;
+		}
+		enum { HOUR_MS = 3600000 };
+		*left += HOUR_MS;
+		timerProcess(e);
+		*left -= HOUR_MS;
+		if(*left > 0) return;
+		*left = 0;	// run out: the exe ends the clock itself
+		timerProcess(e);
+		return;
+	}
+	// the host's value only (text packet); counting down here too ran ahead and the second flicked back
+	if(!off){
+		timerSecondsShown = -1;
+		return;
+	}
+	int32 seconds = *CTheScripts::GetPointerToScriptVariable(off) / 1000;
+	if(timerSecondsShown < 12 && seconds < timerSecondsShown) DMAudio.PlayFrontEndSound(0x93, seconds);	// SOUND_CLOCK_TICK
+	timerSecondsShown = seconds;
+}
+typedef void (__cdecl *PlainFn)(void);
+static PlainFn darkelUpdate, clockUpdate, loadRequested;
+static void __cdecl DarkelHook(void)
+{
+	// the host says when time is up
+	if(CCoop::IsGuest() && CDarkel::Status == 1 && CDarkel::TimeLimit >= 0
+		&& (int32)(CDarkel::TimeLimit - (CTimer::GetTimeInMilliseconds() - CDarkel::TimeOfFrenzyStart)) <= 0)
+		return;
+	darkelUpdate();
+}
+// the host's clock arrives with every state packet
+static void __cdecl ClockHook(void)
+{
+	if(!CCoop::IsGuest()) clockUpdate();
+}
+
+// a tyre burst here is told to the game that owns the car's wheels (CCoop::TyreBurst): the wheel statuses before and after the call
+typedef void (__thiscall *TyreFn)(CVehicle *, uint8);
+static TyreFn burstTyre;
+static void __fastcall BurstTyreHook(CVehicle *v, void *, uint8 tyre)
+{
+	const uint8 *wheels = ((CDamageManager *)((char *)v + 0x288))->m_wheelStatus;	// CAutomobile's Damage
+	uint8 was[4];
+	memcpy(was, wheels, 4);
+	burstTyre(v, tyre);
+	for(int i = 0; i < 4; i++) if(was[i] == 0 && wheels[i] == 1) CCoop::TyreBurst(v, i);
+}
+
+// --- the guest's zone models (CStreaming::Update): a far guest's zone loads its own ped group, gangs and car classes, with its own
+// record of what that pass loaded (shared, two zones alternated it every frame and each pass marked the other's models deletable)
+#define PED_GRP (*(int32 *)ADDR_CStreaming_ms_currentPedGrp)
+#define GANGS (*(uint16 *)ADDR_CStreaming_ms_loadedGangs)
+#define GANG_CARS (*(uint16 *)ADDR_CStreaming_ms_loadedGangCars)
+static void StreamZone(void)
+{
+	CVector at = FindPlayerCoors();
+	((void (__cdecl *)(const CVector &))FN_CStreaming_StreamZoneModels)(at);
+}
+static void Deletable(int32 mi)
+{
+	if(mi < 0) return;
+	((void (__cdecl *)(int32))FN_CStreaming_SetModelIsDeletable)(mi);
+	((void (__cdecl *)(int32))FN_CStreaming_SetModelTxdIsDeletable)(mi);
+}
+// kept across a relink: the pass's end gives its models back and clears it
+static int32 guestPedGrp = -1;
+static uint16 guestGangs, guestGangCars;
+static void GuestZonePass(void)
+{
+	// CStreaming::Update's own conditions
+	if(*(bool *)ADDR_CStreaming_ms_disableStreaming || *(bool *)ADDR_CStreaming_Update_cutsceneProcessing
+		|| *(bool *)ADDR_CStreaming_Update_playingIntro || *(bool *)ADDR_CStreaming_Update_replay
+		|| *(int32 *)ADDR_CStreaming_ms_numModelsRequested >= 5)
+		return;
+	int32 hostGrp = PED_GRP;
+	uint16 hostGangs = GANGS, hostGangCars = GANG_CARS;
+	bool changed = false;
+	if(CCoop::PassBegin()){
+		PED_GRP = guestPedGrp;
+		GANGS = guestGangs;
+		GANG_CARS = guestGangCars;
+		((void (__cdecl *)(void))FN_CStreaming_StreamVehiclesAndPeds)();
+		StreamZone();
+		changed = PED_GRP != guestPedGrp || GANGS != guestGangs || GANG_CARS != guestGangCars;
+		guestPedGrp = PED_GRP;
+		guestGangs = GANGS;
+		guestGangCars = GANG_CARS;
+		CCoop::PassEnd();
+	}else if(guestPedGrp != -1 || guestGangs || guestGangCars){	// the pass ended (the guest near again, or gone): its models may go
+		const int32 *group = (const int32 *)ADDR_CPopulation_ms_pPedGroups + guestPedGrp*8;
+		for(int i = 0; guestPedGrp != -1 && i < 8 && group[i] != -1; i++) Deletable(group[i]);
+		for(int i = 0; i < 9; i++){	// NUM_GANGS; a gang's two ped models are 10 + 2i and the next
+			if(guestGangs & 1<<i){
+				Deletable(10 + 2*i);
+				Deletable(11 + 2*i);
+			}
+			if(guestGangCars & 1<<i) Deletable(*(const int32 *)(ADDR_CGangs_Gang_vehicle + i*0x10));
+		}
+		guestPedGrp = -1;
+		guestGangs = guestGangCars = 0;
+		changed = true;
+	}
+	if(changed){	// the host's own models asked for again: the guest's pass may have marked them deletable
+		PED_GRP = -1;
+		GANGS = GANG_CARS = 0;
+		StreamZone();
+	}else{
+		PED_GRP = hostGrp;
+		GANGS = hostGangs;
+		GANG_CARS = hostGangCars;
+	}
+}
+static void __cdecl LoadRequestedHook(void)
+{
+	GuestZonePass();
+	loadRequested();
+}
+
 // CHud::Draw: the guest's side mission's clock is the guest's (0x5077F2: cmp OnscnTimer.m_bProcessed, 1; the jne after it
 // skips the timer; the flags this stub leaves say so)
 static bool __cdecl TimerHidden(void) { return *(uint8 *)EXE_AT(0x8622AC) != 1 || CCoop::HideTimer(); }
@@ -220,7 +417,9 @@ static __declspec(naked) void CrossStub(void) { __asm {
 	popad
 	jnz pressed
 	mov dword ptr [esp], SITE_CTheScripts_IsPlayerOnAMission_plusE7	// in CTheScripts::IsPlayerOnAMission (0x439410)+0xE7
-pressed:	ret } }
+pressed:
+	xor eax, eax	// the exe's instruction behind the test, under the call as well
+	ret } }
 
 // cAudioManager::ProcessVehicleHorn: a player on the host holds this mirrored car's horn: it sounds as long as it is
 // held, not in the AI's pattern (the call sees the car as a player's with its timer running)
@@ -557,6 +756,58 @@ PoolHooks(void)	// hooks.cpp GameStartupEngineHooks: before the game makes its p
 	patch::End();
 }
 
+// ---- the other player's vehicle motor. cAudioManager::ProcessVehicleEngine gives the car FindPlayerVehicle finds the player's own engine
+// sound, worked by pad 0: a passenger heard the driver's engine idle, and revved it with the accelerate key. With CReplay::Mode 1 that sound
+// goes by the car's own m_fGasPedal; the plane's and the boat's go by the vehicle too once FindPlayerVehicle finds none. A car placed from
+// the other side gets its gear from its speed and its wheels on the ground, which the engine sound of any other car goes by
+typedef void (__thiscall *VehEngineFn)(void *, void *);
+typedef void (__thiscall *PlayerEngineFn)(void *, void *, CVehicle *);
+typedef CVehicle *(__cdecl *FindVehicleFn)(void);
+static VehEngineFn vehEngine;
+static PlayerEngineFn playerEngine;
+static FindVehicleFn audioPlayerVehicle;
+static void __fastcall
+VehEngineHook(void *mgr, void *, void *params)
+{
+	CVehicle *v = *(CVehicle **)((char *)params + 8);
+	if(!v || !v->IsCar() || v->GetStatus() != STATUS_PLAYER || !*(char **)((char *)v + 0x128) || !CCoop::IsLinked() || CCoop::LocalPlayerDrives(v)){
+		vehEngine(mgr, params);
+		return;
+	}
+	char *transmission = *(char **)((char *)v + 0x128) + 0x34;	// pHandling->Transmission
+	uint8 *gear = (uint8 *)v + 0x204, top = Min(*(uint8 *)(transmission + 0x4A), 5);	// the table holds 6 gears, 0 is reverse
+	((void (__thiscall *)(void *, float, uint8 *))FN_cTransmission_CalculateGearForSimpleCar)(
+		transmission, DotProduct(v->m_vecMoveSpeed, v->GetForward()), gear);
+	static uint32 said;
+	if(coopAudit && CoopElapsed(NowMs(), said) >= 1000){
+		said = NowMs();
+		printf("[COOP] the other player's motor: gear %d, speed %.2f, gas %.2f\n", (int)*gear, v->m_vecMoveSpeed.Magnitude(), v->m_fGasPedal);
+	}
+	if(*gear > top) *gear = top;	// the exe's has no top: past the last gear's speed it shifts up each time
+	uint8 *wheels = (uint8 *)v + 0x590, saved[3];	// m_nWheelsOnGround, m_nDriveWheelsOnGround, the last frame's
+	memcpy(saved, wheels, 3);
+	if(Abs(v->m_vecMoveSpeed.z) < 0.15f && wheels[1] == 0){
+		wheels[0] = 4;
+		wheels[1] = wheels[2] = 2;
+	}
+	vehEngine(mgr, params);
+	memcpy(wheels, saved, 3);
+}
+static void __fastcall
+PlayerEngineHook(void *mgr, void *, void *params, CVehicle *v)
+{
+	uint8 &mode = *(uint8 *)ADDR_CReplay_Mode, was = mode;
+	if(v && CCoop::IsLinked() && !CCoop::LocalPlayerDrives(v)) mode = 1;
+	playerEngine(mgr, params, v);
+	mode = was;
+}
+static CVehicle *__cdecl
+AudioPlayerVehicleHook(void)
+{
+	CVehicle *v = audioPlayerVehicle();
+	return v && CCoop::IsLinked() && !CCoop::LocalPlayerDrives(v) ? nil : v;
+}
+
 void
 GameSyncHooks(void)	// hooks.cpp GameOptionalEngineHooks
 {
@@ -605,6 +856,24 @@ GameSyncHooks(void)	// hooks.cpp GameOptionalEngineHooks
 	patch::Call(SITE_CopModelDeletable_call_40AF37, CopModelDeletable);
 	patch::Call(SITE_CopModelDeletable_call_40AF97, CopModelDeletable);
 	patch::End();
+	patch::Begin("no time passes at a respawn");
+	passTime = (PassTimeFn)patch::Call(SITE_RespawnPassTime_call_4215B8, RespawnPassTime);
+	patch::Call(SITE_RespawnPassTime_call_4217D5, RespawnPassTime);
+	patch::End();
+	patch::Begin("the guest's surroundings outlive the host");
+	clearExciting = (ClearAreaFn)patch::Hook(FN_CWorld_ClearExcitingStuffFromArea, ClearExcitingHook, 8);
+	patch::End();
+	patch::Begin("the guest's clocks are the host's");
+	timerProcess = (TimerFn)patch::Hook(FN_COnscreenTimerEntry_Process, TimerProcessHook, 7);
+	darkelUpdate = (PlainFn)patch::Hook(FN_CDarkel_Update, DarkelHook, 7);
+	clockUpdate = (PlainFn)patch::Call(SITE_ClockHook_call, ClockHook);
+	patch::End();
+	patch::Begin("a burst tyre is told to the car's owner");
+	burstTyre = (TyreFn)patch::Hook(FN_CAutomobile_BurstTyre, BurstTyreHook, 5);
+	patch::End();
+	patch::Begin("the guest's zone models");
+	loadRequested = (PlainFn)patch::Call(SITE_GuestZonePass_call, LoadRequestedHook);
+	patch::End();
 	// in 0x506D70+0xA82 (an unnamed function a table points to)
 	patch::Begin("the guest's side job clock");
 	patch::CallAt(SITE_TimerStub_call, TimerStub, EXE_PICK("\x80\x3D\xAC\x22\x86\x00\x01", "\x80\x3D\x5C\x22\x86\x00\x01"), 7);
@@ -615,7 +884,7 @@ GameSyncHooks(void)	// hooks.cpp GameOptionalEngineHooks
 	patch::End();
 	// in CTheScripts::IsPlayerOnAMission (0x439410)+0xA5
 	patch::Begin("the guest's cross skips a message wait");
-	patch::CallAt(SITE_CrossStub_call, CrossStub, "\x84\xC9\x74\x3E", 4);
+	patch::CallAt(SITE_CrossStub_call, CrossStub, "\x84\xC9\x74\x3E\x31\xC0", 6);
 	patch::End();
 	// call to CExplosion::AddExplosion in CAutomobile::BlowUpCar (0x53BC60)+0x2CA
 	patch::Begin("the guest's RC blast is its own");
@@ -648,6 +917,11 @@ GameSyncHooks(void)	// hooks.cpp GameOptionalEngineHooks
 	patch::Begin("the avatar aims up and down");
 	pointGun = (PointGunFn)patch::Hook(FN_CPedIK_PointGunInDirection, PointGunHook, 7);
 	patch::End();
+	patch::Begin("the avatar's legs turn when walking diagonally");
+	// calls to CPedIK::RotateTorso in CPed::CalculateNewVelocity (0x4C73F0)+0x4B7 (left thigh) and +0x4D2 (right)
+	legTurn = (TurnLimbFn)patch::Call(SITE_LegTurnHook_call_4C78A7, LegTurnHook);
+	patch::Call(SITE_LegTurnHook_call_4C78C2, LegTurnHook);
+	patch::End();
 	patch::Begin("the other player's look and money cheats");
 	// 0x4910B0 ChangePlayerCheat; 0x491430 MoneyCheat
 	changePlayerCheat = (VoidFn)patch::Hook(FN_ChangePlayerCheat, ChangePlayerCheatHook, 7);
@@ -670,6 +944,13 @@ GameSyncHooks(void)	// hooks.cpp GameOptionalEngineHooks
 	patch::End();
 	patch::Begin("flamethrower");
 	shotUpdate = (ShotFn)patch::Hook(FN_CShotInfo_Update, ShotHook, 7);	// CShotInfo::Update
+	patch::End();
+	patch::Begin("the other player's vehicle audio");
+	vehEngine = (VehEngineFn)patch::Call(SITE_VehEngineHook_call, VehEngineHook);
+	playerEngine = (PlayerEngineFn)patch::Call(SITE_PlayerEngineHook_call, PlayerEngineHook);
+	audioPlayerVehicle = (FindVehicleFn)patch::Call(SITE_AudioPlayerVehicle_call_56AE1D, AudioPlayerVehicleHook);
+	patch::Call(SITE_AudioPlayerVehicle_call_56DFB6, AudioPlayerVehicleHook);
+	patch::Call(SITE_AudioPlayerVehicle_call_56E202, AudioPlayerVehicleHook);
 	patch::End();
 	// CDarkel::RegisterKillByPlayer
 	patch::Begin("the guest's kills");

@@ -46,6 +46,7 @@ void GameCoopHooks(void);
 void GameCoreEngineHooks(void);
 void GameStartupEngineHooks(void);
 void GameReadWaitHooks(void);	// fixes.cpp
+void GameVideoModeHooks(void);	// fixes.cpp
 void GameOptionalEngineHooks(void);
 void GameCoreVehHooks(void);	// veh.cpp
 void GameUiHooks(void);	// ui.cpp
@@ -83,6 +84,12 @@ static void __cdecl
 FrontendIdleHook(void)
 {
 	frontendIdle();
+	// test only, COOP_VIDEOMODE=n: the menu changes to video mode n before a game is loaded (999: one the display refuses)
+	static int frames;
+	if(const char *e = TestEnv("COOP_VIDEOMODE")) if(++frames == 3){
+		((void (__cdecl*)(int))FN_psSelectScreenVM)(atoi(e));
+		Log("[COOP] test: video mode %s asked for in the menu, back in it", e);
+	}
 	CoreMenuFrame();
 }
 // menu > New Game (the core's COOP_AUTOSTART)
@@ -100,6 +107,9 @@ static void __cdecl ModeInfoHook(VideoMode *vm, int idx)
 {
 	int w, h, best = -1, depth = 0;
 	const char *e = TestEnv("COOP_RES");
+	static bool started;
+	if(started && TestEnv("COOP_VIDEOMODE")) e = nullptr;	// the mode asked for after the start stays the one tried
+	started = true;
 	if(e && sscanf(e, "%dx%d", &w, &h) == 2)
 		for(int i = 0, n = ((int (__cdecl*)(void))FN_RwEngineGetNumVideoModes)(); i < n; i++){	// RwEngineGetNumVideoModes (plugin-sdk RenderWare.cpp)
 			modeInfo(vm, i);
@@ -143,5 +153,6 @@ GameHooks(int build)
 	}
 	GameStartupEngineHooks();
 	GameReadWaitHooks();
+	GameVideoModeHooks();
 	return true;
 }

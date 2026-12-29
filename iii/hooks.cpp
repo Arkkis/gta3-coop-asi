@@ -5,6 +5,7 @@
 #include "coop_multi.h"
 #include "coop_rules.h"	// the time compares on the NowMs clock (CoopEveryAt)
 #include "../core/src/patch.h"
+#include "../core/src/game.h"
 
 // --- damage (the top of CPed::InflictDamage and CVehicle::InflictDamage)
 typedef bool (__thiscall *PedDamageFn)(CPed *, CEntity *, int, float, int, uint8);
@@ -715,9 +716,18 @@ static __declspec(naked) void PoliceCarStub(void) { __asm {
 	ret } }
 static VehFn driveBy;
 void GameSeatDriveByPose(CPed *p);	// coop_game.cpp
+// The exe's drive-by starts every shot at the car model's front seat (the bullet, what it hits, the flash and the smoke). A shooter on the
+// back seat (seat 1 up): the model's front seat is the back one for the length of the call.
+static void SwapSeatPos(CVehicle *v)
+{
+	CVector *at = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(v->GetModelIndex()))->m_positions;
+	CVector front = at[CAR_POS_FRONTSEAT];
+	at[CAR_POS_FRONTSEAT] = at[CAR_POS_BACKSEAT];
+	at[CAR_POS_BACKSEAT] = front;
+}
 // The exe's drive-by is the driver's alone. The shooter is the local player in any seat (CCoop::DriveByShooter): a passenger takes
 // the driver's place for the call and leans out of its own side only (rear left: left; the others: right); a driver with the other
-// player riding along holds fire. The look flags are CCam's at +8 (left) and +9 (right). A rear seat's shot starts at the front one's.
+// player in the front seat (mayFire false) shoots out of the left only. The look flags are CCam's at +8 (left) and +9 (right). A rear seat's shot: SwapSeatPos.
 // A passenger's car is not its to drive, so the car's step blanked pad 0 (AutoControlHook): the call gets the real pad back, else the fire
 // button never reads down.
 static void __fastcall DriveByHook(CVehicle *v)
@@ -731,15 +741,16 @@ static void __fastcall DriveByHook(CVehicle *v)
 		CCam *cam = &TheCamera.Cams[TheCamera.ActiveCam];
 		bool &left = AsiAt<bool>(cam, 8), &right = AsiAt<bool>(cam, 9), wasLeft = left, wasRight = right;
 		CPed *driver = v->pDriver, *front = v->pPassengers[0];
-		if(!mayFire) left = right = false;
-		else if(seat == 1) right = false;
+		if(!mayFire || seat == 1) right = false;
 		else if(seat >= 0) left = false;
 		if(seat >= 0){
 			v->pDriver = me;
 			v->pPassengers[0] = nil;
 		}
 		if(seat >= 0) SwapKeptPad();
+		if(seat >= 1) SwapSeatPos(v);
 		driveBy(v);
+		if(seat >= 1) SwapSeatPos(v);
 		if(seat >= 0) SwapKeptPad();
 		v->pDriver = driver;
 		v->pPassengers[0] = front;
@@ -912,6 +923,7 @@ static HelpFn setHelp;
 static void __cdecl
 SetHelpHook(wchar *msg, int quick)
 {
+	if(CCoop::GuestHelp(msg, quick != 0)) return;
 	HelpNote(msg);
 	setHelp(msg, quick);
 }
@@ -977,6 +989,28 @@ AudioDoneHook(void *am, void *)
 	return silent || audioDone(am);
 }
 
+// the sound of a blow that landed: the fists' (CPed::PlayHitSound) and the bat's (CPed::Attack)
+static void __fastcall
+BlowSoundHook(cDMAudio *dma, void *, int entity, uint16 sound, float volume)
+{
+	dma->PlayOneShot(entity, sound, volume);
+	CPed *me = FindPlayerPed();
+	if(me && entity == me->m_audioEntityId) CCoop::BlowSound(sound, volume);
+}
+
+// A pickup's collect sound comes out of CPickups::GivePlayerGoodiesWithPickUpMI, a weapon's, the money's and the packages' out of
+// CPickup::Update (volume: the weapon); every other frontend sound is this game's own
+typedef void (__thiscall *FrontEndSoundFn)(cDMAudio *, uint16, uint32);
+static FrontEndSoundFn frontEndSound;
+static void __fastcall
+FrontEndSoundHook(cDMAudio *dma, void *, uint16 sound, uint32 volume)
+{
+	uintptr_t ret = (uintptr_t)_ReturnAddress();
+	frontEndSound(dma, sound, volume);
+	if((ret >= FN_CPickups_GivePlayerGoodiesWithPickUpMI && ret < FN_CPickups_PassTime)
+		|| (ret >= FN_CPickup_Update && ret < FN_CPickups_FindColourIndexForWeaponMI)) CCoop::PickupSound(sound, volume);
+}
+
 // What co-op cannot run without (game.cpp opens the core feature around this): damage and explosions go to their player,
 // the guest's car and the avatar's seat, cars deleted or blown up.
 void
@@ -1017,6 +1051,7 @@ SpecialHook(int mi, const char *name, int flags)
 {
 	if(mi == 0) name = CCoop::PlayerModelName(name);	// MI_PLAYER
 	specialOrig(mi, name, flags);
+	if(mi == 0) CCoop::PlayerModelAsked();
 }
 
 // What the game's start-up runs through, so it cannot wait for the first CGame::Process: CGame::Initialise runs the main script
@@ -1096,6 +1131,11 @@ WorldSideHooks(void)
 	// (0x4303D0)+0xAF
 	pickupUpdate[0] = (PickupFn)patch::Call(SITE_PickupHook0_call, PickupHook0);
 	pickupUpdate[1] = (PickupFn)patch::Call(SITE_PickupHook1_call, PickupHook1);
+	patch::End();
+	patch::Begin("the other player's blow and pickup sounds");
+	patch::Call(SITE_BlowSoundHook_call_4E6F81, BlowSoundHook);
+	patch::Call(SITE_BlowSoundHook_call_4E8EA8, BlowSoundHook);
+	frontEndSound = (FrontEndSoundFn)patch::Hook(FN_cDMAudio_PlayFrontEndSound, FrontEndSoundHook, 7);
 	patch::End();
 	patch::Begin("the avatar's bullets on helis");
 	// 0x55D93F call to CHeli::TestBulletCollision in 0x55D3D0+0x56F (an unnamed function a table points to); 0x55DB0F call to
@@ -1206,6 +1246,7 @@ GameOptionalEngineHooks(void)
 	GameVehHooks();
 	GameTextOwnerHooks();
 	GameReplayHooks();
+	GameMouseSmoothHook();
 	GameSyncHooks();
 	GameMenuPageHooks();
 }
@@ -1224,7 +1265,8 @@ static MsgFn msgOrig[12];
 template<int N, bool big> static void __cdecl
 MsgAddHook(void *t, uint32 time, uint32 s, int32 a, int32 b, int32 c, int32 d, int32 e, int32 f)
 {
-	if(t) TextOwners()[t] = CCoop::TextFor(big ? (int)(uint16)s : -1);
+	// (the guest's own taxi job's queue is the guest's as a whole: tagged by its text, the host's same line went blank here)
+	if(t && !CCoop::GuestTexts()) TextOwners()[t] = CCoop::TextFor(big ? (int)(uint16)s : -1);
 	msgOrig[N](t, time, s, a, b, c, d, e, f);
 }
 static void (__cdecl *msgDisplay)(void);

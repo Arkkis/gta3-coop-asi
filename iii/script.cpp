@@ -137,13 +137,14 @@ static const Cmd cmds[] = {
 	{OP_TURN_PLAYER_TO_FACE_CHAR, 2},
 	{OP_GET_AMMO_IN_PLAYER_WEAPON, 2},
 	{OP_IS_WANTED_LEVEL_GREATER, 2},
+	{OP_STORE_CAR_PLAYER_IS_IN, 1}, {OP_STORE_CAR_PLAYER_IS_IN_NO_SAVE, 1},
 	{OP_EXPLODE_CAR, 1},
 	{OP_SET_CAR_ONLY_DAMAGED_BY_PLAYER, 2},
 	{OP_SET_CAR_STATUS, 2},
 	{OP_SET_PLAYER_VISIBLE, 2},
 	{OP_SET_CAR_HEADING, 2},
 	{OP_SET_CAR_COORDINATES, 4},
-	{OP_REGISTER_MONEY_MADE_TAXI, 1},
+	{OP_FLASH_HUD_OBJECT, 1}, {OP_FORCE_RAIN, 1},
 	{OP_UPDATE_BOAT_FOAM_ANIMATION, 1}, {OP_SET_CHAR_OBJ_ENTER_CAR_AS_DRIVER, 2},
 };
 
@@ -203,6 +204,8 @@ WarpPlayerOutOfCar(CPlayerPed *ped)
 	((void (__thiscall *)(CPed *))FN_CPed_RestartNonPartialAnims)(ped);	// CPed::RestartNonPartialAnims
 	((void (__thiscall *)(void *))FN_cAudioManager_PlayerJustLeftCar)((void *)EXE_AT(0x880FC0));	// AudioManager.PlayerJustLeftCar
 }
+
+static void __fastcall StoreCarHook(CRunningScript *s, void *, uint32 *ip, int n);
 
 int8
 GameScriptCommand(CRunningScript *s, int8 (*run)(CRunningScript *))
@@ -354,7 +357,9 @@ GameScriptCommand(CRunningScript *s, int8 (*run)(CRunningScript *))
 	case OP_IS_PLAYER_IN_CAR: {
 		CVehicle *v = CPools::GetVehiclePool()->GetAt(P[1]);
 		CPed *pl = CWorld::Players[P[0]].m_pPed;
-		extra = v && !(pl && pl->bInVehicle && pl->m_pMyVehicle == v) && CCoop::CheckMayAskGuest() && CCoop::IsGuestCar(v);
+		// (the guest took the host's cab: the host's taxi job is over)
+		extra = v && !(pl && pl->bInVehicle && pl->m_pMyVehicle == v) && CCoop::CheckMayAskGuest() && CCoop::IsGuestCar(v)
+			&& !CCoop::HostTaxiCommand();
 		if(extra){
 			CCoop::ScriptPlayer(s, 1);
 			static uint32 said;
@@ -515,6 +520,19 @@ GameScriptCommand(CRunningScript *s, int8 (*run)(CRunningScript *))
 		s->m_nIp = ip;
 		return 0;
 	}
+	case OP_STORE_CAR_PLAYER_IS_IN: case OP_STORE_CAR_PLAYER_IS_IN_NO_SAVE: {	// "in a car?" passed for the other player: its car
+		CPlayerPed *p = FindPlayerPed();
+		if(!p || p->bInVehicle || !CCoop::IsHostLinked()) break;
+		// the exe's handler, asked with the player on foot, leaves its second argument unread: the script runs on from inside the command (a crash)
+		CPed *other = p == CCoop::RealHostPed() ? CCoop::GuestPedFor(p) : CCoop::RealHostPed();
+		CVehicle *v = other && other->bInVehicle ? other->m_pMyVehicle : nil;
+		printf("[COOP] script stores the car of a player on foot: %s\n", v ? "the other player's car" : "none");
+		params[0] = v ? CPools::GetVehiclePool()->GetIndex(v) : -1;
+		if(op == OP_STORE_CAR_PLAYER_IS_IN) StoreCarHook(s, nil, &ip, 1);
+		else ((void (__thiscall *)(CRunningScript *, uint32 *, int16))FN_CRunningScript_StoreParameters)(s, &ip, 1);
+		s->m_nIp = ip;
+		return 0;
+	}
 	case OP_IS_WANTED_LEVEL_GREATER:	// the stars of the player the script's last check named
 		if(P[0] == 0 && CWorld::Players[0].m_pPed){
 			extra = CCoop::ScriptWantedLevel(s, CWorld::Players[0].m_pPed->m_pWanted->GetWantedLevel()) > P[1];
@@ -532,10 +550,12 @@ GameScriptCommand(CRunningScript *s, int8 (*run)(CRunningScript *))
 		if(v) carFrom = v->GetPosition();
 		break;
 	}
-	case OP_REGISTER_MONEY_MADE_TAXI:	// two taxi jobs share one shift total: each registers what the other has not
-		*(int32 *)EXE_AT(0x941544) += CCoop::TaxiMoneyToRegister(P[0]);	// CStats::MoneyMadeWithTaxi
-		s->m_nIp = ip;
-		return 0;
+	case OP_FLASH_HUD_OBJECT:
+		if(CHud::m_ItemToFlash != P[0]) CCoop::CutEvent(CUT_FLASH_HUD, P[0]);
+		break;
+	case OP_FORCE_RAIN:
+		if(CWeather::bScriptsForceRain != (P[0] != 0)) CCoop::CutEvent(CUT_FORCE_RAIN, P[0] != 0);
+		break;
 #include "coop_script_cmds_before.inc"	// the cases both games share
 	}
 	if(extra && !skip){
@@ -1096,7 +1116,7 @@ PlayerIndex(CPed *p)
 static void
 RunCommand(int op, int n, const ScmArg *a)
 {
-	static uint8 scr[0x200];	// a CRunningScript (0x88 in the exe), never in the exe's lists
+	static uint8 scr[0x200];	// a CRunningScript (0x88 in the exe), in the exe's list only while its command runs
 	CRunningScript *s = (CRunningScript *)scr;
 	memset(scr, 0, sizeof(scr));
 	((void (__thiscall *)(CRunningScript *))AsiFn<uintptr_t>(FN_CRunningScript_Init))(s);	// CRunningScript::Init (ScriptInitHook)
@@ -1122,7 +1142,13 @@ RunCommand(int op, int n, const ScmArg *a)
 	}
 	s->m_nIp = at;
 	printf("[COOP] test step runs command %04X through the exe's handler\n", op);
+	// in the exe's list for the length of the command: a script outside it is taken for a mod's, and its events stay with the host
+	s->m_pNext = CTheScripts::pActiveScripts;
+	CTheScripts::pActiveScripts = s;
+	void *ran = CCoop::runningScript;
 	((int8 (__thiscall *)(CRunningScript *))AsiFn<uintptr_t>(FN_CRunningScript_ProcessOneCommand))(s);	// ProcessOneCommand (CmdHook)
+	CTheScripts::pActiveScripts = s->m_pNext;
+	CCoop::runningScript = ran;	// the step's own events after it are no mod's either
 	memcpy(b, keep, sizeof(keep));
 }
 // CRunningScript::Init

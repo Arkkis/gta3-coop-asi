@@ -158,8 +158,6 @@ GameRcEvent(const CutEv &e)
 	}
 }
 void GameBikeKnockRider(const CutEv &) {}
-void GameMeleeBlow(const EvGame &) {}
-void GamePickupSound(const EvGame &) {}
 bool PlaceAtContact(int n) { return false; }
 
 static MiscCrane craneGoal[NUM_CRANES];

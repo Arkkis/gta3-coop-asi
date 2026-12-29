@@ -230,7 +230,7 @@ enum Config : int { NUM_WATERCANNONS = 3, NUM_CRANES = 8, NUM3DMARKERS = 32, NUM
 enum EmergencyPedState : unsigned int { EMERGENCY_PED_READY = 0 };
 enum FightMoveHitLevel : unsigned char { HITLEVEL_MEDIUM = 3, HITLEVEL_HIGH = 4 };
 enum ModelInfoType : unsigned char { MODEL_INFO_VEHICLE = 5, MITYPE_VEHICLE = 5, MODEL_INFO_PED = 6, MITYPE_PED = 6 };
-enum PedNode : int { PED_MID = 1, PED_HANDR = 6, PED_NODE_MAX = 12 };
+enum PedNode : int { PED_MID = 1, PED_HANDR = 6, PED_UPPERLEGL = 7, PED_UPPERLEGR = 8, PED_NODE_MAX = 12 };
 enum PedState : unsigned int { PEDSTATE_NONE = 0, PED_NONE = 0, PEDSTATE_IDLE = 1, PED_IDLE = 1, PEDSTATE_LOOK_ENTITY = 2, PED_LOOK_ENTITY = 2, PEDSTATE_LOOK_HEADING = 3, PED_LOOK_HEADING = 3, PEDSTATE_WANDER_PATH = 5, PED_WANDER_PATH = 5, PEDSTATE_SEEK_POSITION = 6, PED_SEEK_POS = 6, PEDSTATE_SEEK_ENTITY = 7, PED_SEEK_ENTITY = 7, PEDSTATE_FLEE_POSITION = 8, PED_FLEE_POS = 8, PEDSTATE_FLEE_ENTITY = 9, PED_FLEE_ENTITY = 9, PEDSTATE_SNIPER_MODE = 12, PED_SNIPER_MODE = 12, PEDSTATE_CHAT = 20, PED_CHAT = 20, PEDSTATE_SEEK_CAR = 24, PED_SEEK_CAR = 24, PEDSTATE_SOLICIT = 28, PED_SOLICIT = 28, PEDSTATE_INVESTIGATE = 30, PED_INVESTIGATE = 30, PEDSTATE_FALL = 36, PED_FALL = 36, PEDSTATE_ENTER_TRAIN = 41, PED_ENTER_TRAIN = 41, PEDSTATE_EXIT_TRAIN = 42, PED_EXIT_TRAIN = 42, PEDSTATE_ARREST_PLAYER = 43, PED_ARREST_PLAYER = 43, PEDSTATE_DRIVING = 44, PED_DRIVING = 44, PEDSTATE_OPEN_DOOR = 47, PED_OPEN_DOOR = 47, PEDSTATE_DIE = 48, PED_DIE = 48, PEDSTATE_DEAD = 49, PED_DEAD = 49, PEDSTATE_CARJACK = 50, PED_CARJACK = 50, PEDSTATE_DRAG_FROM_CAR = 51, PED_DRAG_FROM_CAR = 51, PEDSTATE_ENTER_CAR = 52, PED_ENTER_CAR = 52, PEDSTATE_STEAL_CAR = 53, PED_STEAL_CAR = 53, PEDSTATE_EXIT_CAR = 54, PED_EXIT_CAR = 54, PEDSTATE_ARRESTED = 56, PED_ARRESTED = 56 };
 enum PhoneState : unsigned int { PHONE_STATE_9 = 9 };
 enum StreamFlags : int { STREAMFLAGS_DONT_REMOVE = 1, GAME_REQUIRED = 2, STREAMFLAGS_SCRIPTOWNED = 2, MISSION_REQUIRED = 4, STREAMFLAGS_DEPENDENCY = 4, KEEP_IN_MEMORY = 8, STREAMFLAGS_PRIORITY = 8 };
@@ -895,6 +895,7 @@ struct CPedIK {
 		struct { char _p1[0x24]; int32 m_flags; };
 	};
 	auto GetComponentPosition(RwV3d &, unsigned int) -> void;
+	auto RotateTorso(AnimBlendFrameData *, const float *, bool) -> void;
 	CPedIK() {}
 };
 
@@ -1663,20 +1664,24 @@ struct CKeyboardState {
 		struct { char _p4[0x18]; short standardKeys[256]; };
 		struct { char _p5[0x218]; short ESC; };
 		struct { char _p6[0x218]; short esc; };
-		struct { char _p7[0x23C]; short ENTER; };
-		struct { char _p8[0x23C]; short enter; };
-		struct { char _p9[0x254]; short BACKSP; };
-		struct { char _p10[0x254]; short back; };
-		struct { char _p11[0x25A]; short EXTENTER; };
-		struct { char _p12[0x25A]; short extenter; };
-		struct { char _p13[0x25C]; short LSHIFT; };
-		struct { char _p14[0x25C]; short lshift; };
-		struct { char _p15[0x25E]; short RSHIFT; };
-		struct { char _p16[0x25E]; short rshift; };
-		struct { char _p17[0x262]; short LCTRL; };
-		struct { char _p18[0x262]; short lctrl; };
-		struct { char _p19[0x264]; short RCTRL; };
-		struct { char _p20[0x264]; short rctrl; };
+		struct { char _p7[0x22A]; short LEFT; };
+		struct { char _p8[0x22A]; short left; };
+		struct { char _p9[0x22C]; short RIGHT; };
+		struct { char _p10[0x22C]; short right; };
+		struct { char _p11[0x23C]; short ENTER; };
+		struct { char _p12[0x23C]; short enter; };
+		struct { char _p13[0x254]; short BACKSP; };
+		struct { char _p14[0x254]; short back; };
+		struct { char _p15[0x25A]; short EXTENTER; };
+		struct { char _p16[0x25A]; short extenter; };
+		struct { char _p17[0x25C]; short LSHIFT; };
+		struct { char _p18[0x25C]; short lshift; };
+		struct { char _p19[0x25E]; short RSHIFT; };
+		struct { char _p20[0x25E]; short rshift; };
+		struct { char _p21[0x262]; short LCTRL; };
+		struct { char _p22[0x262]; short lctrl; };
+		struct { char _p23[0x264]; short RCTRL; };
+		struct { char _p24[0x264]; short rctrl; };
 	};
 	CKeyboardState() {}
 };
@@ -1746,7 +1751,13 @@ struct CModelInfo {
 struct CMouseControllerState {
 	union {
 		char _size[0x10];
-		struct { char _p1[0x8]; float x; };
+		struct { bool LMB; };
+		struct { bool lmb; };
+		struct { char _p3[0x3]; bool WHEELUP; };
+		struct { char _p4[0x3]; bool wheelUp; };
+		struct { char _p5[0x4]; bool WHEELDN; };
+		struct { char _p6[0x4]; bool wheelDown; };
+		struct { char _p7[0x8]; float x; };
 	};
 	CMouseControllerState() {}
 };
@@ -2340,12 +2351,12 @@ struct CStreaming {
 	union {
 		char _size[0x1];
 	};
-	static CStreamingInfo (&ms_aInfoForModel)[6350];
 	static unsigned int &ms_memoryAvailable;
 	static unsigned int &ms_memoryUsed;
 	static CDirectory *&ms_pExtraObjectsDir;
 	static unsigned int &ms_streamingBufferSize;
 	static auto HasModelLoaded(int32) -> bool;
+	static auto Info(int32) -> CStreamingInfo &;
 	static auto LoadAllRequestedModels(bool) -> void;
 	static auto LoadScene(const CVector &) -> void;
 	static auto RemoveUnusedBigBuildings(eLevelName) -> void;
@@ -2365,6 +2376,8 @@ struct CStreamingInfo {
 		struct { char _p2[0xC]; unsigned int m_nCdPosn; };
 		struct { char _p3[0x10]; unsigned int cdSize; };
 		struct { char _p4[0x10]; unsigned int m_nCdSize; };
+		struct { char _p5[0x8]; unsigned char m_loadState; };
+		struct { char _p6[0x8]; unsigned char m_nLoadState; };
 	};
 	auto GetCdPosnAndSize(unsigned int &, unsigned int &) -> bool;
 	auto SetCdPosnAndSize(unsigned int, unsigned int) -> void;
@@ -3503,6 +3516,10 @@ static_assert(offsetof(CKeyboardState, VK_KEYS) == 0x18, "CKeyboardState::VK_KEY
 static_assert(offsetof(CKeyboardState, standardKeys) == 0x18, "CKeyboardState::standardKeys");
 static_assert(offsetof(CKeyboardState, ESC) == 0x218, "CKeyboardState::ESC");
 static_assert(offsetof(CKeyboardState, esc) == 0x218, "CKeyboardState::esc");
+static_assert(offsetof(CKeyboardState, LEFT) == 0x22A, "CKeyboardState::LEFT");
+static_assert(offsetof(CKeyboardState, left) == 0x22A, "CKeyboardState::left");
+static_assert(offsetof(CKeyboardState, RIGHT) == 0x22C, "CKeyboardState::RIGHT");
+static_assert(offsetof(CKeyboardState, right) == 0x22C, "CKeyboardState::right");
 static_assert(offsetof(CKeyboardState, ENTER) == 0x23C, "CKeyboardState::ENTER");
 static_assert(offsetof(CKeyboardState, enter) == 0x23C, "CKeyboardState::enter");
 static_assert(offsetof(CKeyboardState, BACKSP) == 0x254, "CKeyboardState::BACKSP");
@@ -3529,6 +3546,18 @@ static_assert(sizeof(CMenuManager) == 0x564, "CMenuManager");
 static_assert(sizeof(CMessages) == 0x1, "CMessages");
 static_assert(sizeof(CMissionCleanup) == 0x194, "CMissionCleanup");
 static_assert(sizeof(CModelInfo) == 0x1, "CModelInfo");
+static_assert(offsetof(CMouseControllerState, LMB) == 0x0, "CMouseControllerState::LMB");
+static_assert(sizeof(((CMouseControllerState *)0)->LMB) == 1, "CMouseControllerState::LMB: plugin-sdk's size");
+static_assert(offsetof(CMouseControllerState, lmb) == 0x0, "CMouseControllerState::lmb");
+static_assert(sizeof(((CMouseControllerState *)0)->lmb) == 1, "CMouseControllerState::lmb: plugin-sdk's size");
+static_assert(offsetof(CMouseControllerState, WHEELUP) == 0x3, "CMouseControllerState::WHEELUP");
+static_assert(sizeof(((CMouseControllerState *)0)->WHEELUP) == 1, "CMouseControllerState::WHEELUP: plugin-sdk's size");
+static_assert(offsetof(CMouseControllerState, wheelUp) == 0x3, "CMouseControllerState::wheelUp");
+static_assert(sizeof(((CMouseControllerState *)0)->wheelUp) == 1, "CMouseControllerState::wheelUp: plugin-sdk's size");
+static_assert(offsetof(CMouseControllerState, WHEELDN) == 0x4, "CMouseControllerState::WHEELDN");
+static_assert(sizeof(((CMouseControllerState *)0)->WHEELDN) == 1, "CMouseControllerState::WHEELDN: plugin-sdk's size");
+static_assert(offsetof(CMouseControllerState, wheelDown) == 0x4, "CMouseControllerState::wheelDown");
+static_assert(sizeof(((CMouseControllerState *)0)->wheelDown) == 1, "CMouseControllerState::wheelDown: plugin-sdk's size");
 static_assert(offsetof(CMouseControllerState, x) == 0x8, "CMouseControllerState::x");
 static_assert(sizeof(CMouseControllerState) == 0x10, "CMouseControllerState");
 static_assert(offsetof(COnscreenTimerEntry, m_nTimerOffset) == 0x0, "COnscreenTimerEntry::m_nTimerOffset");
@@ -3708,6 +3737,8 @@ static_assert(offsetof(CStreamingInfo, cdPosn) == 0xC, "CStreamingInfo::cdPosn")
 static_assert(offsetof(CStreamingInfo, m_nCdPosn) == 0xC, "CStreamingInfo::m_nCdPosn");
 static_assert(offsetof(CStreamingInfo, cdSize) == 0x10, "CStreamingInfo::cdSize");
 static_assert(offsetof(CStreamingInfo, m_nCdSize) == 0x10, "CStreamingInfo::m_nCdSize");
+static_assert(offsetof(CStreamingInfo, m_loadState) == 0x8, "CStreamingInfo::m_loadState");
+static_assert(offsetof(CStreamingInfo, m_nLoadState) == 0x8, "CStreamingInfo::m_nLoadState");
 static_assert(sizeof(CStreamingInfo) == 0x14, "CStreamingInfo");
 static_assert(sizeof(CText) == 0x14, "CText");
 static_assert(offsetof(tBuildingSwap, m_pBuilding) == 0x0, "tBuildingSwap::m_pBuilding");
@@ -4005,6 +4036,7 @@ inline void CCarCtrl::JoinCarWithRoadSystem(CVehicle *vehicle) { return AsiFn<vo
 inline void CCarCtrl::RegisterVehicleOfInterest(CVehicle *vehicle) { return AsiFn<void (__cdecl *)(CVehicle *)>(A3(0x41f6e0, 0x41f6e0, 0x41f6e0))(vehicle); }
 inline void CCarCtrl::SwitchVehicleToRealPhysics(CVehicle *vehicle) { return AsiFn<void (__cdecl *)(CVehicle *)>(A3(0x41f7f0, 0x41f7f0, 0x41f7f0))(vehicle); }
 inline void CPedIK::GetComponentPosition(RwV3d &pos, unsigned int node) { return (this->*AsiFn<void (CPedIK::*)(RwV3d &, unsigned int)>(A3(0x4ed0f0, 0x4ed1a0, 0x4ed130)))(pos, node); }
+inline void CPedIK::RotateTorso(AnimBlendFrameData * a0, const float * a1, bool a2) { return (this->*AsiFn<void (CPedIK::*)(AnimBlendFrameData *, const float *, bool)>(A3(0x4eddb0, 0x4ede60, 0x4eddf0)))(a0, a1, a2); }
 inline bool CWeapon::Fire(CEntity *shooter, CVector *fireSource) { return (this->*AsiFn<bool (CWeapon::*)(CEntity *, CVector *)>(A3(0x55c380, 0x55c4b0, 0x55c460)))(shooter, fireSource); }
 inline bool CWeapon::IsTypeMelee() { return (this->*AsiFn<bool (CWeapon::*)()>(A3(0x563fb0, 0x5640e0, 0x564090)))(); }
 inline bool &CPed::bNastyLimbsCheat = *(bool *)A3(0x95cd44, 0x95cefc, 0x96d03c);
@@ -4361,7 +4393,6 @@ inline int &CStats::TotalNumberOfUniqueJumps = *(int *)A3(0x8e2dc0, 0, 0);
 inline float &CStats::TotalProgressInGame = *(float *)A3(0x885b2c, 0, 0);
 inline void CStats::LoadStats(unsigned char *bufferPointer, unsigned int structSize) { return AsiFn<void (__cdecl *)(unsigned char *, unsigned int)>(A3(0x04ab670, 0, 0))(bufferPointer, structSize); }
 inline void CStats::SaveStats(unsigned char *bufferPointer, unsigned int *structSize) { return AsiFn<void (__cdecl *)(unsigned char *, unsigned int *)>(A3(0x04ab3e0, 0, 0))(bufferPointer, structSize); }
-inline CStreamingInfo (&CStreaming::ms_aInfoForModel)[6350] = *(CStreamingInfo (*)[6350])A3(0x6c7088, 0, 0);
 inline unsigned int &CStreaming::ms_memoryAvailable = *(unsigned int *)A3(0x880f8c, 0, 0);
 inline unsigned int &CStreaming::ms_memoryUsed = *(unsigned int *)A3(0x940568, 0, 0);
 inline CDirectory *&CStreaming::ms_pExtraObjectsDir = *(CDirectory **)A3(0x95cb90, 0, 0);

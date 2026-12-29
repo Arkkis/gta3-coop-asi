@@ -301,6 +301,48 @@ GameEvent(const EvGame &g)
 		if(isHost) GuestAdrenaline(g);
 		return;
 	}
+	if(g.what == EVG_MELEEBLOW) GameMeleeBlow(g);
+	else if(g.what == EVG_PICKUPSOUND) GamePickupSound(g);
+}
+
+// The local player's blow landed and made its sound: the avatar's swing is only an anim and makes none, so the other game plays it there
+void
+CCoop::BlowSound(int sound, float volume)
+{
+	if(coopState != COOP_LINKED) return;
+	CoopEvent e = {};
+	e.kind = EV_GAME;
+	e.game.what = EVG_MELEEBLOW;
+	e.game.f[0] = volume;
+	e.game.i[0] = sound;
+	QueueEvent(e);
+}
+
+// The local player took a pickup: only the finder's game played its sound
+void
+CCoop::PickupSound(int sound, int param)
+{
+	if(coopState != COOP_LINKED) return;
+	CoopEvent e = {};
+	e.kind = EV_GAME;
+	e.game.what = EVG_PICKUPSOUND;
+	e.game.i[0] = sound;
+	e.game.i[1] = param;
+	QueueEvent(e);
+}
+
+void
+GameMeleeBlow(const EvGame &g)
+{
+	if(coopAudit) printf("[COOP] the other player's blow landed (sound %d): its sound plays here\n", g.i[0]);
+	if(proxy && g.i[0] >= 0 && g.i[0] < 167) DMAudio.PlayOneShot(proxy->m_audioEntityId, (uint16)g.i[0], g.f[0]);
+}
+
+void
+GamePickupSound(const EvGame &g)
+{
+	printf("[COOP] the other player picked a pickup (sound %d): its sound plays here\n", g.i[0]);	// always on
+	DMAudio.PlayFrontEndSound((uint16)g.i[0], g.i[1]);
 }
 bool
 GameCheatIsWanted(const char *typed)
@@ -331,7 +373,59 @@ GameSetCheatSwitches(uint32 b)
 	CVehicle::bCheat3 = (b & 8) != 0;
 	CPed::bNastyLimbsCheat = (b & 16) != 0;
 }
-void GameAfterPlacing(void) {}
+
+// A player walking aslant under the mouse camera has its thighs turned to where it walks. The engine does so for the local player only, so
+// the turn goes over (coopFootTurn, gunLR on foot) and the avatar's thighs get the same turn after its anims are worked out
+static float legsNow;
+static uint32 legsFrame;
+static struct {
+	float turn;	// eased: the state comes in steps
+	RwMatrix put[2], under[2];	// the thighs as turned, and as the anims had them
+	RwFrame *was[2];
+} avatarLegs[MULTI_MAX];	// one per guest
+void
+CoopLegsTurned(float a)	// the engine turned the local player's legs this frame
+{
+	legsNow = a;
+	legsFrame = CTimer::GetFrameCounter();
+}
+static void
+AvatarLegs(void)
+{
+	auto &legs = avatarLegs[CoopMultiCur()];
+	float &turn = legs.turn;
+	RwMatrix *put = legs.put, *under = legs.under;
+	RwFrame **was = legs.was;
+	coopFootTurn = legsFrame == CTimer::GetFrameCounter() ? legsNow : 0.0f;
+	bool foot = proxy && proxy->m_rwObject && !proxy->bInVehicle && !proxy->DyingOrDead() && remote.guestVeh < 0 && remote.seatVeh < 0;
+	float want = foot ? remote.gunLR/COOP_GUN_SCALE : 0.0f;
+	if(Abs(want) > HALFPI) want = 0.0f;	// the engine's own stops at 50 degrees
+	turn += (want - turn)*(1.0f - powf(0.5f, CTimer::GetTimeStep()/(50.0f/30.0f)));
+	static uint32 said;
+	if(coopAudit && (coopFootTurn != 0.0f || want != 0.0f) && CoopEvery(said, 1000))
+		printf("[COOP] legs turned: mine %.2f, the avatar's %.2f\n", coopFootTurn, turn);
+	if(!foot || Abs(turn) < 0.01f){
+		was[0] = was[1] = nil;
+		return;
+	}
+	const float yawPitch[2] = { turn, 0.0f };
+	for(int i = 0; i < 2; i++){
+		AnimBlendFrameData *node = proxy->m_pFrames[i ? PED_UPPERLEGR : PED_UPPERLEGL];
+		if(!node || !node->frame) continue;
+		RwMatrix *m = RwFrameGetMatrix(node->frame);
+		if(node->frame == was[i] && !memcmp(m, &put[i], sizeof(*m))) *m = under[i];	// the anim skipped it
+		under[i] = *m;
+		proxy->m_pedIK.RotateTorso(node, yawPitch, false);
+		put[i] = *m;
+		was[i] = node->frame;
+	}
+	proxy->UpdateRwFrame();
+}
+void
+GameAfterPlacing(void)	// CCoop::PostWorld, after the avatar is placed
+{
+	AvatarLegs();
+}
 void GameResetGuestLink(void) {}	// III's guest per-link state all fits guest.link.game
 
 // HostWaitFrame: the exe's own user pause, so the waiting screen never sees the world run
@@ -442,9 +536,21 @@ GameSitAnim(CPed *ped, CVehicle *car, bool driver)	// a seated avatar's sit anim
 	ped->m_pVehicleAnim = CAnimManager::BlendAnimation(ped->GetClump(), ASSOCGRP_STD,
 		driver ? car->GetDriverAnim() : car->bLowVehicle ? ANIM_STD_CAR_SIT_P_LO : ANIM_STD_CAR_SIT_P, 100.0f);
 }
-void GameDriverTaken(CVehicle *v) {}
-// III's passengers stay on a jack
-// III's PedSetInCarCB leaves the passengers seated
+// The guest sits down at the wheel: as CPed::PedSetInCarCB does for a player (its avatar is no player), the traffic's passengers get out
+void
+GameDriverTaken(CVehicle *v)
+{
+	for(int i = 0; i < v->m_nNumMaxPassengers; i++){
+		CPed *p = v->pPassengers[i];
+		if(p && p->CharCreatedBy == RANDOM_CHAR && p->m_leader != proxy && !p->IsPlayer() && !CCoop::IsProxy(p)
+			&& p->m_objective != OBJECTIVE_LEAVE_CAR){
+			p->SetObjective(OBJECTIVE_LEAVE_CAR, v);
+			printf("[COOP] the guest took the wheel of %d: passenger ped %d gets out\n",	// always on
+				CPools::GetVehicleRef(v), CPools::GetPedRef(p));
+		}
+	}
+}
+// III's passengers get out once the jacker sits (GameDriverTaken), not at the drag
 void GameJackPassengers(CVehicle *v, CPed *dragged) {}
 bool GameRideAnimOn(CPed *ped) { return false; }	// a sit anim of this game's own vehicles (no bikes here)
 bool GameSeatAims(CPed *p) { return false; }	// no pillion here

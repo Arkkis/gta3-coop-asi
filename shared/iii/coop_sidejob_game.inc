@@ -14,7 +14,7 @@ static struct {
 	int32 car[2], health[2];
 } para;
 
-enum { PARA_BLOCKS = 5248, PARA_BLOCK = 508, PARA_END = 11344, PARA_SUBS = 11898, PARA_SUBSEND = 12440 };
+enum { PARA_BLOCKS = 5248, PARA_BLOCK = 508, PARA_END = 11344, PARA_SUBS = 11898, PARA_SUBSEND = 12440, PARA_MAKE = 510 };
 
 
 static void
@@ -67,11 +67,31 @@ ParaRunAs(CRunningScript *s, const CommandStart &at, int who, bool retry)
 	return r;
 }
 
+// this job's level 1 got its second patient here: only then is level 2's count put back (not in single player)
+static bool raised;
+
 static int8
 RunParamedicCommand(CRunningScript *s, const CommandStart &at, int32 cmd)
 {
 	int owner = host.sideOwnerGuest ? 2 : 1;
 	int32 off = at.ip - SIZE_MAIN_SCRIPT;
+	// two patients on level 1 while linked (main.scm makes level N's N patients from 510, $1280 the count, $1279 the ones made, $1295 the
+	// level): each player has one to carry from the start. Level 2 is back to two ($1280 went 2 -> 3 at the level's end), so the twelve
+	// patient slots still last the twelve levels
+	if(off == PARA_MAKE && CoopScriptVar(1279) == 0){
+		int32 &count = CoopScriptVar(1280), level = CoopScriptVar(1295);
+		if(level == 1 && count == 1){	// a new job's first level, as main.scm made it
+			raised = CCoop::IsHostLinked();
+			if(raised){
+				count = 2;
+				printf("[COOP] ambulance: level 1 has two patients (linked)\n");	// always on
+			}
+		}else if(raised && level >= 2 && count == level + 1){
+			raised = false;
+			count = level;
+			printf("[COOP] ambulance: level %d back to %d patients\n", level, level);	// always on
+		}
+	}
 	int p = -1;
 	if(off >= PARA_BLOCKS && off < PARA_END){
 		p = (off - PARA_BLOCKS) / PARA_BLOCK;
@@ -531,6 +551,21 @@ static const float taxiVanillaCentre[26][2] = {	// the vanilla boxes' centres (F
 	{ 31.4f, -1072.8f },
 	{ 33.1f, -770.7f },
 	{ -748.2f, -607.9f }, { -1106.1f, 519.8f }, { -1111.6f, 159.5f }, { -1256.6f, -142.5f }, { -225.1f, 317.0f }, { -677.8f, 91.8f } };
+void
+GameSwapStoredCar(int32 &handle, bool &wasTraffic)
+{
+	int32 &index = *(int32 *)ADDR_CTheScripts_StoreVehicleIndex;
+	bool &random = *(bool *)ADDR_CTheScripts_StoreVehicleWasRandom;
+	int32 h = index;
+	bool was = random;
+	index = handle;
+	random = wasTraffic;
+	handle = h;
+	wasTraffic = was;
+}
+int32 GameGuestCounter(uint32 off, int32 value){ return value; }	// no job counts for each player alone
+void GameTextsSwapped(void){}	// a text's owner is noted as it is added (iii/hooks.cpp MsgAddHook), not by comparing the queues
+bool GameTaxiDestOpen(int region, int k){ return true; }	// a region is an island, and the script draws from the player's own
 const TaxiDest &GameTaxiDest(int region, int k){ return taxiDests[region][k]; }
 // 1-10 / 11-20 / 21-26 into $398, an island each
 int

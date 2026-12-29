@@ -98,6 +98,54 @@ static void RunGun(VFn orig, CVehicle *v)
 static void __fastcall TankHook(CVehicle *v) { RunGun(tankOrig, v); }
 static void __fastcall FireHook(CVehicle *v) { RunGun(fireOrig, v); }
 
+// CWaterCannon::PushPeds, called one frame in four for each jet: the exe looks only at peds inside the box round the jet's points, so a jet
+// along a street (a box with no width) or over the heads of peds nearer than its end knocked nobody down. Here every ped within WATER_REACH
+// of a point of the jet, on the side that runs the ped: a copy shows the fall its own side sends.
+static const int WATER_POINTS = 16, WATER_FALL_MS = 2000;
+static const float WATER_REACH = 2.24f, WATER_TOP_SPEED = 0.2f;
+struct WaterJet	// CWaterCannon
+{
+	int32 id;
+	int16 cur;
+	uint32 madeAt;
+	CVector pos[WATER_POINTS], speed[WATER_POINTS];
+	bool used[WATER_POINTS];
+};
+static_assert(sizeof(WaterJet) == 0x19C, "WaterJet");
+
+static void
+WaterHit(CPed *p, const CVector &water)
+{
+	int dir = p->GetLocalDirection(CVector2D(-water.x, -water.y));
+	p->bIsStanding = false;
+	p->ApplyMoveForce(0.0f, 0.0f, 2.0f*CTimer::GetTimeStep());
+	CVector &v = p->m_vecMoveSpeed;
+	v.x = (v.x + 0.6f*water.x)*0.5f;
+	v.y = (v.y + 0.6f*water.y)*0.5f;
+	float speed = Sqrt(v.x*v.x + v.y*v.y);
+	if(speed > WATER_TOP_SPEED){
+		v.x *= WATER_TOP_SPEED/speed;
+		v.y *= WATER_TOP_SPEED/speed;
+	}
+	p->SetFall(WATER_FALL_MS, (AnimationId)(ANIM_STD_HIGHIMPACT_FRONT + dir), 0);
+	if(p->m_pFire) p->m_pFire->Extinguish();
+}
+
+static void __fastcall
+WaterPush(WaterJet *jet)
+{
+	auto *pool = CPools::GetPedPool();
+	for(int k = 0; k < pool->GetSize(); k++){
+		CPed *p = pool->GetSlot(k);
+		if(!p || p->bInVehicle || CCoop::IsMirrorPed(p) || CCoop::IsProxy(p)) continue;
+		for(int i = 0; i < WATER_POINTS; i++){
+			if(!jet->used[i] || (jet->pos[i] - p->GetPosition()).MagnitudeSqr() > WATER_REACH*WATER_REACH) continue;
+			WaterHit(p, jet->speed[i]);
+			break;
+		}
+	}
+}
+
 // --- road blocks (CRoadBlocks). The second pass for the guest keeps its own in-or-out table (the exe's at 0x733810, 600 flags); a cop
 // car's target is never the hidden stand-in (the inlined FindPlayerPed at 0x4377F0); a road block car made for the guest is logged
 static bool guestInOrOut[MULTI_MAX][600];
@@ -826,7 +874,7 @@ typedef void (__thiscall *CheatFn)(void *, char);
 static CheatFn pcCheat;
 static void __fastcall PcCheatHook(void *pad, void *, char c)
 {
-	if(CCoop::NameTyping()) return;	// a player name with a cheat in it is no cheat
+	if(CCoop::NameTyping() || CCoop::SettingsTyping()) return;	// a player name with a cheat in it is no cheat
 	char *kb = (char *)EXE_AT(0x885B90);	// CPad::KeyBoardCheatString
 	static bool chatted;	// style-ok: function-static, a chat line was typed since the last letter here
 	if(CCoop::ChatOpen()){	// a chat line is text (GameLineCheat runs what is not)
@@ -1192,30 +1240,63 @@ static void __cdecl DetonatorHook(void)
 	((void (__cdecl *)(void))AsiFn<uintptr_t>(FN_CGarages_GivePlayerDetonator))();	// CGarages::GivePlayerDetonator
 }
 
-// ---- the searchlight of a mirrored police heli (CHeli::ProcessControl, VC's way): the host's heli lights the player it hunts, which
-// is not sent; the guest's copy follows the player nearer to it. After the exe's step (CHeli fields: plugin-sdk, CVehicle 0x288 + nodes)
+// ---- the searchlight of a mirrored police heli: CHeli::ProcessControl aims it near FindPlayerCoors; after the exe's step the guest's
+// copy has the host's light instead (CHeli fields: plugin-sdk, CVehicle 0x288 + nodes). III's helis have no ropes and no SWAT
+#define HELI_LIGHT_X(h) (*(float *)((char *)(h) + 0x2AC))
+#define HELI_LIGHT_Y(h) (*(float *)((char *)(h) + 0x2B0))
+#define HELI_LIGHT_BRIGHT(h) (*(float *)((char *)(h) + 0x2C4))
 typedef void (__thiscall *HeliFn)(CVehicle *);
 static HeliFn heliControl;
+void
+GameHeliState(CVehicle *h, float &x, float &y, float &bright, uint8 &ropes)
+{
+	x = HELI_LIGHT_X(h);
+	y = HELI_LIGHT_Y(h);
+	bright = HELI_LIGHT_BRIGHT(h);
+	ropes = 0;
+}
+// this game has no ropes
+bool
+GameOnRope(CPed *)
+{
+	return false;
+}
 static void __fastcall HeliControlHook(CVehicle *h, void *)
 {
-	heliControl(h);
-	if(!CCoop::IsMirror(h)) return;
-	float &lx = *(float *)((char *)h + 0x2AC), &ly = *(float *)((char *)h + 0x2B0), &li = *(float *)((char *)h + 0x2C4);
-	CVector at = FindPlayerCoors(), other, pos = h->GetPosition();
-	if(CCoop::OtherPlayerAt(&other) && (CVector2D(other) - CVector2D(pos)).MagnitudeSqr() < (CVector2D(at) - CVector2D(pos)).MagnitudeSqr())
-		at = other;
-	CoopPeerNearer(pos, &at);
-	if(lx == 0.0f && ly == 0.0f){
-		lx = pos.x;
-		ly = pos.y;
+	if(!CCoop::IsMirror(h)){
+		heliControl(h);
+		return;
 	}
-	float k = Min(1.0f, 0.02f * CTimer::GetTimeStep());
-	lx += (at.x - lx) * k;
-	ly += (at.y - ly) * k;
-	float d = (CVector2D(lx, ly) - CVector2D(pos)).Magnitude(), was = li;
-	bool noRain = (*(uint32 *)EXE_AT(0x9415F0) & 8) != 0;	// CCullZones::PlayerNoRain (ATTRZONE_NORAIN)
-	li = h->GetModelIndex() != 125 || noRain || d > 60.0f ? 0.0f : d < 40.0f ? 1.0f : 1.0f - (d - 40.0f) / 20.0f;	// MI_CHOPPER
-	if(was < 0.5f && li > 0.5f) printf("[COOP] mirror police heli lights its searchlight, %.0f m from its target\n", d);
+	float x = HELI_LIGHT_X(h), y = HELI_LIGHT_Y(h), bright = HELI_LIGHT_BRIGHT(h);
+	heliControl(h);
+	CCoop::MirrorHeliLight(h, x, y, bright);
+	HELI_LIGHT_X(h) = x;
+	HELI_LIGHT_Y(h) = y;
+	HELI_LIGHT_BRIGHT(h) = bright;
+}
+
+// the exe draws the light (the spot on the ground, the glare at the nose) and the red tail light of the helis in CHeli::pHelis only, which
+// UpdateHelis fills: the guest skips it, so its copies are drawn here
+typedef void (__cdecl *HelisDrawFn)(void);
+static HelisDrawFn helisDraw;
+static CVehicle *litHeli;	// the copy whose light is on: logged once each time a light comes on
+static void __cdecl
+HelisDrawHook(void)
+{
+	helisDraw();
+	if(!CCoop::IsGuest()) return;
+	bool any = false;
+	for(int i = CPools::GetVehiclePool()->GetSize(); i--;){
+		CVehicle *h = CPools::GetVehiclePool()->GetSlot(i);
+		if(!h || !CoopHeliModel(h->GetModelIndex()) || !CCoop::IsMirror(h)) continue;
+		((HeliFn)FN_CHeli_PreRenderAlways)(h);
+		if(HELI_LIGHT_BRIGHT(h) < 0.5f) continue;
+		any = true;
+		if(litHeli == h) continue;
+		litHeli = h;
+		printf("[COOP] mirror police heli lights its searchlight, %.0f m from its target\n", (CVector2D(HELI_LIGHT_X(h), HELI_LIGHT_Y(h)) - CVector2D(h->GetPosition())).Magnitude());
+	}
+	if(!any) litHeli = nil;
 }
 
 // ---- the police models streamed for the guest's wanted level too (CCoop::LawRequired in CStreaming::StreamCopModels): SWAT, FBI and
@@ -1291,7 +1372,12 @@ GuestThreatHooks(void)
 	patch::End();
 	patch::Begin("mirrored police heli searchlight");
 	heliControl = (HeliFn)patch::Hook(FN_CHeli_ProcessControl, HeliControlHook, 10);	// CHeli::ProcessControl
+	helisDraw = (HelisDrawFn)patch::Call(SITE_HelisDraw_call, HelisDrawHook);
 	patch::End();
+	// the exe draws the searchlight's glare 7 m ahead of the heli's middle, but its nose ends at 4.2 m: put it on the nose
+	static const float glareY = 4.3f, glareZ = -0.5f;
+	patch::Bytes(IMM_HeliGlare_y, &glareY, 4);
+	patch::Bytes(IMM_HeliGlare_z, &glareZ, 4);
 }
 
 // the guest's detonator from the bomb shop, the host's mines
@@ -1474,6 +1560,7 @@ GuestVehicleHooks(void)
 	patch::Begin("fire truck cannon");
 	// 0x522590 CAutomobile::FireTruckControl; 0x5225B1 call to CPad::GetWeapon in CAutomobile::FireTruckControl (0x522590)+0x21
 	fireOrig = (VFn)patch::Hook(FN_CAutomobile_FireTruckControl, FireHook, 8);
+	patch::Call(SITE_WaterPush_call, WaterPush);	// CWaterCannon::Update_OncePerFrame: call CWaterCannon::PushPeds
 	fireSpray = (PadFn)patch::Call(SITE_FireSpray_call, FireSpray);
 	// 0x52259A call to FindPlayerVehicle in CAutomobile::FireTruckControl (0x522590)+0xA; 0x5225A9 call to CPad::GetPad in
 	// CAutomobile::FireTruckControl (0x522590)+0x19; 0x5225CA call to CPad::GetPad in CAutomobile::FireTruckControl (0x522590)+0x3A;

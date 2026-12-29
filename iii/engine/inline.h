@@ -324,6 +324,14 @@ CTheScripts::StartNewScript(uint32 ip)
 {
 	return ((CRunningScript *(__cdecl *)(uint32))FN_CTheScripts_StartNewScript)(ip);
 }
+// the loading record of a model (or STREAM_OFFSET_TXD + a texture dictionary): the table is where the exe's own code looks for it. A limit
+// adjuster allocates a larger one and rewrites those operands; what stays at the old address never loads anything
+inline CStreamingInfo &
+CStreaming::Info(int32 id)
+{
+	uintptr_t loadStates = *(uintptr_t *)SITE_CStreaming_HasModelLoaded_loadState_operand;
+	return ((CStreamingInfo *)(loadStates - offsetof(CStreamingInfo, m_loadState)))[id];
+}
 // the CAR_DOOR_FLAG_ values
 inline uint8
 GetCarDoorFlag(int32 node)

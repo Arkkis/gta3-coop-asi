@@ -43,3 +43,6 @@ fn	CdStreamSync	0x406010				exe: cdecl (channel) -> status: if sectors are left 
 fn	CdStreamThread	0x406140				exe: the start address the CreateThread call in the stream start hands over (0x405C1D); waits on the queue semaphore, reads, then clears +4 and releases the semaphore of a channel whose waits byte (+0xD) is set (0x406245)
 data	gNumImages	0x621270				exe: the stream images open; CdStreamAddImage (0x406270) counts it up and indexes its name and handle tables with it (0x40629E)
 data	gpReadInfo	0x6212a4				exe: the 0x30-byte channel records; allocated in the stream init, indexed by channel in CdStreamSync (0x40601D) and CdStreamThread; 0 in the exe file
+fn	cSampleManager::ReleaseDigitalHandle	0x5664b0				exe: thiscall, no arguments: notes the 3D provider, closes it, calls AIL_digital_handle_release
+fn	cSampleManager::ReacquireDigitalHandle	0x5664f0				exe: thiscall, no arguments: calls AIL_digital_handle_reacquire, opens the noted 3D provider unless it is -1
+fn	psCameraBeginUpdate	0x580c70				exe: cdecl () -> bool: RwCameraBeginUpdate; on failure clears ForegroundApp and sends rsACTIVATE 0

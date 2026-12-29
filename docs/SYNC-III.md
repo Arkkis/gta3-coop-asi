@@ -8,7 +8,7 @@ What `SYNC-III.md` lists, checked on the plugin. Each item below "Verified" pass
 
 ### Connection
 - REPORT BUG (the CO-OP page, either player): both games' logs reach the crash server under one id (`report_bug`)
-- Host / join (the CO-OP page in the main and pause menus, or F9 / F10), disconnect from that page, online hosting through the router, session key
+- Host / join (the CO-OP page in the main and pause menus, or F9 / F10; from the main menu HOST and HOST ONLINE take a new game or a save slot), disconnect from that page, online hosting through the router, session key
 - Version check; different data files allowed with a warning; a model the other game lacks shows as a stock one; different mods or mod settings (other plugins, their .ini/.cfg/.toml) warn on both screens, naming them (`mods_differ`)
 - Shared frame rate 30
 - A save loaded or a new game started by the host while linked: the link is made again; the guest's pause menu refuses both until it disconnects
@@ -17,13 +17,15 @@ What `SYNC-III.md` lists, checked on the plugin. Each item below "Verified" pass
 
 ### Players
 - The tag over the other player: wanted stars, name, armour, health and the weapon's icon, drawn on foot and over a car, hidden behind a building; the PLAYER TAG switch of each player (on by default) hides it and holds after a restart. The numbers go in the vitals block, the name in the name block (core `docs/WIRE.md`) (pair runs looked at, 2026-12-27)
+- The player's model picked from the game's own characters (CO-OP > PLAYER > PLAYER; the list is `shared/iii/coop_peds_game.cpp`): each game shows the other player's pick, also when both pick the same one (pair runs looked at, 2026-12-29)
 - The text chat: a line typed by either player shows on both screens with the name of who wrote it
-- PLAYER NAME on the CO-OP page, in the main and pause menus: typed into the row, Enter saves it, Esc keeps the old one; the other game's tag shows it, also after a restart; an empty one is PLAYER 1 or PLAYER 2; a cheat typed as a name (GUNSGUNSGUNS) does nothing (pair runs looked at, 2026-12-27)
+- CO-OP > PLAYER > PLAYER NAME in the main and pause menus: typed into the row, Enter saves it, Esc keeps the old one; the other game's tag shows it, also after a restart; an empty one is PLAYER 1 or PLAYER 2; a cheat typed as a name (GUNSGUNSGUNS) does nothing (pair runs looked at, 2026-12-27)
+- The CO-OP page's sub-menus PLAYER, GAME, KEYS, NETWORK AND UPDATES in the main and pause menus: the settings of `coop3.ini`; a key row takes the next key pressed, Esc keeps the old one, Backspace on CHAT KEY is no chat key
 - The other player on the radar: an arrow turned the way it faces
 - A mission hiding the player for a cutscene: shown again for both when the scene shows it
 - Cutscenes: only the host skips them
 - The player model another mod loads (Rainbomizer): the other player sees it
-- Position, speed, heading, gait, animations (the other player's avatar)
+- Position, speed, heading, gait, animations, the legs' turn when walking diagonally (the other player's avatar)
 - Where the player looks and aims (lock-on: the exe has no free aim); throw strength
 - Controls held for both while the host's scene runs (cutscene, phone call)
 - The guest's ammo, for a mission's ammo checks
@@ -31,7 +33,7 @@ What `SYNC-III.md` lists, checked on the plugin. Each item below "Verified" pass
 - Weapons, aim, shots, muzzle flash, thrown grenades and molotovs (where they land, thrown as hard)
 - Hits on either player, applied in the player's own game
 - Melee hit reactions (the guest's punch on the host's ped); the guest punching a mission ped dead; a player flinches at the other's gunshots
-- Drive-by from the passenger seat; leaning at the wheel
+- Drive-by from any seat, the driver too (left side only while the other player sits beside it); leaning at the wheel
 - Rockets in flight (seen on the other screen, not only their blast)
 - What a mission gives the player: weapons, ammo, health, armour, infinite sprint, free jail and hospital
 - Death and arrest: own fade, own hospital or police station, mission restart point; dying in a car that blows up
@@ -85,10 +87,10 @@ What `SYNC-III.md` lists, checked on the plugin. Each item below "Verified" pass
 - Ramming a police car gives a star
 - Police radio reports the guest's own crimes on its side
 - FBI and army vehicles for the guest's wanted level
-- The police helicopter's searchlight on the guest's screen
+- The police helicopter's searchlight on the guest's screen (the host's own light: where it points and how bright)
 
 ### Missions and scripts
-- Story missions run on the host; checks about "the player" pass for either player, a chain of checks asks one player
+- Story missions run on the host; checks about "the player" pass for either player, a chain of checks asks one player; a script storing the car of a player on foot gets the other player's
 - Either player can start a mission at its contact; the fade shows on both screens
 - Cutscenes (both watch), scripted cameras
 - On-screen texts, help boxes (each player's own buttons), subtitles, big messages, each shown to the player it belongs to
@@ -115,8 +117,8 @@ What `SYNC-III.md` lists, checked on the plugin. Each item below "Verified" pass
 
 ### Side jobs
 Only with the original `main.scm` (`GameScriptKnown`, `shared/iii/coop_game.cpp`); with another one the host alone starts them and they run as the host's.
-- Taxi: one taxi each, one shift total of fares and money
-- Paramedic: patients shared, one level and timer
+- Taxi: a job each, with its own fares, clock and markers
+- Paramedic: patients shared, one level and timer; two patients on level 1 while linked
 - Fire truck: one target fire; passenger cannon or the partner's own truck
 - Vigilante: one target, either player's kill counts
 - Off-road checkpoints (Patriot Playground etc.): a checkpoint counts for either player

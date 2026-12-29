@@ -43,7 +43,6 @@ FollowersDefend(void)
 		p->SetLookTimer(500);
 	}
 }
-void GameReadKeys(void);	// ui.cpp
 // test switch COOP_GUARDMI: once linked, the pages of CModelInfo::ms_modelInfoPtrs (0x83D408, 5500 entries) are made read-only, so a
 // stray write into them crashes at its writer (a stray float in an entry crashes GetBoundRect)
 extern "C" __declspec(dllimport) int __stdcall VirtualProtect(void *, unsigned long, unsigned long, unsigned long *);
@@ -63,7 +62,7 @@ GameCoopBefore(void)
 	if(!coopInited){
 		coopInited = true;
 		CCoop::Init();
-		GameReadKeys();
+		CCoop::ReadKeys();
 		printf("[COOP] pools: %d peds, %d vehicles, %d objects\n",
 			CPools::GetPedPool()->GetSize(), CPools::GetVehiclePool()->GetSize(), CPools::GetObjectPool()->GetSize());
 	}

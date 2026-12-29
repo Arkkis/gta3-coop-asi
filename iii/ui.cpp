@@ -18,37 +18,6 @@ DrawFontsHook(void)
 	drawFonts();
 }
 
-// coop3.ini beside the plugin: [keys] host, join, online (F1-F12, a letter or a digit) chat (the same, or empty), paste (one, with Ctrl);
-// trainers and mod menus take F keys. No file, or a line missing or unreadable: the default
-void GameReadKeys(void)
-{
-	char path[MAX_PATH];
-	HMODULE self;
-	if(!GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)&GameReadKeys,
-		&self)
-		|| !GetModuleFileNameA(self, path, sizeof(path)))
-		return;
-	char *dot = strrchr(path, '.');
-	if(!dot || dot + 5 > path + sizeof(path)) return;
-	strcpy(dot, ".ini");
-	static const char *names[5] = { "host", "join", "online", "paste", "chat" };
-	for(int i = 0; i < 5; i++){
-		char v[16];
-		GetPrivateProfileStringA("keys", names[i], "?", v, sizeof(v), path);
-		if(!v[0] && i == 4) CCoop::keys[i] = 0;	// chat= with nothing after it: no chat here
-		if(!v[0] || !strcmp(v, "?")) continue;
-		CharUpperA(v);
-		int f = v[0] == 'F' && v[1] ? atoi(v + 1) : 0;
-		if(i != 3 && f >= 1 && f <= 12) CCoop::keys[i] = f;
-		else if(!v[1] && ((v[0] >= 'A' && v[0] <= 'Z') || (v[0] >= '0' && v[0] <= '9'))) CCoop::keys[i] = v[0];
-		else
-			printf("[COOP] coop3.ini: %s=%s is no key (F1-F12, a letter or a digit%s): the default stays\n",
-				names[i], v, i == 3 ? "; paste takes no F key" : "");
-	}
-	printf("[COOP] keys: host %s, join %s, online %s, paste Ctrl+%s, chat %s\n",
-		CCoop::KeyName(0), CCoop::KeyName(1), CCoop::KeyName(2), CCoop::KeyName(3), CCoop::KeyName(4));
-}
-
 // the HUD's scale beside the widescreen fix (core/src/coreui.cpp), at the screen's size
 float AsiHudScaleX(void) { return CoreHudScaleX(RsGlobal.width, RsGlobal.height); }
 float AsiHudScaleY(void) { return CoreHudScaleY(RsGlobal.width, RsGlobal.height); }
@@ -84,12 +53,15 @@ typedef void (__thiscall *MenuProcFn)(void *);
 static MenuProcFn menuProcess;
 static uint8 menuPad[0x54], menuMouse[0x10];
 static bool menuPadHidden;
+// the PLAYER NAME row is typed into or a KEYS row waits for its key: no key works the menu
+static bool MenuTyping(void) { return CCoop::NameTyping() || CCoop::SettingsTyping(); }
+static int MenuHostLoads(void);
 static void CoopPageBeforeProcess(void *menu);
 static void CoopPageAfterProcess(void *menu, bool mainMenu);
 static void __fastcall MenuProcessHook(void *menu, int)
 {
 	CoopPageBeforeProcess(menu);
-	if(!CCoop::NameTyping()) menuProcess(menu);	// typing the name: no key works the menu
+	if(!MenuTyping()) menuProcess(menu);
 	CoopPageAfterProcess(menu, false);
 	menuPadHidden = MenuActiveFlag(menu) && CCoop::IsLinked();
 	if(menuPadHidden){
@@ -100,8 +72,41 @@ static void __fastcall MenuProcessHook(void *menu, int)
 		*(float *)(mouse + 8) = *(float *)(mouse + 12) = 0.0f;
 	}
 }
+// and the world is drawn behind the menu, its picture dimmed (as in Vice City): a character picked on the PLAYER row is seen at once.
+// Idle draws no world under an active menu unless this flag of the menu's is set; the exe only ever clears it
+static bool menuOverWorld;
+typedef void (__thiscall *SpriteDrawFn)(CSprite2d *, const CRect &, const CRGBA &);
+static SpriteDrawFn menuPicture, menuLastPicture;
+static void (__cdecl *menuBlack)(const CRect &, const CRGBA &);
+static void __fastcall
+MenuPictureHook(CSprite2d *s, int, const CRect &r, const CRGBA &c)
+{
+	if(!menuOverWorld){
+		menuPicture(s, r, c);
+		return;
+	}
+	void (__cdecl *state)(int, int) = (void (__cdecl *)(int, int))FN_RwRenderStateSet;
+	state(10, 5);	// blend by alpha: rwRENDERSTATESRCBLEND rwBLENDSRCALPHA
+	state(11, 6);	// rwRENDERSTATEDESTBLEND rwBLENDINVSRCALPHA
+	CSprite2d::DrawRect(r, CRGBA(0, 0, 0, 30));
+	state(12, 1);	// rwRENDERSTATEVERTEXALPHAENABLE
+	menuPicture(s, r, CRGBA(c.r, c.g, c.b, (uint8)(c.a*25/255)));
+}
+static void __fastcall
+MenuLastPictureHook(CSprite2d *s, int, const CRect &r, const CRGBA &c)
+{
+	if(!menuOverWorld) menuLastPicture(s, r, c);
+}
+static void __cdecl
+MenuBlackHook(const CRect &r, const CRGBA &c)
+{
+	if(!menuOverWorld) menuBlack(r, c);
+}
 void GameMenuPadBack(void)	// game.cpp, after CGame::Process
 {
+	if(int mode = MenuHostLoads()) CCoop::HostLoadedGame(mode);
+	menuOverWorld = MenuActiveFlag((void *)ADDR_FrontEndMenuManager) && CCoop::IsLinked();
+	*(bool *)(ADDR_FrontEndMenuManager + 0x452) = menuOverWorld;	// m_bRenderGameInMenu
 	if(!menuPadHidden) return;
 	menuPadHidden = false;
 	// CPad::NewMouseControllerState
@@ -127,6 +132,9 @@ GameReplayHooks(void)
 	// CMenuManager::SwitchMenuOnAndOff's CTimer::StartUserPause
 	startUserPause = (void (__cdecl *)(void))patch::Call(SITE_UserPauseHook_call, UserPauseHook);
 	menuProcess = (MenuProcFn)patch::Call(SITE_MenuProcessHook_call, MenuProcessHook);	// CGame::Process's FrontEndMenuManager.Process
+	for(uintptr_t at : SITES_MenuPictureHook_calls) menuPicture = (SpriteDrawFn)patch::Call(at, MenuPictureHook);
+	menuLastPicture = (SpriteDrawFn)patch::Call(SITE_MenuLastPictureHook_call, MenuLastPictureHook);
+	menuBlack = (void (__cdecl *)(const CRect &, const CRGBA &))patch::Call(SITE_MenuBlackHook_call, MenuBlackHook);
 	patch::End();
 }
 
@@ -204,29 +212,33 @@ GameMenuCoopStart(int mode)
 }
 
 // ---- the CO-OP page of the menu. The main menu and the pause menu get a
-// CO-OP row before Quit, leading to the exe's unused multiplayer page 21 (its own background): HOST, HOST ONLINE, JOIN, DISCONNECT, REPORT BUG,
-// PLAYER, CO-OP: ON/OFF, FRAME RATE, REVIVE, PLAYER TAG, PLAYER NAME, BACK. Each leads to another unused page (29, 32, 33,
-// 30 for DISCONNECT, the PS2 memory card test page 20 for REPORT BUG, the PS2 no-card page 25 for PLAYER,
-// 19 for CO-OP: ON/OFF, the PS2 save-failed page 22 for FRAME RATE,
-// its twin 23 for REVIVE: none with a value drawn beside the row that leads to it; 28, the map choice, drew the map name over REPORT BUG,
-// 31, the game type, its name over PLAYER; PLAYER TAG and PLAYER NAME share REVIVE's, the row picked tells them apart) that is
-// seen after the menu's Process and turned back to the CO-OP page before anything draws it: from the main menu a co-op new game
+// CO-OP row before Quit, leading to the exe's unused multiplayer page 21 (its own background): HOST, HOST ONLINE, JOIN, DISCONNECT, the
+// sub-menus PLAYER, GAME, KEYS, NETWORK AND UPDATES (the core's lists, coop_settings.cpp), REPORT BUG, BACK. HOST to JOIN, DISCONNECT and
+// REPORT BUG each lead to another unused page (29, 32, 33, 30, the PS2 memory card test page 20), a sub-menu's row to the PS2 page 23
+// (none with a value drawn beside the row that leads to it; 28, the map choice, drew the map name over REPORT BUG, 31, the game type, its
+// name over PLAYER), that is seen after the menu's Process and turned back before anything draws it: from the main menu a co-op new game
 // (CCoop::MenuStart 1, 2, 3), from the pause menu the running game's F9, F11, F10 (CCoop::MenuKey) and the menu closes. A menu table
-// another mod changed is left alone (logged).
+// another mod changed is left alone (logged). The sub-menus share page 50, the server filter of the same unused multiplayer, filled with
+// the picked one's rows as it opens.
 struct MenuRow { int32 action; char name[8]; int32 slot, target; };
 struct MenuPage { char name[8]; int32 shown, prev[2], parent[2]; MenuRow row[18]; };
 static MenuPage *const menuPages = (MenuPage *)ADDR_aScreens;	// aScreens
-static const int pageCoop = 21, pageHost = 29, pageOnline = 32, pageJoin = 33, pageDisc = 30, pageBug = 20, pageSkin = 25,
-	pageOnOff = 19, pageFps = 22, pageRevive = 23, pageMain = 51, pagePause = 52, pageQuit = 42,
-	actChange = 2;
-static const int rowPlayers = 9, rowTag = 10, rowName = 11;	// PLAYERS', PLAYER TAG's and PLAYER NAME's rows on the CO-OP page
+static const int pageCoop = 21, pageHost = 29, pageOnline = 32, pageJoin = 33, pageDisc = 30, pageBug = 20, pageRow = 23, pageSets = 50,
+	pageMain = 51, pagePause = 52, pageQuit = 42, actChange = 2;	// pageRow: a setting's row leads there
 static bool coopPage;
-static int coopRowBefore = -1;	// the CO-OP page's highlighted row as the menu's Process began (picking a row resets it), -1 another page
+// HOST and HOST ONLINE from the main menu: the exe's load page 8 with NEW GAME after its slots, for this visit only. A slot goes on
+// through the exe's own confirm (11) and loading (14) pages, the error pages (16, 49) lead back; the loaded game's first frame hosts it
+// (GameMenuPadBack)
+static const int pageLoad = 8, pageLoadConfirm = 11, pageLoading = 14, pageLoadError = 16, pageLoadBad = 49, rowNewGame = 9;
+static int hostChoice;	// 1 HOST, 2 HOST ONLINE: the load page is the host's choice; 0 it is the game's own
+static MenuPage loadPageKept;	// the game's own load page while hostChoice is set
+static int coopScreenBefore, coopRowBefore;	// the page and its highlighted row as the menu's Process began (picking a row resets it)
 
 static void
 CoopPageBeforeProcess(void *menu)
 {
-	coopRowBefore = coopPage && MenuCurrScreen(menu) == pageCoop ? MenuCurrOption(menu) : -1;
+	coopScreenBefore = MenuCurrScreen(menu);
+	coopRowBefore = MenuCurrOption(menu);
 }
 
 static bool
@@ -239,46 +251,108 @@ InsertMenuRow(MenuPage &p, int at, const MenuRow &r)
 }
 
 static void
+SetMenuRow(MenuPage &p, int i, const char *name, int target)
+{
+	p.row[i].action = actChange;
+	snprintf(p.row[i].name, sizeof(p.row[i].name), "%s", name);
+	p.row[i].target = target;
+}
+
+// 1 or 2: the choice still open, taken. In a game's first frame that means a save was loaded from the page to host with
+static int
+MenuHostLoads(void)
+{
+	int mode = hostChoice;
+	if(mode) menuPages[pageLoad] = loadPageKept;
+	hostChoice = 0;
+	return mode;
+}
+
+static void
+OpenHostChoice(void *menu, int mode)
+{
+	MenuPage &p = menuPages[pageLoad];
+	if(strcmp(p.name, "FET_LG") || strcmp(p.row[0].name, "FESZ_CA") || strcmp(p.row[rowNewGame - 1].name, "FEM_SL7")
+		|| p.row[rowNewGame].action || p.row[rowNewGame].name[0]){
+		Log("[COOP] menu: the load page is not the original's (another mod changed it): HOST starts a new game");
+		GameMenuCoopStart(mode);
+		return;
+	}
+	loadPageKept = p;
+	hostChoice = mode;
+	snprintf(p.name, sizeof(p.name), "%s", mode == 2 ? "CO_ONLN" : "CO_HOST");
+	p.prev[0] = p.prev[1] = pageCoop;
+	p.parent[0] = p.parent[1] = mode - 1;
+	p.row[0].target = pageCoop;	// CANCEL
+	SetMenuRow(p, rowNewGame, "CO_NEW", pageRow);
+	((void (__thiscall *)(void *))FN_C_PcSave_PopulateSlotInfo)((void *)ADDR_PcSaveHelper);
+	MenuCurrScreen(menu) = pageLoad;
+	MenuCurrOption(menu) = rowNewGame;
+}
+
+// page 50 becomes the sub-menu whose row on the CO-OP page was picked; its way back is that row
+static void
+FillSettingsPage(const char *page, int fromRow)
+{
+	MenuPage &s = menuPages[pageSets];
+	memset(&s, 0, sizeof(s));
+	snprintf(s.name, sizeof(s.name), "%s", page);
+	s.shown = 1;
+	s.prev[0] = s.prev[1] = pageCoop;
+	s.parent[0] = s.parent[1] = fromRow;
+	int n = 0;
+	for(const char *row; (row = CCoop::SettingsPageRow(page, n)) != nil; n++) SetMenuRow(s, n, row, pageRow);
+	if(!strcmp(page, "CO_MGAM")) SetMenuRow(s, n++, "CO_SMS", pageRow);	// core/src/mouse.cpp
+	SetMenuRow(s, n, "FEDS_TB", 0);
+}
+
+// the CO-OP menu's PLAYER row is the highlighted one
+static bool
+OnPlayerRow(void *menu)
+{
+	int32 screen = MenuCurrScreen(menu), option = MenuCurrOption(menu);
+	return MenuActiveFlag(menu) && (screen == pageCoop || screen == pageSets) && option >= 0 && option < (int)ARRAY_SIZE(menuPages[0].row)
+		&& !strcmp(menuPages[screen].row[option].name, "CO_SKIN");
+}
+
+static void
 CoopPageAfterProcess(void *menu, bool mainMenu)
 {
 	if(!coopPage) return;
-	CCoop::NameMenuFrame(MenuActiveFlag(menu) && MenuCurrScreen(menu) == pageCoop);
 	int32 &screen = MenuCurrScreen(menu), &option = MenuCurrOption(menu);
-	int pick = screen == pageHost ? 1 : screen == pageOnline ? 2 : screen == pageJoin ? 3 : screen == pageDisc ? 4 : screen == pageBug ? 5 :
-		screen == pageSkin ? 6 : screen == pageOnOff ? 7 : screen == pageFps ? 8 : screen == pageRevive ? 9 : 0;
+	bool shown = MenuActiveFlag(menu) && (screen == pageCoop || screen == pageSets);
+	CCoop::NameMenuFrame(shown);
+	CCoop::SettingsMenuFrame(shown);
+	CCoop::SkinMenuFrame(!MenuTyping() && OnPlayerRow(menu));
+	if(screen == pageSets && coopScreenBefore == pageCoop){	// a sub-menu: its rows, their values fresh from the ini
+		CCoop::SettingsMenuLoad();
+		FillSettingsPage(menuPages[pageCoop].row[coopRowBefore].name, coopRowBefore);
+		return;
+	}
+	if(screen == pageRow && (coopScreenBefore == pageSets || coopScreenBefore == pageCoop)){	// a setting: it changes in its row, the menu stays open
+		screen = coopScreenBefore;
+		option = coopRowBefore;
+		const char *row = menuPages[screen].row[option].name;
+		if(!strcmp(row, "CO_SMS")) MouseSmoothingMenuNext();
+		else CCoop::SettingsMenuPick(row);
+		return;
+	}
+	if(hostChoice){
+		if(screen == pageRow && coopScreenBefore == pageLoad){
+			Log("[COOP] menu: HOST > NEW GAME");
+			screen = pageLoad;
+			GameMenuCoopStart(MenuHostLoads());
+			return;
+		}
+		// no page (0): the picked slot loads. Its flags come up only later
+		if(screen && screen != pageLoad && screen != pageLoadConfirm && screen != pageLoading && screen != pageLoadError && screen != pageLoadBad
+			&& !MenuWantToRestart(menu) && !*(bool *)ADDR_b_FoundRecentSavedGameWantToLoad)
+			MenuHostLoads();	// left without a pick
+	}
+	int pick = screen == pageHost ? 1 : screen == pageOnline ? 2 : screen == pageJoin ? 3 : screen == pageDisc ? 4 : screen == pageBug ? 5 : 0;
 	if(!pick) return;
-	if(pick == 9 && coopRowBefore >= rowPlayers && coopRowBefore <= rowName) pick = coopRowBefore + 1;
 	screen = pageCoop;
-	option = pick - 1;
-	if(pick == 6){	// PLAYER: the next skin, the menu stays
-		CCoop::SkinMenuNext();
-		return;
-	}
-	if(pick == 7){	// CO-OP: ON/OFF, the menu stays open (the row's text follows)
-		Log("[COOP] menu: CO-OP > CO-OP %s", CCoop::off ? "ON" : "OFF");
-		CCoop::SetOff(!CCoop::off);
-		return;
-	}
-	if(pick == 8){	// FRAME RATE: 30 <-> 60, the menu stays open (the row's text follows)
-		CCoop::FpsMenuNext();
-		return;
-	}
-	if(pick == 9){	// REVIVE: on <-> off, the host's (the row's text follows)
-		CCoop::ReviveMenuNext();
-		return;
-	}
-	if(pick == rowPlayers + 1){	// PLAYERS: the number typed into the row, the menu stays open
-		CCoop::PlayersMenuPick();
-		return;
-	}
-	if(pick == rowTag + 1){	// PLAYER TAG: on <-> off, the menu stays open (the row's text follows)
-		CCoop::TagMenuNext();
-		return;
-	}
-	if(pick == rowName + 1){	// PLAYER NAME: typed into the row, the menu stays open
-		CCoop::NameMenuPick();
-		return;
-	}
+	option = coopScreenBefore == pageCoop ? coopRowBefore : pick - 1;	// COOP_MENUSTART goes to the page itself
 	if(pick == 5){	// REPORT BUG: the crash handler's report window opens beside the game; the pause menu closes
 		Log("[COOP] menu: CO-OP > REPORT BUG from the %s menu", mainMenu ? "main" : "pause");
 		CCoop::ReportBug(!mainMenu);
@@ -292,22 +366,25 @@ CoopPageAfterProcess(void *menu, bool mainMenu)
 		return;
 	}
 	Log("[COOP] menu: CO-OP > %s from the %s menu", pick == 1 ? "HOST" : pick == 2 ? "HOST ONLINE" : "JOIN", mainMenu ? "main" : "pause");
-	if(mainMenu) GameMenuCoopStart(pick);
+	if(mainMenu && pick < 3) OpenHostChoice(menu, pick);
+	else if(mainMenu) GameMenuCoopStart(pick);
 	else{
 		CCoop::MenuKey(pick == 1 ? 8 : pick == 2 ? 10 : 9);
 		*(bool *)EXE_AT(0x95CD6A) = true;	// CMenuManager::m_bShutDownFrontEndRequested: back to the game
 	}
 }
-// The page's 13 rows, started where the exe starts a page without a place of its own (40, 24 apart), put BACK under the title bar: start higher.
+// The CO-OP page's rows (12 once, 10 now) and its sub-menus', started where the exe starts a page without a place of its own (40, 24 apart),
+// put BACK under the title bar: start higher.
 // The exe sets the first row's y just before its call to CFont::SetFontStyle, 13 dwords above the argument.
-static const int coopPageTop = -36;
+static const int coopPageTop = -12;
 typedef void (__cdecl *SetFontStyleFn)(int);
 static SetFontStyleFn menuFontStyle;
 static void __cdecl
 MenuPageStartHook(int style)
 {
 	int32 *volatile arg = (int32 *)&style;	// volatile: the compiler drops a write it knows is outside the argument
-	if(coopPage && MenuCurrScreen((void *)ADDR_FrontEndMenuManager) == pageCoop) arg[13] = coopPageTop;
+	int screen = MenuCurrScreen((void *)ADDR_FrontEndMenuManager);
+	if(coopPage && (screen == pageCoop || screen == pageSets)) arg[13] = coopPageTop;
 	menuFontStyle(style);
 }
 
@@ -318,7 +395,7 @@ static TextGetFn textGet;
 static wchar *__fastcall
 TextGetHook(void *text, void *, const char *key)
 {
-	if(key && !strcmp(key, "CO_ONOF")){	// the CO-OP page's switch reads its state
+	if(key && !strcmp(key, "CO_ONOF")){	// the CO-OP: ON/OFF row reads its state
 		static wchar onOff[16];	// style-ok: function-static, the game keeps the returned text
 		AsciiToUnicode(CCoop::off ? "CO-OP: OFF" : "CO-OP: ON", onOff);
 		return onOff;
@@ -328,15 +405,13 @@ TextGetHook(void *text, void *, const char *key)
 		AsciiToUnicode(CCoop::FpsMenuText(), fps);
 		return fps;
 	}
-	if(key && !strcmp(key, "CO_REV")){	// and the REVIVE row its setting
-		static wchar rev[24];	// style-ok: function-static, the game keeps the returned text
-		AsciiToUnicode(CCoop::ReviveMenuText(), rev);
-		return rev;
-	}
-	if(key && !strcmp(key, "CO_PLRS")){	// and the PLAYERS row the number, also while it is typed
-		static wchar players[64];	// style-ok: function-static, the game keeps the returned text
-		AsciiToUnicode(CCoop::PlayersMenuText(), players);
-		return players;
+	if(const char *t = !key ? nil : strcmp(key, "CO_SMS") ? CCoop::SettingsMenuText(key) : MouseSmoothingMenuText()){	// the sub-menus and their settings
+		// the game keeps the returned text, and gets five other rows' before it draws the first
+		static wchar sets[16][64];	// style-ok: function-static, see above
+		static int at;	// style-ok: function-static, see above
+		at = (at + 1) % ARRAY_SIZE(sets);
+		AsciiToUnicode(t, sets[at]);
+		return sets[at];
 	}
 	if(key && !strcmp(key, "CO_TAG")){	// and the PLAYER TAG row its setting
 		static wchar tag[24];	// style-ok: function-static, the game keeps the returned text
@@ -355,8 +430,9 @@ TextGetHook(void *text, void *, const char *key)
 static void __fastcall
 MainMenuProcessHook(void *menu, int)
 {
+	menuOverWorld = false;	// no world runs behind the main menu
 	CoopPageBeforeProcess(menu);
-	if(!CCoop::NameTyping()) idleProcess(menu);
+	if(!MenuTyping()) idleProcess(menu);
 	CoopPageAfterProcess(menu, true);
 }
 
@@ -371,7 +447,17 @@ GameMenuPageTest(int mode, int step)
 		option = mode - 1;
 		Log("[COOP] test: the CO-OP page opened on row %d", mode - 1);
 	}
-	else screen = mode == 1 ? pageHost : mode == 2 ? pageOnline : pageJoin;
+	else{
+		coopScreenBefore = pageCoop;
+		coopRowBefore = mode - 1;
+		screen = mode == 1 ? pageHost : mode == 2 ? pageOnline : pageJoin;
+		if(mode == 3) return true;	// the menu's next Process sees it
+		CoopPageAfterProcess((void *)ADDR_FrontEndMenuManager, true);
+		if(!hostChoice) return true;
+		coopScreenBefore = pageLoad;	// then NEW GAME on the page HOST opened
+		screen = pageRow;
+		CoopPageAfterProcess((void *)ADDR_FrontEndMenuManager, true);
+	}
 	return true;
 }
 
@@ -400,14 +486,20 @@ GameMenuPageHooks(void)
 		c.shown = 1;
 		c.parent[0] = 2;
 		c.parent[1] = 5;
-		const char *rows[] = { "CO_HOST", "CO_ONLN", "CO_JOIN", "CO_DISC", "CO_BUG", "CO_SKIN", "CO_ONOF", "CO_FPS", "CO_REV", "CO_PLRS", "CO_TAG", "CO_NAME",
-			"FEDS_TB" };
-		const int to[] = { pageHost, pageOnline, pageJoin, pageDisc, pageBug, pageSkin, pageOnOff, pageFps, pageRevive, pageRevive, pageRevive, pageRevive, 0 };
-		for(int i = 0; i < (int)ARRAY_SIZE(rows); i++){
-			c.row[i].action = actChange;
-			strcpy(c.row[i].name, rows[i]);
-			c.row[i].target = to[i];
+		SetMenuRow(c, 0, "CO_HOST", pageHost);
+		SetMenuRow(c, 1, "CO_ONLN", pageOnline);
+		SetMenuRow(c, 2, "CO_JOIN", pageJoin);
+		SetMenuRow(c, 3, "CO_DISC", pageDisc);
+		int n = 4;
+		if(!strcmp(p[pageSets].name, "FIL_FLT")){
+			for(int i = 0; CCoop::SettingsPage(i); i++) SetMenuRow(c, n++, CCoop::SettingsPage(i), pageSets);
+			FillSettingsPage(CCoop::SettingsPage(0), 4);
+		}else{	// what has no key and no other way in
+			for(const char *row : { "CO_SKIN", "CO_NAME", "CO_TAG", "CO_ONOF", "CO_PLRS", "CO_FPS", "CO_SREV" }) SetMenuRow(c, n++, row, pageRow);
+			Log("[COOP] patch: the CO-OP sub-menus OFF: page 50 is not the original's (another mod changed it)");
 		}
+		SetMenuRow(c, n++, "CO_BUG", pageBug);
+		SetMenuRow(c, n, "FEDS_TB", 0);
 		MenuRow r = { actChange, "CO_MENU", 0, pageCoop };
 		InsertMenuRow(p[pageMain], 2, r);
 		InsertMenuRow(p[pagePause], 5, r);
