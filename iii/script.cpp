@@ -963,7 +963,10 @@ ScriptInitHook(CRunningScript *s)
 // here and the host's player stays free. Run after the exe's Update (its call in CGame::Process, 0x48C9EB). IS_PLAYER_LIFTING_A_PHONE
 // counts the guest's call (CmdHook). States (Phones.h): 4 one-time set, 5 repeated set, 6 repeated shown once, 7 one-time started, 8 repeated started
 static bool guestCall;
-struct PhoneGuest { CPhone *ph; int num; };	// the player number of the guest at that phone, 0 none
+struct PhoneGuest {
+	CPhone *ph;
+	int num;	// the player number of the guest at that phone, 0 none
+};
 static void
 AskAtPhone(const void *arg)
 {
@@ -1113,12 +1116,12 @@ PlayerIndex(CPed *p)
 	for(int i = 0; i < 2; i++) if(CWorld::Players[i].m_pPed == p) return i;
 	return 0;
 }
+static uint8 commandScript[0x200];	// a CRunningScript (0x88 in the exe), in the exe's list only while its command runs
 static void
 RunCommand(int op, int n, const ScmArg *a)
 {
-	static uint8 scr[0x200];	// a CRunningScript (0x88 in the exe), in the exe's list only while its command runs
-	CRunningScript *s = (CRunningScript *)scr;
-	memset(scr, 0, sizeof(scr));
+	CRunningScript *s = (CRunningScript *)commandScript;
+	memset(commandScript, 0, sizeof(commandScript));
 	((void (__thiscall *)(CRunningScript *))AsiFn<uintptr_t>(FN_CRunningScript_Init))(s);	// CRunningScript::Init (ScriptInitHook)
 	memcpy(s->m_abScriptName, "cooptest", 8);
 	const uint32 at = SIZE_MAIN_SCRIPT - 64;	// past the end of the main script's code, put back after the command

@@ -461,7 +461,8 @@ push_it:	ret } }
 // for the call they are of type PLAYER1 (nothing there casts on it; the avatar's own scan keeps its type)
 struct ThreatScope {
 	enum { N = 2*MULTI_MAX };
-	CPed *p[N]; uint32 type[N];
+	CPed *p[N];
+	uint32 type[N];
 	ThreatScope(CPed *self) {
 		memset(p, 0, sizeof(p));
 		if(!CCoop::IsHostLinked()) return;
@@ -808,8 +809,8 @@ AudioPlayerVehicleHook(void)
 	return v && CCoop::IsLinked() && !CCoop::LocalPlayerDrives(v) ? nil : v;
 }
 
-void
-GameSyncHooks(void)	// hooks.cpp GameOptionalEngineHooks
+static void
+SyncWorldHooks(void)
 {
 	// in 0x56C120+0xE0 (an unnamed function)
 	patch::Begin("the guest's horn on the host's car");
@@ -901,6 +902,12 @@ GameSyncHooks(void)	// hooks.cpp GameOptionalEngineHooks
 	patch::Begin("a mirror ped dies on the host");
 	setDie = (SetDieFn)patch::Call(SITE_DieHook_call, DieHook);
 	patch::End();
+}
+
+void
+GameSyncHooks(void)	// hooks.cpp GameOptionalEngineHooks
+{
+	SyncWorldHooks();
 	// CObject::ObjectDamage
 	patch::Begin("the host smashes things for the guest");
 	objDamage = (ObjDamageFn)patch::Hook(FN_CObject_ObjectDamage, ObjectDamageHook, 10);

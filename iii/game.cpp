@@ -80,13 +80,13 @@ GameProcessHook(void)
 	CoreFrame();
 }
 
+static int videoModeFrames;	// menu frames counted for the test switch COOP_VIDEOMODE
 static void __cdecl
 FrontendIdleHook(void)
 {
 	frontendIdle();
 	// test only, COOP_VIDEOMODE=n: the menu changes to video mode n before a game is loaded (999: one the display refuses)
-	static int frames;
-	if(const char *e = TestEnv("COOP_VIDEOMODE")) if(++frames == 3){
+	if(const char *e = TestEnv("COOP_VIDEOMODE")) if(++videoModeFrames == 3){
 		((void (__cdecl*)(int))FN_psSelectScreenVM)(atoi(e));
 		Log("[COOP] test: video mode %s asked for in the menu, back in it", e);
 	}
@@ -103,13 +103,13 @@ GameMenuNewGame(void)
 // 0x6510CC, read back by psSelectDevice right after this call) becomes the deepest full-screen mode of that size.
 struct VideoMode { int w, h, depth, flags; };
 static void (__cdecl *modeInfo)(VideoMode *, int);
+static bool modeStarted;	// the exe has asked for its first mode
 static void __cdecl ModeInfoHook(VideoMode *vm, int idx)
 {
 	int w, h, best = -1, depth = 0;
 	const char *e = TestEnv("COOP_RES");
-	static bool started;
-	if(started && TestEnv("COOP_VIDEOMODE")) e = nullptr;	// the mode asked for after the start stays the one tried
-	started = true;
+	if(modeStarted && TestEnv("COOP_VIDEOMODE")) e = nullptr;	// the mode asked for after the start stays the one tried
+	modeStarted = true;
 	if(e && sscanf(e, "%dx%d", &w, &h) == 2)
 		for(int i = 0, n = ((int (__cdecl*)(void))FN_RwEngineGetNumVideoModes)(); i < n; i++){	// RwEngineGetNumVideoModes (plugin-sdk RenderWare.cpp)
 			modeInfo(vm, i);
