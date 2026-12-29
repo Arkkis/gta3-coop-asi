@@ -23,7 +23,7 @@ BoatGuns(CVehicle *v)
 {
 	if(!CCoop::PrepareGuestPad(v) && CCoop::LocalPlayerDrives(v)){
 		CCoop::FixedGunBegin(v);
-		((VFn)FN_CVehicle_DoFixedMachineGuns)(v);
+		exe::VehicleDoFixedMachineGuns(v);
 		CCoop::FixedGunEnd();
 	}
 }
@@ -446,7 +446,7 @@ const CVector *GameBoatParkFrom(CVehicle *boat, const CVector *mine);	// coop_ga
 static CVector *__cdecl
 BoatParkFrom(void *info, CVector *out, CVehicle *boat)
 {
-	((CVector *(__thiscall *)(void *, CVector *))FN_CPlayerInfo_GetPos)(info, out);
+	exe::PlayerInfoGetPos(info, out);
 	const CVector *from = GameBoatParkFrom(boat, out);
 	if(from != out) *out = *from;
 	return out;
@@ -521,8 +521,7 @@ void CPlane::CoopApply(const int32 *in)
 		CPlane *&plane = *(CPlane **)(k ? ADDR_pDropOffCesna : ADDR_pDrugRunCesna);
 		printf("[COOP] %s plane: host status %d\n", k ? "drop-off" : "drug", (int)status);
 		if(status == 1){	// flying
-			// CPlane::CreateDropOffCesna
-			if(k) ((void (__cdecl *)(void))FN_CPlane_CreateDropOffCesna)();
+			if(k) exe::PlaneCreateDropOffCesna();
 			else CreateIncomingCesna();
 			mv[1] = start;
 		}else if(status == 2){	// destroyed: it blows up here too, and sets the status itself when it is done
@@ -611,7 +610,7 @@ static bool __cdecl CarGunC(CPad *pad, CVehicle *car)
 		printf("[COOP] timed bomb armed by the guest: the blast is its stand-in's\n");
 		return true;
 	}
-	if(CCoop::IsGuestCar(car) || !(pad->*AsiFn<bool (CPad::*)(void)>(FN_CPad_CarGunJustDown))()) return false;	// CPad::CarGunJustDown
+	if(CCoop::IsGuestCar(car) || !exe::PadCarGunJustDown(pad)) return false;
 	CCoop::CarGunPressed();
 	return true;
 }
@@ -931,9 +930,8 @@ static VoidFnC tankCheat;
 static void __cdecl TankCheatHook(void)
 {
 	if(CCoop::IsGuest()){	// the world is the host's: the host's game makes the tank, beside whoever typed it
-		// CHud::SetHelpMessage(TheText.Get)
-		((void (__cdecl *)(wchar *, bool))FN_CHud_SetHelpMessage)(
-		((wchar *(__thiscall *)(void *, const char *))FN_CText_Get)((void *)ADDR_TheText, "CHEAT1"),
+		exe::HudSetHelpMessage(
+		exe::TextGet((void *)ADDR_TheText, "CHEAT1"),
 			true);
 		return;
 	}
@@ -1040,8 +1038,7 @@ ADR_STUB(AdrOffEbx, ebx, 0)
 // DMAudio.ReportCrime(type, coors) at 0x4AE3EE, the CWanted in ebx
 static void __cdecl ReportCrime(CWanted *w, int type, CVector *pos, void *dm)
 {
-	// cDMAudio::ReportCrime
-	if(!CCoop::GuestCrimeReport(w, type, *pos)) ((void (__thiscall *)(void *, int, CVector *))AsiFn<uintptr_t>(FN_cDMAudio_ReportCrime))(dm, type, pos);
+	if(!CCoop::GuestCrimeReport(w, type, *pos)) exe::DMAudioReportCrime(dm, type, pos);
 }
 static __declspec(naked) void ReportCrimeStub(void)
 {
@@ -1083,7 +1080,7 @@ static void __fastcall SetObjHook(CPed *p, void *, int obj, void *ent)
 static CVector craneNear;
 static CVector *__cdecl CraneCam(void *crane)
 {
-	CVector cam = *((CVector *(__thiscall *)(void *))FN_CCamera_GetGameCamPosition)(&TheCamera);	// CCamera::GetGameCamPosition
+	CVector cam = *exe::CameraGetGameCamPosition(&TheCamera);
 	CEntity *e = *(CEntity **)crane;
 	craneNear = e ? CCoop::NearestPlayer(e->GetPosition(), cam) : cam;
 	return &craneNear;
@@ -1233,7 +1230,7 @@ static void __cdecl DetonatorHook(void)
 		printf("[COOP] bomb shop: help text for the guest (audience %d)\n", CCoop::TextFor());
 		return;
 	}
-	((void (__cdecl *)(void))AsiFn<uintptr_t>(FN_CGarages_GivePlayerDetonator))();	// CGarages::GivePlayerDetonator
+	CGarages::GivePlayerDetonator();
 }
 
 // ---- the searchlight of a mirrored police heli: CHeli::ProcessControl aims it near FindPlayerCoors; after the exe's step the guest's
@@ -1282,7 +1279,7 @@ HelisDrawHook(void)
 	for(int i = CPools::GetVehiclePool()->GetSize(); i--;){
 		CVehicle *h = CPools::GetVehiclePool()->GetSlot(i);
 		if(!h || !CoopHeliModel(h->GetModelIndex()) || !CCoop::IsMirror(h)) continue;
-		((HeliFn)FN_CHeli_PreRenderAlways)(h);
+		exe::HeliPreRenderAlways(h);
 		if(HeliSearchLightIntensity(h) < 0.5f) continue;
 		any = true;
 		if(litHeli == h) continue;

@@ -12,8 +12,7 @@ static void RadioKeyWatch(void)
 {
 	CVehicle *v = FindPlayerVehicle();
 	if(!CCoop::IsLinked() || !v || v->pDriver == FindPlayerPed()) return;
-	// CPad::ChangeStationJustDown
-	if(((bool (__thiscall *)(CPad *))FN_CPad_ChangeStationJustDown)(CPad::GetPad(0))) printf("[COOP] radio: only the driver changes the station\n");
+	if(exe::PadChangeStationJustDown(CPad::GetPad(0))) printf("[COOP] radio: only the driver changes the station\n");
 }
 // (ProcessObjective, a follower of its leader): a follower copies its leader's fight; the guest's stand-in never attacks (the
 // guest's blows arrive as hits), so a follower of the guest goes for whom the guest last fought (CCoop::LeaderTarget, nil for any other
@@ -125,7 +124,7 @@ ManageObjects(void)
 	int n = CPools::GetObjectPool()->GetSize();
 	for(int i = n * frameMod32 / 32; i < n * (frameMod32 + 1) / 32; i++){
 		CObject *obj = CPools::GetObjectPool()->GetSlot(i);
-		if(!obj || !((bool (__thiscall *)(CObject *))FN_CObject_CanBeDeleted)(obj)) continue;	// CObject::CanBeDeleted
+		if(!obj || !exe::ObjectCanBeDeleted(obj)) continue;
 		CVector nearest = CCoop::NearestPlayer(obj->m_objectMatrix.GetPosition(), playerPos);
 		uint32 endOfLife = ObjectEndOfLifeTime(obj);
 		bool temp = obj->ObjectCreatedBy == 3;	// TEMP_OBJECT
@@ -139,8 +138,8 @@ ManageObjects(void)
 			delete obj;
 		}
 		// not a cutscene object; TestRoomForDummyObject
-		else if(obj->ObjectCreatedBy != 4 && ((bool (__cdecl *)(CObject *))FN_CPopulation_TestRoomForDummyObject)(obj))
-			((void (__cdecl *)(CObject *))FN_CPopulation_ConvertToDummyObject)(obj);	// ConvertToDummyObject
+		else if(obj->ObjectCreatedBy != 4 && exe::PopulationTestRoomForDummyObject(obj))
+			exe::PopulationConvertToDummyObject(obj);
 	}
 	n = CPools::GetDummyPool()->GetSize();
 	for(int i = n * frameMod32 / 32; i < n * (frameMod32 + 1) / 32; i++){
@@ -152,7 +151,7 @@ ManageObjects(void)
 			continue;
 		}
 		if(d && (d->GetPosition() - CCoop::NearestPlayer(d->GetPosition(), playerPos)).Magnitude() < 80.0f)
-			((void (__cdecl *)(CDummy *))FN_CPopulation_ConvertToRealObject)(d);	// ConvertToRealObject
+			exe::PopulationConvertToRealObject(d);
 	}
 }
 // Another mod's scripts (CLEO's .cs files: a trainer, a spawner) sit in the game's active list beside its own; the guest skips
@@ -171,7 +170,7 @@ GuestModScripts(void)
 		if(s >= arr && s < end) continue;
 		ScriptTimer(s, 0) += step;
 		ScriptTimer(s, 1) += step;
-		((void (__thiscall *)(void *))FN_CRunningScript_Process)(s);	// CRunningScript::Process
+		exe::RunningScriptProcess(s);
 	}
 }
 // The exe keeps one island's collision in memory (loads all three, NO_ISLAND_LOADING), and its CCollision::Update loads
@@ -248,7 +247,7 @@ CollisionHere(void)
 	if(veh && veh->IsBoat()) return;	// on water between islands: the exe's own rule
 	CVector p = FindPlayerCoors();
 	int32 &inMemory = *(int32 *)ADDR_CCollision_ms_collisionInMemory, &currLevel = *(int32 *)ADDR_CGame_currLevel;
-	int32 level = ((int32 (__cdecl *)(const CVector &))FN_CTheZones_GetLevelFromPosition)(p);	// CTheZones::GetLevelFromPosition
+	int32 level = exe::TheZonesGetLevelFromPosition(p);
 	if(level == 0 || level == inMemory || p.z < -4.0f) return;
 	bool found = false;
 	float ground = CWorld::FindGroundZFor3DCoord(p.x, p.y, p.z + 2.0f, &found);
@@ -257,7 +256,7 @@ CollisionHere(void)
 	printf("[COOP] collision: the player is at %.0f %.0f %.0f in level %d with no ground under it (%s %.0f), level %d in memory: loading its own\n",
 		p.x, p.y, p.z, level, found ? "nearest" : "none", found ? ground : 0.0f, inMemory);
 	currLevel = level;
-	((void (__cdecl *)(bool))FN_CCollision_LoadCollisionWhenINeedIt)(true);	// CCollision::LoadCollisionWhenINeedIt(forceChange)
+	exe::CollisionLoadCollisionWhenINeedIt(true);
 }
 // CStreaming::LoadScene (0x40A6D0; LOAD_SCENE, a restart, every test warp before it looks for the ground there): linked, a scene in
 // another level gets that level's collision with it, or the ground found there was the wrong level's (Shoreside's z 21, not 53)
@@ -269,12 +268,12 @@ LoadSceneHook(const CVector &pos)
 	sceneOrig(pos);
 	if(!CCoop::IsLinked()) return;
 	int32 &inMemory = *(int32 *)ADDR_CCollision_ms_collisionInMemory, &currLevel = *(int32 *)ADDR_CGame_currLevel;
-	int32 level = ((int32 (__cdecl *)(const CVector &))FN_CTheZones_GetLevelFromPosition)(pos);	// CTheZones::GetLevelFromPosition
+	int32 level = exe::TheZonesGetLevelFromPosition(pos);
 	if(level == 0 || level == inMemory) return;
 	printf("[COOP] collision: a scene loaded at %.0f %.0f %.0f in level %d, level %d in memory: loading its own\n",
 		pos.x, pos.y, pos.z, level, inMemory);
 	currLevel = level;
-	((void (__cdecl *)(bool))FN_CCollision_LoadCollisionWhenINeedIt)(true);	// CCollision::LoadCollisionWhenINeedIt
+	exe::CollisionLoadCollisionWhenINeedIt(true);
 }
 static bool Street(void) { return !CCoop::IsGuest() && !CCoop::IsQuiet(); }
 #define SITE(name, at, ...) static Fn name##Orig; static void __cdecl name(void) { Fn orig = name##Orig; __VA_ARGS__ }

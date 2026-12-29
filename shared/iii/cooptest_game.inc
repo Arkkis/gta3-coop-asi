@@ -361,7 +361,7 @@ Step_mp3start(CPed *me, const char *verb, char *args)
 {
 	if(!isHost) return;
 	printf("[COOP] test: step mp3start: asked for\n");
-	((void (__thiscall*)(void*, int, uint32, int))FN_unnamed_567D80)((void*)ADDR_unnamed_7341E0, 9, 5000, 0);
+	exe::StreamStart((void*)ADDR_unnamed_7341E0, 9, 5000, 0);
 	printf("[COOP] test: step mp3start: back in the game\n");
 }
 

@@ -309,13 +309,13 @@ static void __fastcall BurstTyreHook(CVehicle *v, void *, uint8 tyre)
 static void StreamZone(void)
 {
 	CVector at = FindPlayerCoors();
-	((void (__cdecl *)(const CVector &))FN_CStreaming_StreamZoneModels)(at);
+	exe::StreamingStreamZoneModels(at);
 }
 static void Deletable(int32 mi)
 {
 	if(mi < 0) return;
-	((void (__cdecl *)(int32))FN_CStreaming_SetModelIsDeletable)(mi);
-	((void (__cdecl *)(int32))FN_CStreaming_SetModelTxdIsDeletable)(mi);
+	exe::StreamingSetModelIsDeletable(mi);
+	exe::StreamingSetModelTxdIsDeletable(mi);
 }
 // kept across a relink: the pass's end gives its models back and clears it
 static int32 guestPedGrp = -1;
@@ -334,7 +334,7 @@ static void GuestZonePass(void)
 		PED_GRP = guestPedGrp;
 		GANGS = guestGangs;
 		GANG_CARS = guestGangCars;
-		((void (__cdecl *)(void))FN_CStreaming_StreamVehiclesAndPeds)();
+		exe::StreamingStreamVehiclesAndPeds();
 		StreamZone();
 		changed = PED_GRP != guestPedGrp || GANGS != guestGangs || GANG_CARS != guestGangCars;
 		guestPedGrp = PED_GRP;
@@ -777,7 +777,7 @@ VehEngineHook(void *mgr, void *, void *params)
 	}
 	void *transmission = HandlingTransmission(VehicleHandling(v));
 	uint8 *gear = &VehicleCurrentGear(v), top = Min(TransmissionNumGears(transmission), 5);	// the table holds 6 gears, 0 is reverse
-	((void (__thiscall *)(void *, float, uint8 *))FN_cTransmission_CalculateGearForSimpleCar)(
+	exe::TransmissionCalculateGearForSimpleCar(
 		transmission, DotProduct(v->m_vecMoveSpeed, v->GetForward()), gear);
 	static uint32 said;
 	if(coopAudit && CoopElapsed(NowMs(), said) >= 1000){

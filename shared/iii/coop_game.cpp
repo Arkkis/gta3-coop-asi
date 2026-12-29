@@ -64,19 +64,18 @@ GameDrawWeaponIcon(int weapon, const CRect &to, uint8 alpha)
 	if(!*icon) return false;
 	CRGBA white(255, 255, 255, alpha);
 	CRect upright(to.left, to.top, to.right, to.bottom);	// the sprite's upper edge goes to the rect's top, which holds the larger y in ours
-	// CSprite2d::Draw(const CRect &, const CRGBA &)
-	AsiFn<void (__thiscall *)(void *, const CRect &, const CRGBA &)>(FN_CSprite2d_Draw_rect_rgba)(icon, upright, white);
+	exe::SpriteDraw(icon, upright, white);
 	return true;
 }
 
-void GameFontNoShadow(void) { AsiFn<void (__cdecl *)(int16)>(FN_CFont_SetDropShadowPosition)(0); }
+void GameFontNoShadow(void) { exe::FontSetDropShadowPosition(0); }
 bool
 GameWorldToScreen(const CVector &at, float &x, float &y)
 {
 	RwV3d in = { at.x, at.y, at.z }, out;
 	float w, h;
 	// CSprite::CalcScreenCoors; false: no test against the far plane
-	if(!AsiFn<bool (__cdecl *)(const RwV3d &, RwV3d *, float *, float *, bool)>(FN_CSprite_CalcScreenCoors)(in, &out, &w, &h, false) || out.z <= 0.0f)
+	if(!exe::SpriteCalcScreenCoors(in, &out, &w, &h, false) || out.z <= 0.0f)
 		return false;
 	x = out.x;
 	y = out.y;
@@ -817,7 +816,7 @@ GameJaw(CEntity *e, CVector axes[2])
 		if(!AsiFrameUnder(RpClumpGetFrame(body), CutsceneHeadNode(o))) continue;
 		RpAtomic *face = GetFirstAtomic((RpClump*)o->m_rwObject);
 		// the hierarchy: its bones are 16 bytes each, the id first; in a frame of now the turn is at 8
-		uint8 *hier = face ? ((uint8 *(__cdecl *)(RpAtomic *))FN_RpSkinAtomicGetHAnimHierarchy)(face) : nil;
+		uint8 *hier = face ? exe::RpSkinAtomicGetHAnimHierarchy(face) : nil;
 		if(!hier) return false;
 		int32 n = HAnimNumNodes(hier), size = HAnimKeyFrameSize(hier);
 		uint8 *bones = HAnimNodeInfo(hier);

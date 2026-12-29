@@ -53,7 +53,7 @@ static __declspec(naked) void HoldLastFrameStub(void)
 static void __fastcall PedDeleteRwObject(CPed *p)
 {
 	PedVehicleAnim(p) = nil;
-	((void (__thiscall *)(CPed *))FN_CEntity_DeleteRwObject)(p);	// CEntity::DeleteRwObject
+	exe::EntityDeleteRwObject(p);
 }
 
 // 4. CPed::PositionPedOutOfCollision (0x4E4F30): the grid point from FindZCoorForPed (call at 0x4E4FE5, cdecl, arg = the point) can lie on the
@@ -147,7 +147,7 @@ static void __cdecl StepOutHook(CAnimBlendAssociation *a, void *arg)
 	if(CCoop::IsLinked() && ped && ped->m_nPedState == PED_EXIT_CAR && ped->bInVehicle
 		&& (!ped->m_pVehicleAnim || ped->m_pVehicleAnim == a)){
 		printf("[COOP] ped %d stepped out of its car with no door anim (it flees): set out of the car\n", CPools::GetPedRef(ped));
-		((AnimCbFn)FN_CPed_PedSetOutCarCB)(nil, ped);	// CPed::PedSetOutCarCB
+		exe::PedPedSetOutCarCB(nil, ped);
 	}
 }
 
@@ -165,7 +165,7 @@ static void __cdecl AlignHook(CAnimBlendAssociation *a, void *arg)
 			printf("[COOP] ped %d (model %d, state %d) aligned to a car door with enter type %d: quits entering\n",
 				CPools::GetPedRef(ped), ped->GetModelIndex(), state, door);
 		if(a) a->blendDelta = -1000.0f;
-		((void (__thiscall *)(void *))FN_CPed_QuitEnteringCar)(ped);	// CPed::QuitEnteringCar
+		exe::PedQuitEnteringCar(ped);
 		return;
 	}
 	alignCB(a, arg);
@@ -417,11 +417,11 @@ OrderSafeModes(int refused)
 static int __cdecl
 VideoModeSafeHook(int event, void *param)
 {
-	videoModesListed = ((int (__cdecl*)(void))FN_RwEngineGetNumVideoModes)();
+	videoModesListed = exe::RwEngineGetNumVideoModes();
 	numSafeModes = 0;
 	for(int i = 0; i < videoModesListed && numSafeModes < VIDEOMODES_MAX; i++){
 		int mode[4];	// width, height, depth, flags
-		if(!((int *(__cdecl*)(int *, int))FN_RwEngineGetVideoModeInfo)(mode, i)) continue;
+		if(!exe::RwEngineGetVideoModeInfo(mode, i)) continue;
 		if(mode[3] & VIDEOMODE_EXCLUSIVE) safeModes[numSafeModes++] = { i, mode[0], mode[1], mode[2] };
 	}
 	return rsEventStop(event, param);
@@ -442,7 +442,7 @@ VideoModeStartHook(int event, void *window)
 		// a start that failed early leaves the engine initialised, and the next start would refuse that
 		int state = RwEngineStatus();
 		if(state == ENGINE_INITIALISED){
-			((int (__cdecl*)(void))FN_RwEngineTerm)();
+			exe::RwEngineTerm();
 			state = RwEngineStatus();
 		}
 		// one that came up and failed later cannot be started over

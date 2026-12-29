@@ -6,6 +6,7 @@
 #include <cstdlib>
 
 #include "engine_inline.h"
+#include "calls.h"
 // the C library's, under the name the shared files use: this game's only
 inline void mysrand(unsigned int seed) { std::srand(seed); }
 // the exe's constructor clears m_attachment and m_hasRwMatrix; our own body, so a static CMatrix (coop_standin.cpp's playerStack)

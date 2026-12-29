@@ -217,8 +217,7 @@ FireSniperHook(CWeapon *w, void *, CEntity *shooter)
 	if(CCoop::IsProxy(shooter)){	// the other player's avatar: FireSniper shoots from this side's own camera
 		CVector from = shooter->GetPosition();
 		from.z += 0.5f;
-		// CWeapon::FireInstantHit
-		return (w->*AsiFn<bool (CWeapon::*)(CEntity *, CVector *)>(FN_CWeapon_FireInstantHit))(shooter, fireFrom ? fireFrom : &from);
+		return (w->*exe::WeaponFireInstantHitFn())(shooter, fireFrom ? fireFrom : &from);
 	}
 	bool fired = fireSniper(w, shooter);
 	if(fired && shooter == FindPlayerPed()){
@@ -354,9 +353,8 @@ static void __cdecl TriggerExplHook(const CVector &at, float radius, float power
 static void __cdecl CrimeAt(int type, CEntity *ent, CPed *criminal, int copsDontCare)
 {
 	if(criminal == FindPlayerPed()){
-		// CEventList::ReportCrimeForEvent
 		if(!CCoop::GuestCrimeBlocked(criminal))
-			((void (__cdecl *)(int, intptr, bool))AsiFn<uintptr_t>(FN_CEventList_ReportCrimeForEvent))(type, (intptr)ent, (copsDontCare & 0xFF) != 0);
+			exe::EventListReportCrimeForEventFn()(type, (intptr)ent, (copsDontCare & 0xFF) != 0);
 	}else CCoop::GuestCrime(criminal, type, (intptr)ent, (copsDontCare & 0xFF) != 0);
 }
 static __declspec(naked) void CrimeStub(void) { __asm {
@@ -376,7 +374,7 @@ static bool ExitKeyFilter(bool down)
 	if(!CCoop::exitKeyHeldAtWarp) return down;
 	CPad *p = CPad::GetPad(0);
 	// 0x4935F0 CPad::GetExitVehicle; 0x493650 CPad::ExitVehicleJustDown
-	if(!((bool (__thiscall *)(CPad *))FN_CPad_GetExitVehicle)(p) && !((bool (__thiscall *)(CPad *))FN_CPad_ExitVehicleJustDown)(p))
+	if(!exe::PadGetExitVehicle(p) && !exe::PadExitVehicleJustDown(p))
 		CCoop::exitKeyHeldAtWarp = false;
 	else if(down){
 		printf("[COOP] exit key still down from before the script's warp into the car: ignored\n");
@@ -388,13 +386,13 @@ static bool ExitKeyFilter(bool down)
 static bool __fastcall
 ExitJustDownHook(CPad *p)
 {
-	return ExitKeyFilter(((bool (__thiscall *)(CPad *))FN_CPad_ExitVehicleJustDown)(p));
+	return ExitKeyFilter(exe::PadExitVehicleJustDown(p));
 }
 // CPad::GetExitVehicle
 static bool __fastcall
 ExitHeldHook(CPad *p)
 {
-	return ExitKeyFilter(((bool (__thiscall *)(CPad *))FN_CPad_GetExitVehicle)(p));
+	return ExitKeyFilter(exe::PadGetExitVehicle(p));
 }
 void GameTextOwnerHooks(void);	// below
 void GameReplayHooks(void);	// ui.cpp
@@ -590,7 +588,7 @@ static void LawCountsHere(bool peds)	// peds: the population's call (counts the 
 static CVector
 PassCentre(void)
 {
-	return *((CVector *(__cdecl *)(int))FN_FindPlayerCentreOfWorld)(*(uint8 *)ADDR_CWorld_PlayerInFocus);
+	return *exe::FindPlayerCentreOfWorld(*(uint8 *)ADDR_CWorld_PlayerInFocus);
 }
 // the exe's out-of-view removal distances (CPopulation::ManagePopulation 0x4F3FC9: (40 + 10) x 0.5, CCarCtrl::PossiblyRemoveVehicle 0x418504)
 #define COOP_PED_OUT_OF_VIEW_M 25.0f
@@ -766,20 +764,19 @@ static void __fastcall DriveByHook(CVehicle *v)
 static void __fastcall OneShotCreate(void *, void *, uint16_t *o)
 {
 	void *am = (void *)ADDR_AudioManager;
-	int e = ((int (__thiscall *)(void *, int, void *))FN_cAudioManager_CreateEntity)(am, 5, o);	// cAudioManager::CreateEntity, 5: a script object
-	// cAudioScriptObject::operator delete (sdk cAudioScriptObject.cpp:23)
+	int e = exe::AudioManagerCreateEntity(am, 5, o);	// 5: a script object
 	if(e < 0){
-		((void (__cdecl *)(void *))FN_cAudioScriptObject_operator_delete)(o);
+		exe::AudioScriptObjectDelete(o);
 		return;
 	}
-	((void (__thiscall *)(void *, int, int))FN_cAudioManager_SetEntityStatus)(am, e, 1);	// SetEntityStatus
-	((void (__thiscall *)(void *, int, int, float))FN_cAudioManager_PlayOneShot)(am, e, *o, 0.0f);	// PlayOneShot
+	exe::AudioManagerSetEntityStatus(am, e, 1);
+	exe::AudioManagerPlayOneShot(am, e, *o, 0.0f);
 }
 static void __cdecl OneShotPlay(uint8_t id, const float *pos)
 {
-	uint16_t *o = ((uint16_t *(__cdecl *)(int))FN_cAudioScriptObject_operator_new)(0x14);	// cAudioScriptObject
+	uint16_t *o = (uint16_t *)exe::AudioScriptObjectNew(0x14);
 	if(!o) return;
-	((void (__thiscall *)(void *))FN_cAudioScriptObject_ctor)(o);	// cAudioScriptObject::ctor
+	exe::AudioScriptObjectCtor(o);
 	*o = id;
 	memcpy(o + 2, pos, 12);
 	AudioScriptStatusIndex(o) = -5;
@@ -957,10 +954,8 @@ static void __cdecl Draw3dHook(void)
 		if(!was) continue;
 		CVector pos = t.m_vecPos;
 		pos.z += was == 1 ? 4.5f : was == 2 ? 3.0f : 2.5f;	// BLIP_CAR, BLIP_CHAR
-		// C3dMarkers::PlaceMarker
-		((void (__cdecl *)(uint32, uint16, CVector &, float, uint8, uint8, uint8, uint8, uint16, float, int16))FN_C3dMarkers_PlaceMarker)
-			// MARKERTYPE_ARROW
-			(i | (t.m_BlipIndex << 16), 1, pos, was == 1 ? 2.5f : was == 2 ? 1.5f : 1.0f, 0, 128, 255, 255, 1024, 0.2f, 5);
+		// MARKERTYPE_ARROW
+		exe::C3dMarkersPlaceMarker(i | (t.m_BlipIndex << 16), 1, pos, was == 1 ? 2.5f : was == 2 ? 1.5f : 1.0f, 0, 128, 255, 255, 1024, 0.2f, 5);
 	}
 }
 static int8

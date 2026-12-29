@@ -85,11 +85,10 @@ MenuPictureHook(CSprite2d *s, int, const CRect &r, const CRGBA &c)
 		menuPicture(s, r, c);
 		return;
 	}
-	void (__cdecl *state)(int, int) = (void (__cdecl *)(int, int))FN_RwRenderStateSet;
-	state(10, 5);	// blend by alpha: rwRENDERSTATESRCBLEND rwBLENDSRCALPHA
-	state(11, 6);	// rwRENDERSTATEDESTBLEND rwBLENDINVSRCALPHA
+	exe::RwRenderStateSet(10, 5);	// blend by alpha: rwRENDERSTATESRCBLEND rwBLENDSRCALPHA
+	exe::RwRenderStateSet(11, 6);	// rwRENDERSTATEDESTBLEND rwBLENDINVSRCALPHA
 	CSprite2d::DrawRect(r, CRGBA(0, 0, 0, 30));
-	state(12, 1);	// rwRENDERSTATEVERTEXALPHAENABLE
+	exe::RwRenderStateSet(12, 1);	// rwRENDERSTATEVERTEXALPHAENABLE
 	menuPicture(s, r, CRGBA(c.r, c.g, c.b, (uint8)(c.a*25/255)));
 }
 static void __fastcall
@@ -150,18 +149,15 @@ void cMusicManager::RetuneToCar(void)
 	CVehicle *v = FindPlayerVehicle();
 	if(!v) return;
 	// 10: the police radio
-	MM(uint8, 3) = ((bool (__thiscall *)(cMusicManager *, CVehicle *))FN_cMusicManager_UsesPoliceRadio)(this, v) ? 10 : v->m_nRadioStation;
+	MM(uint8, 3) = exe::MusicManagerUsesPoliceRadio(this, v) ? 10 : v->m_nRadioStation;
 }
 // the playing station's stream position (the exe's station clock stops 90 s after its last start)
 uint32 cMusicManager::RadioPosNow(uint8 station)
 {
-	// 0x568290 unnamed function, called by cMusicManager::ServiceFrontEndMode and cMusicManager::ServiceAmbience and
-	// cMusicManager::ServiceAnnouncement; 0x568130 unnamed function, called by cMusicManager::ServiceAmbience and
-	// cMusicManager::PlayFrontEndTrack and cMusicManager::ServiceAnnouncement
-	if(MM(bool, 0) && MM(uint8, 4) == station && ((bool (__thiscall *)(void *, uint8))FN_unnamed_568290)(sm, 0))
-		return ((int32 (__thiscall *)(void *, uint8))FN_unnamed_568130)(sm, 0);
+	if(MM(bool, 0) && MM(uint8, 4) == station && exe::StreamIsPlaying(sm, 0))
+		return exe::StreamPosition(sm, 0);
 	// GetTrackStartPos, which divides by the track's length: 0 in a game with no sound
-	return MM(uint32, 12 + 12 * station) ? ((uint32 (__thiscall *)(cMusicManager *, uint8))FN_cMusicManager_GetTrackStartPos)(this, station) : 0;
+	return MM(uint32, 12 + 12 * station) ? exe::MusicManagerGetTrackStartPos(this, station) : 0;
 }
 void cMusicManager::SyncRadioPosition(uint8 station, uint32 pos)
 {
@@ -171,13 +167,9 @@ void cMusicManager::SyncRadioPosition(uint8 station, uint32 pos)
 	pos %= t[0];
 	t[1] = pos;
 	t[2] = now;
-	// unnamed function, called by cMusicManager::ServiceFrontEndMode and cMusicManager::ServiceAmbience and
-	// cMusicManager::ServiceAnnouncement
-	if(MM(uint8, 4) != station || MM(uint8, 3) != station || !MM(bool, 10) || !((bool (__thiscall *)(void *, uint8))FN_unnamed_568290)(sm, 0))
+	if(MM(uint8, 4) != station || MM(uint8, 3) != station || !MM(bool, 10) || !exe::StreamIsPlaying(sm, 0))
 		return;
-	// unnamed function, called by cMusicManager::ServiceAmbience and cMusicManager::PlayFrontEndTrack and
-	// cMusicManager::ServiceAnnouncement
-	int32 here = ((int32 (__thiscall *)(void *, uint8))FN_unnamed_568130)(sm, 0), len = t[0], off = (int32)(pos - here);
+	int32 here = exe::StreamPosition(sm, 0), len = t[0], off = (int32)(pos - here);
 	if(off > len/2) off -= len;
 	if(off < -len/2) off += len;
 	// playing it now: a lasting offset is sought away, once in 15 s at most
@@ -194,13 +186,9 @@ void cMusicManager::SyncRadioPosition(uint8 station, uint32 pos)
 	if(offCount[station] < 2 || (lastSeek[station] && now - lastSeek[station] <= 15000)) return;
 	lastSeek[station] = now;
 	offCount[station] = 0;
-	// unnamed function, called by cMusicManager::ServiceAmbience and cMusicManager::Terminate and cMusicManager::Service
-	((void (__thiscall *)(void *, uint8))FN_unnamed_5680E0)(sm, 0);
-	// unnamed function, called by cMusicManager::ServiceFrontEndMode and cMusicManager::ServiceAmbience and
-	// cMusicManager::ServiceAnnouncement
-	((void (__thiscall *)(void *, uint8, uint32, uint8))FN_unnamed_567D80)(sm, station, pos, 0);
-	// unnamed function, called by cMusicManager::ServiceGameMode and cMusicManager::ServiceFrontEndMode and cMusicManager::ServiceAmbience
-	((void (__thiscall *)(void *, uint8, uint8, uint8, uint8))FN_unnamed_5681D0)(sm, 100, 63, 0, 0);
+	exe::StreamStop(sm, 0);
+	exe::StreamStart(sm, station, pos, 0);
+	exe::StreamSetVolumeAndPan(sm, 100, 63, 0, 0);
 	printf("[COOP] radio %d re-seeked by %d ms to the host's position (stream said %d, host %u)\n", station, off, here, pos);
 }
 
@@ -285,7 +273,7 @@ OpenHostChoice(void *menu, int mode)
 	p.parent[0] = p.parent[1] = mode - 1;
 	p.row[0].target = pageCoop;	// CANCEL
 	SetMenuRow(p, rowNewGame, "CO_NEW", pageRow);
-	((void (__thiscall *)(void *))FN_C_PcSave_PopulateSlotInfo)((void *)ADDR_PcSaveHelper);
+	exe::CPcSavePopulateSlotInfo((void *)ADDR_PcSaveHelper);
 	MenuCurrScreen(menu) = pageLoad;
 	MenuCurrOption(menu) = rowNewGame;
 }

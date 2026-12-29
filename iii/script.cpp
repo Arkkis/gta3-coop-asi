@@ -153,12 +153,11 @@ static int cutModel = -1;	// CREATE_CUTSCENE_OBJECT is running with this model
 // UpdateCompareFlag (through CmpHook: the check is noted) for a check the original handler is not run for: its NOT bit is set here, as the
 // exe's ProcessOneCommand does (+0x82; left as the command before had it, NOT IS_PLAYER_IN_CAR of the guest's car read true and ended the guest's taxi job)
 bool CoopGuestOnPhone(void);
-// AsiFn: CmpHook sits at the callers
 static void
 SetFlag(CRunningScript *s, bool f, bool neg)
 {
 	*((bool *)s + 0x82) = neg;
-	(s->*AsiFn<void (CRunningScript::*)(bool)>(FN_CRunningScript_UpdateCompareFlag))(f);
+	exe::RunningScriptUpdateCompareFlag(s, f);
 }
 // GET_RANDOM_CHAR_IN_ZONE of the taxi job: the fare comes near its driver
 static bool fareNear;
@@ -193,16 +192,15 @@ WarpPlayerOutOfCar(CPlayerPed *ped)
 	pl.bInVehicle = false;
 	pl.bUsesCollision = true;
 	pl.SetMoveSpeed(0.0f, 0.0f, 0.0f);
-	// CPed::AddWeaponModel
-	((void (__thiscall *)(CPed *, int))FN_CPed_AddWeaponModel)(ped, CWeaponInfo::GetWeaponInfo(pl.GetWeapon()->m_eWeaponType)->m_nModelId);
+	exe::PedAddWeaponModel(ped, CWeaponInfo::GetWeaponInfo(pl.GetWeapon()->m_eWeaponType)->m_nModelId);
 	pl.RemoveInCarAnims();
 	CAnimBlendAssociation *sit = pl.m_pVehicleAnim;
 	pl.m_pVehicleAnim = nil;
 	if(sit) sit->blendDelta = -1000.0f;
 	pl.SetMoveState(PEDMOVE_NONE);
 	CAnimManager::BlendAnimation(pl.GetClump(), pl.m_animGroup, ANIM_STD_IDLE, 100.0f);
-	((void (__thiscall *)(CPed *))FN_CPed_RestartNonPartialAnims)(ped);	// CPed::RestartNonPartialAnims
-	((void (__thiscall *)(void *))FN_cAudioManager_PlayerJustLeftCar)((void *)ADDR_AudioManager);
+	exe::PedRestartNonPartialAnims(ped);
+	exe::AudioManagerPlayerJustLeftCar((void *)ADDR_AudioManager);
 }
 
 static void __fastcall StoreCarHook(CRunningScript *s, void *, uint32 *ip, int n);
@@ -239,7 +237,7 @@ GameScriptCommand(CRunningScript *s, int8 (*run)(CRunningScript *))
 	}
 	// CollectParameters: reads, changes nothing
 	if(c.n){
-		((void (__thiscall *)(CRunningScript *, uint32 *, int16))FN_CRunningScript_CollectParameters)(s, &ip, c.n);
+		exe::RunningScriptCollectParameters(s, &ip, c.n);
 		memcpy(P, params, c.n * 4);
 	}
 	if(c.key == 2){
@@ -374,7 +372,7 @@ GameScriptCommand(CRunningScript *s, int8 (*run)(CRunningScript *))
 		CPed *p = CPools::GetPedPool()->GetAt(P[0]), *g = CCoop::GuestStandIn();
 		// CPed::OurPedCanSeeThisOne
 		extra = p && g && CCoop::NearerPlayer(p, CWorld::Players[P[1]].m_pPed) == g
-			&& ((bool (__thiscall *)(CPed *, CEntity *))FN_CPed_OurPedCanSeeThisOne)(p, g);
+			&& exe::PedOurPedCanSeeThisOne(p, g);
 		break;
 	}
 	case OP_IS_CHAR_IN_PLAYERS_GROUP: {
@@ -484,7 +482,7 @@ GameScriptCommand(CRunningScript *s, int8 (*run)(CRunningScript *))
 		int out;
 		if(!CCoop::TaxiDestination(s, P[0], P[1], &out)) return run(s);
 		params[0] = out;
-		((void (__thiscall *)(CRunningScript *, uint32 *, int16))FN_CRunningScript_StoreParameters)(s, &ip, 1);	// StoreParameters
+		exe::RunningScriptStoreParameters(s, &ip, 1);
 		s->m_nIp = ip;
 		return 0;
 	}
@@ -516,7 +514,7 @@ GameScriptCommand(CRunningScript *s, int8 (*run)(CRunningScript *))
 			printf("[COOP] script ammo of weapon %d: host %d + guest %d\n", P[1], hostAmmo, guestAmmo);
 		}
 		params[0] = hostAmmo + guestAmmo;
-		((void (__thiscall *)(CRunningScript *, uint32 *, int16))FN_CRunningScript_StoreParameters)(s, &ip, 1);	// StoreParameters
+		exe::RunningScriptStoreParameters(s, &ip, 1);
 		s->m_nIp = ip;
 		return 0;
 	}
@@ -529,7 +527,7 @@ GameScriptCommand(CRunningScript *s, int8 (*run)(CRunningScript *))
 		printf("[COOP] script stores the car of a player on foot: %s\n", v ? "the other player's car" : "none");
 		params[0] = v ? CPools::GetVehiclePool()->GetIndex(v) : -1;
 		if(op == OP_STORE_CAR_PLAYER_IS_IN) StoreCarHook(s, nil, &ip, 1);
-		else ((void (__thiscall *)(CRunningScript *, uint32 *, int16))FN_CRunningScript_StoreParameters)(s, &ip, 1);
+		else exe::RunningScriptStoreParameters(s, &ip, 1);
 		s->m_nIp = ip;
 		return 0;
 	}
@@ -754,13 +752,12 @@ CleanHook(void *c, void *)
 static CBaseModelInfo *__cdecl
 AnimModel(const char *name)
 {
-	typedef CBaseModelInfo *(__cdecl *Fn)(const char *);
-	CBaseModelInfo *m = ((Fn)FN_GetModelFromName)(name);	// GetModelFromName
+	CBaseModelInfo *m = exe::GetModelFromName(name);
 	int id;
 	if(!m && CCoop::IsLinked() && CModelInfo::GetModelInfo(name, &id)){
 		CStreaming::RequestModel(id, STREAMFLAGS_DEPENDENCY);
 		CStreaming::LoadAllRequestedModels(false);
-		m = ((Fn)FN_GetModelFromName)(name);	// GetModelFromName
+		m = exe::GetModelFromName(name);
 		printf("[COOP] cutscene anim %s: model %d loaded for it here (%s)\n", name, id, m ? "ok" : "still no clump");
 	}
 	if(!m) printf("Cutscene anim %s has no model here\n", name);
@@ -856,9 +853,7 @@ static __declspec(naked) void PassengerSeatStub(void)
 // the zone test of GET_RANDOM_CHAR_IN_ZONE (0x4469D1, call 0x4B6710 (pos*, zone), ped in esi): also within 90 m of the driver, not a fare just dropped
 static bool __cdecl FareZone(void *pos, void *zone, CPed *ped)
 {
-	// unnamed function, called by CTheZones::GetLevelFromPosition and CTheZones::FindZoneForPoint and
-	// CTheZones::FindSmallestZonePositionType
-	if(!((bool (__cdecl *)(void *, void *))FN_unnamed_4B6710)(pos, zone)) return false;
+	if(!exe::PointInZone(pos, zone)) return false;
 	return !fareNear
 		|| ((((CVector *)pos)->x - farePos.x) * (((CVector *)pos)->x - farePos.x)
 			+ (((CVector *)pos)->y - farePos.y) * (((CVector *)pos)->y - farePos.y) <= 90.0f * 90.0f
@@ -913,19 +908,19 @@ int32 CTheScripts::AddScriptSphere(int32 id, CVector pos, float radius)
 		if(!*(uint8 *)(ADDR_CTheScripts_ScriptSphereArray + i * 0x18)) break;
 	}
 	// in 0x44FA80+0xB0 (an unnamed function)
-	return ((int32 (__cdecl *)(int32, float, float, float, float))FN_CTheScripts_AddScriptSphere)(id, pos.x, pos.y, pos.z, radius);
+	return exe::TheScriptsAddScriptSphere(id, pos.x, pos.y, pos.z, radius);
 }
 // in 0x44FA80+0x120 (an unnamed function)
 void
 CTheScripts::RemoveScriptSphere(int32 i)
 {
-	((void (__cdecl *)(int32))FN_CTheScripts_RemoveScriptSphere)(i);
+	exe::TheScriptsRemoveScriptSphere(i);
 }
 // in 0x44FA80+0x210 (an unnamed function)
 void
 CTheScripts::AddToInvisibilitySwapArray(CEntity *e, bool remove)
 {
-	((void (__cdecl *)(CEntity *, bool))FN_CTheScripts_AddToInvisibilitySwapArray)(e, remove);
+	exe::TheScriptsAddToInvisibilitySwapArray(e, remove);
 }
 
 
@@ -1122,7 +1117,7 @@ RunCommand(int op, int n, const ScmArg *a)
 {
 	CRunningScript *s = (CRunningScript *)commandScript;
 	memset(commandScript, 0, sizeof(commandScript));
-	((void (__thiscall *)(CRunningScript *))AsiFn<uintptr_t>(FN_CRunningScript_Init))(s);	// CRunningScript::Init (ScriptInitHook)
+	exe::RunningScriptInit(s);	// through ScriptInitHook
 	memcpy(s->m_abScriptName, "cooptest", 8);
 	const uint32 at = SIZE_MAIN_SCRIPT - 64;	// past the end of the main script's code, put back after the command
 	uint8 keep[64], *b = &CTheScripts::ScriptSpace[at], *w = b;
@@ -1149,7 +1144,7 @@ RunCommand(int op, int n, const ScmArg *a)
 	s->m_pNext = CTheScripts::pActiveScripts;
 	CTheScripts::pActiveScripts = s;
 	void *ran = CCoop::runningScript;
-	((int8 (__thiscall *)(CRunningScript *))AsiFn<uintptr_t>(FN_CRunningScript_ProcessOneCommand))(s);	// ProcessOneCommand (CmdHook)
+	s->ProcessOneCommand();	// through CmdHook
 	CTheScripts::pActiveScripts = s->m_pNext;
 	CCoop::runningScript = ran;	// the step's own events after it are no mod's either
 	memcpy(b, keep, sizeof(keep));
@@ -1157,7 +1152,7 @@ RunCommand(int op, int n, const ScmArg *a)
 // CRunningScript::Init
 CRunningScript::CRunningScript(void) {
 	memset((void *)this, 0, sizeof(*this));
-	((void (__thiscall *)(CRunningScript *))AsiFn<uintptr_t>(FN_CRunningScript_Init))(this);
+	exe::RunningScriptInit(this);
 }
 void
 ScriptOverrideNextRestart(CVector p, float h)

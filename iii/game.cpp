@@ -23,10 +23,16 @@ const GameInfo gameInfo = { "GTA III", (int*)ADDR_gGameState, (int*)ADDR_Foregro
 	pools, sizeof(pools) / sizeof(*pools),
 	"GTA3.WidescreenFix.asi" };
 
+// the exe's own functions; this file does without the engine headers and their calls.h
+static void *PlayerPed(void) { return ((void *(__cdecl*)(void))FN_FindPlayerPed)(); }
+static void SelectScreenVM(int mode) { ((void (__cdecl*)(int))FN_psSelectScreenVM)(mode); }
+static void DoSettingsBeforeStartingAGame(void *menu) { ((void (__thiscall*)(void*))FN_CMenuManager_DoSettingsBeforeStartingAGame)(menu); }
+static int NumVideoModes(void) { return ((int (__cdecl*)(void))FN_RwEngineGetNumVideoModes)(); }
+
 const float *
 GamePlayerPos(void)
 {
-	void *ped = ((void *(__cdecl*)(void))FN_FindPlayerPed)();
+	void *ped = PlayerPed();
 	return ped ? (float*)((char*)ped + 0x34) : nullptr;	// CPlaceable: the matrix's position
 }
 
@@ -85,7 +91,7 @@ FrontendIdleHook(void)
 	frontendIdle();
 	// test only, COOP_VIDEOMODE=n: the menu changes to video mode n before a game is loaded (999: one the display refuses)
 	if(const char *e = TestEnv("COOP_VIDEOMODE")) if(++videoModeFrames == 3){
-		((void (__cdecl*)(int))FN_psSelectScreenVM)(atoi(e));
+		SelectScreenVM(atoi(e));
 		Log("[COOP] test: video mode %s asked for in the menu, back in it", e);
 	}
 	CoreMenuFrame();
@@ -94,7 +100,7 @@ FrontendIdleHook(void)
 void
 GameMenuNewGame(void)
 {
-	((void (__thiscall*)(void*))FN_CMenuManager_DoSettingsBeforeStartingAGame)((void*)ADDR_FrontEndMenuManager);
+	DoSettingsBeforeStartingAGame((void*)ADDR_FrontEndMenuManager);
 }
 
 // COOP_RES=WxH (asi-run.sh's ASI_SIZE): the exe starts in 640x480x16 unless its settings file says otherwise; its mode choice (the index at
@@ -109,7 +115,7 @@ static void __cdecl ModeInfoHook(VideoMode *vm, int idx)
 	if(modeStarted && TestEnv("COOP_VIDEOMODE")) e = nullptr;	// the mode asked for after the start stays the one tried
 	modeStarted = true;
 	if(e && sscanf(e, "%dx%d", &w, &h) == 2)
-		for(int i = 0, n = ((int (__cdecl*)(void))FN_RwEngineGetNumVideoModes)(); i < n; i++){	// RwEngineGetNumVideoModes (plugin-sdk RenderWare.cpp)
+		for(int i = 0, n = NumVideoModes(); i < n; i++){
 			modeInfo(vm, i);
 			if(vm->w == w && vm->h == h && (vm->flags & 1) && vm->depth > depth){
 				best = i;
