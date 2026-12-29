@@ -373,7 +373,7 @@ static void __cdecl LoadRequestedHook(void)
 
 // CHud::Draw: the guest's side mission's clock is the guest's (0x5077F2: cmp OnscnTimer.m_bProcessed, 1; the jne after it
 // skips the timer; the flags this stub leaves say so)
-static bool __cdecl TimerHidden(void) { return *(uint8 *)EXE_AT(0x8622AC) != 1 || CCoop::HideTimer(); }
+static bool __cdecl TimerHidden(void) { return *(uint8 *)ADDR_CUserDisplay_OnscnTimer_m_bProcessed != 1 || CCoop::HideTimer(); }
 static __declspec(naked) void TimerStub(void) { __asm {
 	pushad
 	call TimerHidden
@@ -681,8 +681,8 @@ static KillFn killOrig;
 static void __cdecl KillHook(CPed *victim, int weapon, int headshot)
 {
 	// CStats
-	int32 *const people = (int32 *)EXE_AT(0x8F1B7C), *const types = (int32 *)EXE_AT(0x880DBC), *const heads = (int32 *)EXE_AT(0x8F647C),
-		*const since = (int32 *)EXE_AT(0x8F2C8C);
+	int32 *const people = (int32 *)ADDR_CStats_PeopleKilledByPlayer, *const types = (int32 *)ADDR_CStats_PedsKilledOfThisType,
+		*const heads = (int32 *)ADDR_CStats_HeadsPopped, *const since = (int32 *)ADDR_CStats_KillsSinceLastCheckpoint;
 	// PedsKilledOfThisType[NUM_PEDTYPES]
 	int32 p = *people, h = *heads, s = *since, t[23];
 	memcpy(t, types, sizeof(t));

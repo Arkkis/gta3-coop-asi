@@ -512,7 +512,7 @@ static void __cdecl AiStep(CEntity *e)
 // named in the log, and no pose check for it (always on)
 {
 	int mi = e->GetModelIndex();
-	if(mi < 0 || mi >= 5500 || !((void **)EXE_AT(0x83D408))[mi]){	// CModelInfo::ms_modelInfoPtrs
+	if(mi < 0 || mi >= 5500 || !((void **)ADDR_CModelInfo_ms_modelInfoPtrs)[mi]){
 		static int said;
 		if(said++ < 5)
 			printf("[COOP] moving entity %p has model %d with no model info: type %d, vtable %08x, flags %08x %08x\n",
@@ -581,16 +581,16 @@ static int32 lawCarsHere, copsHere;
 static void LawCountsHere(bool peds)	// peds: the population's call (counts the cops only there; the car generator's calls every frame
 {					// took CopCount's one log line for the host's pass every time)
 	CPlayerPed *p = FindPlayerPed();
-	lawCarsHere = p && p->m_pWanted ? CCoop::LawCarCount(p->m_pWanted) : *(int32 *)EXE_AT(0x8F1B38);	// CCarCtrl::NumLawEnforcerCars
+	lawCarsHere = p && p->m_pWanted ? CCoop::LawCarCount(p->m_pWanted) : *(int32 *)ADDR_lawCarsHere_orig;	// CCarCtrl::NumLawEnforcerCars
 	// co-op asks above two stars only, where the exe reads it
 	if(peds)
-		copsHere = p && p->m_pWanted && p->m_pWanted->m_nWantedLevel > 2 ? CCoop::CopCount(p->m_pWanted) : *(int32 *)EXE_AT(0x885AFC);
+		copsHere = p && p->m_pWanted && p->m_pWanted->m_nWantedLevel > 2 ? CCoop::CopCount(p->m_pWanted) : *(int32 *)ADDR_copsHere_orig;
 }
 // FindPlayerCentreOfWorld(PlayerInFocus): the stand-in during the pass
 static CVector
 PassCentre(void)
 {
-	return *((CVector *(__cdecl *)(int))FN_FindPlayerCentreOfWorld)(*(uint8 *)EXE_AT(0x95CD61));
+	return *((CVector *(__cdecl *)(int))FN_FindPlayerCentreOfWorld)(*(uint8 *)ADDR_CWorld_PlayerInFocus);
 }
 // the exe's out-of-view removal distances (CPopulation::ManagePopulation 0x4F3FC9: (40 + 10) x 0.5, CCarCtrl::PossiblyRemoveVehicle 0x418504)
 #define COOP_PED_OUT_OF_VIEW_M 25.0f
@@ -613,7 +613,7 @@ AsiAddToPopulation(AddPopFn addPop, float a, float b, float c, float d)
 	}
 	CVector centre = PassCentre();
 	CPedPool *pool = CPools::GetPedPool();
-	int32 &total = *(int32 *)EXE_AT(0x95CB50), mine = 0, kept = 0;	// CPopulation::ms_nTotalPeds
+	int32 &total = *(int32 *)ADDR_CPopulation_ms_nTotalPeds, mine = 0, kept = 0;
 	for(int i = pool->GetSize() - 1; i >= 0; i--){
 		CPed *p = pool->GetSlot(i);
 		if(!p || p->IsPlayer() || (p->GetPosition() - centre).MagnitudeSqr() >= 120.0f*120.0f) continue;
@@ -680,13 +680,13 @@ OneCarHook(void)
 		int32 level = w->m_nWantedLevel;
 		// CTimer::m_snTimeInMilliseconds, CCarCtrl::LastTimeLawEnforcerCreated
 		// (the exe's own CTimer clock, compared in the exe's form: it starts at 0 each game, not a NowMs time)
-		uint32 now = *(uint32 *)EXE_AT(0x885B48), last = *(uint32 *)EXE_AT(0x8F5FF0);
+		uint32 now = *(uint32 *)ADDR_CTimer_m_snTimeInMilliseconds, last = *(uint32 *)ADDR_CCarCtrl_LastTimeLawEnforcerCreated;
 		copPasses = level > 1 && lawCarsHere < WantedMaxCopCars(w) && w->m_CurrentCops < WantedMaxCops(w)
 			&& (level > 3 || level > 2 && now > last + 5000 || now > last + 8000);
 	}
 	if(copPasses) maxCarsHere = cap + 6;
 	CVector centre = PassCentre();
-	int32 &total = *(int32 *)EXE_AT(0x943118), mine = 0, kept = 0;	// CCarCtrl::NumRandomCars
+	int32 &total = *(int32 *)ADDR_CCarCtrl_NumRandomCars, mine = 0, kept = 0;
 	CVehiclePool *pool = CPools::GetVehiclePool();
 	for(int i = pool->GetSize() - 1; i >= 0; i--){
 		CVehicle *v = pool->GetSlot(i);
@@ -765,7 +765,7 @@ static void __fastcall DriveByHook(CVehicle *v)
 // nil once its pool of 256 is full (crash at 0x57C60A in a gunfight). Both functions are replaced whole.
 static void __fastcall OneShotCreate(void *, void *, uint16_t *o)
 {
-	void *am = (void *)EXE_AT(0x880FC0);	// AudioManager
+	void *am = (void *)ADDR_AudioManager;
 	int e = ((int (__thiscall *)(void *, int, void *))FN_cAudioManager_CreateEntity)(am, 5, o);	// cAudioManager::CreateEntity, 5: a script object
 	// cAudioScriptObject::operator delete (sdk cAudioScriptObject.cpp:23)
 	if(e < 0){

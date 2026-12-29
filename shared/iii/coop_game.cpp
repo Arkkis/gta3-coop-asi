@@ -60,23 +60,23 @@ bool
 GameDrawWeaponIcon(int weapon, const CRect &to, uint8 alpha)
 {
 	if(weapon < 0 || weapon > WEAPONTYPE_DETONATOR) return false;
-	void **icon = (void **)A3(0x95CB9C, 0, 0) + weapon;	// CHud::Sprites, a texture each: the first ones are the weapons' by their number
+	void **icon = (void **)ADDR_CHud_Sprites + weapon;	// CHud::Sprites, a texture each: the first ones are the weapons' by their number
 	if(!*icon) return false;
 	CRGBA white(255, 255, 255, alpha);
 	CRect upright(to.left, to.top, to.right, to.bottom);	// the sprite's upper edge goes to the rect's top, which holds the larger y in ours
 	// CSprite2d::Draw(const CRect &, const CRGBA &)
-	AsiFn<void (__thiscall *)(void *, const CRect &, const CRGBA &)>(A3(0x51ED50, 0x51EF80, 0x51EF10))(icon, upright, white);
+	AsiFn<void (__thiscall *)(void *, const CRect &, const CRGBA &)>(FN_CSprite2d_Draw_rect_rgba)(icon, upright, white);
 	return true;
 }
 
-void GameFontNoShadow(void) { AsiFn<void (__cdecl *)(int16)>(A3(0x501E70, 0, 0))(0); }	// CFont::SetDropShadowPosition
+void GameFontNoShadow(void) { AsiFn<void (__cdecl *)(int16)>(FN_CFont_SetDropShadowPosition)(0); }
 bool
 GameWorldToScreen(const CVector &at, float &x, float &y)
 {
 	RwV3d in = { at.x, at.y, at.z }, out;
 	float w, h;
 	// CSprite::CalcScreenCoors; false: no test against the far plane
-	if(!AsiFn<bool (__cdecl *)(const RwV3d &, RwV3d *, float *, float *, bool)>(A3(0x51C3A0, 0x51C5D0, 0x51C560))(in, &out, &w, &h, false) || out.z <= 0.0f)
+	if(!AsiFn<bool (__cdecl *)(const RwV3d &, RwV3d *, float *, float *, bool)>(FN_CSprite_CalcScreenCoors)(in, &out, &w, &h, false) || out.z <= 0.0f)
 		return false;
 	x = out.x;
 	y = out.y;
@@ -355,7 +355,7 @@ int
 GamePedModelRoom(void)
 {
 	// CStore<CPedModelInfo, PEDMODELSIZE 90>: its count first
-	return 90 - *(int32*)A3(0x941600, 0x9417b8, 0x9518f8);
+	return 90 - *(int32*)ADDR_CModelInfo_ms_pedModelStore;
 }
 extern bool gbFastTime;
 uint32

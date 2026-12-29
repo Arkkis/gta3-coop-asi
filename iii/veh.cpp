@@ -6,7 +6,7 @@
 #include "../core/src/patch.h"
 
 typedef void (__thiscall *VFn)(CVehicle *);
-static uint32 &Now(void) { return *(uint32 *)EXE_AT(0x885B48); }	// CTimer::m_snTimeInMilliseconds
+static uint32 &Now(void) { return *(uint32 *)ADDR_CTimer_m_snTimeInMilliseconds; }
 
 
 // --- boats (CBoat::ProcessControl, STATUS_PLAYER). The exe's `push 0; call [edi+0x48]` (ProcessControlInputs of pad 0) at 0x53F305 and its
@@ -60,7 +60,7 @@ static PadFn tankJustDown, fireSpray;
 // CPad::CarGunJustDown at 0x53D6ED: the guest's shot is a counter; on the guest the copy says "fired" and the host shoots
 static int __fastcall TankShot(CPad *pad)
 {
-	uint32 &last = *(uint32 *)(EXE_AT(0x9413E0) + (int)sizeof(CPlayerInfo) * CWorld::PlayerInFocus);	// CPlayerInfo::m_nTimeTankShotGun
+	uint32 &last = *(uint32 *)(ADDR_CWorld_Players_m_nTimeTankShotGun + (int)sizeof(CPlayerInfo) * CWorld::PlayerInFocus);	// CPlayerInfo::m_nTimeTankShotGun
 	if(CCoop::IsMirror(gunV)){
 		if(tankJustDown(pad) && Now() > last + 800){
 			last = Now();
@@ -307,7 +307,8 @@ static bool __fastcall NearDoorHook(CPed *p, void *, CVehicle *v, CVector &pos)
 			said = now;
 			printf("[COOP] passenger door for the player: %s door %d%s, to %.1f %.1f from %.1f %.1f, blocked %d, stay %02x, getting in %02x out %02x, seats %d/%d\n",
 				ok ? "found" : "none", p->m_vehDoor, fell ? " (first free seat)" : "", pos.x, pos.y, p->GetPosition().x, p->GetPosition().y,
-				p->bVehEnterDoorIsBlocked, PedStayFlags(p), (uint8)v->m_nGettingInFlags, (uint8)v->m_nGettingOutFlags, v->m_nNumPassengers, v->m_nNumMaxPassengers);
+				p->bVehEnterDoorIsBlocked, PedStayFlags(p), (uint8)v->m_nGettingInFlags, (uint8)v->m_nGettingOutFlags,
+				v->m_nNumPassengers, v->m_nNumMaxPassengers);
 		}
 	}
 	return ok;
@@ -517,7 +518,7 @@ void CPlane::CoopApply(const int32 *in)
 		last[k * 2 + 1] = start;
 		// 0x8E2A38 pDropOffCesna; 0x8F5F80 pDrugRunCesna
 		int32 *mv = CesnaVars() + k * 2;
-		CPlane *&plane = *(CPlane **)(k ? EXE_AT(0x8E2A38) : EXE_AT(0x8F5F80));
+		CPlane *&plane = *(CPlane **)(k ? ADDR_pDropOffCesna : ADDR_pDrugRunCesna);
 		printf("[COOP] %s plane: host status %d\n", k ? "drop-off" : "drug", (int)status);
 		if(status == 1){	// flying
 			// CPlane::CreateDropOffCesna
@@ -844,8 +845,7 @@ static void __cdecl RcTakeHook(void)
 		rcTake();
 		return;
 	}
-	// 0x8F1B54 CCarCtrl::NumMissionCars; 0x943118 CCarCtrl::NumRandomCars
-	int32 &missionCars = *(int32 *)EXE_AT(0x8F1B54), &randomCars = *(int32 *)EXE_AT(0x943118);
+	int32 &missionCars = *(int32 *)ADDR_CCarCtrl_NumMissionCars, &randomCars = *(int32 *)ADDR_CCarCtrl_NumRandomCars;
 	int32 m = missionCars, r = randomCars;
 	uint8 by = v->VehicleCreatedBy;
 	rcTake();
@@ -872,7 +872,7 @@ static CheatFn pcCheat;
 static void __fastcall PcCheatHook(void *pad, void *, char c)
 {
 	if(CCoop::NameTyping() || CCoop::SettingsTyping()) return;	// a player name with a cheat in it is no cheat
-	char *kb = (char *)EXE_AT(0x885B90);	// CPad::KeyBoardCheatString
+	char *kb = (char *)ADDR_CPad_KeyBoardCheatString;
 	static bool chatted;	// style-ok: function-static, a chat line was typed since the last letter here
 	if(CCoop::ChatOpen()){	// a chat line is text (GameLineCheat runs what is not)
 		chatted = true;
@@ -893,7 +893,7 @@ static void __fastcall PcCheatHook(void *pad, void *, char c)
 bool
 GameLineCheat(const char *line)
 {
-	char *kb = (char *)EXE_AT(0x885B90);	// CPad::KeyBoardCheatString as it was when the chat opened: newest first, the chat's key in front
+	char *kb = (char *)ADDR_CPad_KeyBoardCheatString;	// CPad::KeyBoardCheatString as it was when the chat opened: newest first, the chat's key in front
 	char typed[30] = "";	// and the line's letters in front of those
 	int len = (int)strlen(line);
 	if(len >= 19) return false;
@@ -921,7 +921,7 @@ CPad::CoopReplayCheat(const char *typed, bool buttons)
 			printf("[COOP] the other player's cheat %s is its own\n", own);
 			return;
 		}
-	char *kb = (char *)EXE_AT(0x885B90);	// CPad::KeyBoardCheatString
+	char *kb = (char *)ADDR_CPad_KeyBoardCheatString;
 	memcpy(kb, typed + 1, 19);
 	kb[19] = 0;
 	pcCheat(CPad::GetPad(0), typed[0]);
@@ -933,7 +933,7 @@ static void __cdecl TankCheatHook(void)
 	if(CCoop::IsGuest()){	// the world is the host's: the host's game makes the tank, beside whoever typed it
 		// CHud::SetHelpMessage(TheText.Get)
 		((void (__cdecl *)(wchar *, bool))FN_CHud_SetHelpMessage)(
-		((wchar *(__thiscall *)(void *, const char *))FN_CText_Get)((void *)EXE_AT(0x941520), "CHEAT1"),
+		((wchar *(__thiscall *)(void *, const char *))FN_CText_Get)((void *)ADDR_TheText, "CHEAT1"),
 			true);
 		return;
 	}
@@ -1028,7 +1028,7 @@ static void __cdecl PlanesHook(void) { SharedClock(planesOrig); }
 static void __cdecl
 AdrSet(CPlayerPed *p, int on)
 {
-	if(GameAdrenalineTimeScale(p, on != 0)) *(float *)EXE_AT(0x8F2C20) = on ? 1.0f / 3 : 1.0f;
+	if(GameAdrenalineTimeScale(p, on != 0)) *(float *)ADDR_CTimer_ms_fTimeScale = on ? 1.0f / 3 : 1.0f;
 }
 #define ADR_STUB(name, reg, on) static __declspec(naked) void name(void) { __asm { pushfd } __asm { pushad } __asm { push on } __asm { push reg } __asm { call AdrSet } __asm { add esp, 8 } __asm { popad } __asm { popfd } __asm { ret } }
 ADR_STUB(AdrOffEbp, ebp, 0)
@@ -1095,7 +1095,7 @@ static void __cdecl
 MilitaryHook(uint32 mi)
 {
 	militaryOrig(mi);
-	printf("[COOP] military crane collected model %d (collected mask now %x)\n", mi, *(uint32 *)EXE_AT(0x8F6248));
+	printf("[COOP] military crane collected model %d (collected mask now %x)\n", mi, *(uint32 *)ADDR_CCranes_CarsCollectedMilitaryCrane);
 }
 
 // ---- a chasing car's route (co-op's FIX_PATHFIND_BUG, CCarCtrl::PickNextNodeToChaseCar 0x41C480): the original searches its path to the
@@ -1126,8 +1126,7 @@ static uint32 (__cdecl *pmQuery)(void);
 static void
 PmUpdateGuest(const void *)
 {
-	// 0x95CD6F CPacManPickups::bPMActive; 0x95CC7A CollectGameState
-	if(CCoop::IsHostLinked() && (*(bool *)EXE_AT(0x95CD6F) || *(bool *)EXE_AT(0x95CC7A)) && CCoop::SensorSwap(true)){
+	if(CCoop::IsHostLinked() && (*(bool *)ADDR_CPacManPickups_bPMActive || *(bool *)ADDR_CollectGameState) && CCoop::SensorSwap(true)){
 		pmUpdate();
 		CCoop::SensorSwap(false);
 	}

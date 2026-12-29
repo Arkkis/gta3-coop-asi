@@ -38,7 +38,7 @@ static void __cdecl ReplayUpdateHook(void)
 	// buffers ran over the time-cycle tables and CModelInfo::ms_modelInfoPtrs behind it (guest crashes in GetBoundRect, an
 	// entry holding a stray float; COOP_GUARDMI catches RecordThisFrame writing 0x83D000)
 	// (CReplay::Mode MODE_RECORD: a replay already playing when the link came up runs to its end; skipped, the game stayed in it)
-	if(CCoop::IsLinked() && *(uint8 *)EXE_AT(0x95CD5B) == 0){
+	if(CCoop::IsLinked() && *(uint8 *)ADDR_CReplay_Mode == 0){
 		if(CPad::GetPad(0)->GetFJustDown(0)) printf("[COOP] replay key ignored: linked\n");
 		return;
 	}
@@ -65,7 +65,7 @@ static void __fastcall MenuProcessHook(void *menu, int)
 	CoopPageAfterProcess(menu, false);
 	menuPadHidden = MenuActiveFlag(menu) && CCoop::IsLinked();
 	if(menuPadHidden){
-		uint8 *pad = (uint8 *)CPad::GetPad(0), *mouse = (uint8 *)EXE_AT(0x8809F0);	// NewState, OldState (0x2A each); CPad::NewMouseControllerState
+		uint8 *pad = (uint8 *)CPad::GetPad(0), *mouse = (uint8 *)ADDR_CPad_NewMouseControllerState;	// NewState, OldState (0x2A each)
 		memcpy(menuPad, pad, sizeof(menuPad));
 		memcpy(menuMouse, mouse, sizeof(menuMouse));
 		memset(pad, 0, sizeof(menuPad));
@@ -111,7 +111,7 @@ void GameMenuPadBack(void)	// game.cpp, after CGame::Process
 	menuPadHidden = false;
 	// CPad::NewMouseControllerState
 	memcpy(CPad::GetPad(0), menuPad, sizeof(menuPad));
-	memcpy((void *)EXE_AT(0x8809F0), menuMouse, sizeof(menuMouse));
+	memcpy((void *)ADDR_CPad_NewMouseControllerState, menuMouse, sizeof(menuMouse));
 }
 typedef void (__cdecl *TriggerFn)(uint8, float, float, float, bool);
 static TriggerFn triggerPlayback;
@@ -356,13 +356,13 @@ CoopPageAfterProcess(void *menu, bool mainMenu)
 	if(pick == 5){	// REPORT BUG: the crash handler's report window opens beside the game; the pause menu closes
 		Log("[COOP] menu: CO-OP > REPORT BUG from the %s menu", mainMenu ? "main" : "pause");
 		CCoop::ReportBug(!mainMenu);
-		if(!mainMenu) *(bool *)EXE_AT(0x95CD6A) = true;	// CMenuManager::m_bShutDownFrontEndRequested
+		if(!mainMenu) *(bool *)ADDR_CMenuManager_m_bShutDownFrontEndRequested = true;
 		return;
 	}
 	if(pick == 4){	// DISCONNECT
 		Log("[COOP] menu: CO-OP > DISCONNECT from the %s menu", mainMenu ? "main" : "pause");
 		CCoop::Disconnect();
-		if(!mainMenu) *(bool *)EXE_AT(0x95CD6A) = true;	// CMenuManager::m_bShutDownFrontEndRequested
+		if(!mainMenu) *(bool *)ADDR_CMenuManager_m_bShutDownFrontEndRequested = true;
 		return;
 	}
 	Log("[COOP] menu: CO-OP > %s from the %s menu", pick == 1 ? "HOST" : pick == 2 ? "HOST ONLINE" : "JOIN", mainMenu ? "main" : "pause");
@@ -370,7 +370,7 @@ CoopPageAfterProcess(void *menu, bool mainMenu)
 	else if(mainMenu) GameMenuCoopStart(pick);
 	else{
 		CCoop::MenuKey(pick == 1 ? 8 : pick == 2 ? 10 : 9);
-		*(bool *)EXE_AT(0x95CD6A) = true;	// CMenuManager::m_bShutDownFrontEndRequested: back to the game
+		*(bool *)ADDR_CMenuManager_m_bShutDownFrontEndRequested = true;	// CMenuManager::m_bShutDownFrontEndRequested: back to the game
 	}
 }
 // The CO-OP page's rows (12 once, 10 now) and its sub-menus', started where the exe starts a page without a place of its own (40, 24 apart),

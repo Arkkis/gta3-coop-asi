@@ -71,7 +71,7 @@ CBaseModelInfo::GetRwObject(void)
 {
 	return (this->*AsiFn<RwObject *(CBaseModelInfo::*)(void)>((uintptr_t)AsiAt<void **>(this, 0)[5]))();
 }
-inline CBaseModelInfo *AsiModelInfo(int id) { return (*(CBaseModelInfo *(*)[1])A3(0x83D408, 0, 0))[id]; }
+inline CBaseModelInfo *AsiModelInfo(int id) { return (*(CBaseModelInfo *(*)[1])ADDR_CModelInfo_ms_modelInfoPtrs)[id]; }
 inline CColModel *CEntity::GetColModel(void) { return AsiModelInfo(m_modelIndex)->GetColModel(); }
 inline bool IsPedModel(int16 id) { return AsiModelInfo(id)->GetModelType() == 6; }
 inline const CVector &CPhysical::GetMoveSpeed(void) { return m_vecMoveSpeed; }
@@ -182,7 +182,7 @@ inline char *CCutsceneMgr::GetCutsceneName(void) { return (char *)ADDR_CCutscene
 inline CCutsceneObject *
 CCutsceneMgr::GetCutsceneObject(int i)
 {
-	return (*(CCutsceneObject *(*)[1])A3(0x862170, 0, 0))[i];
+	return (*(CCutsceneObject *(*)[1])ADDR_CCutsceneMgr_ms_pCutsceneObjects)[i];
 }
 inline CPtrList &CWorld::GetBigBuildingList(eLevelName level) { return (*(CPtrList (*)[1])ADDR_CWorld_ms_bigBuildingsList)[level]; }
 // 100 x 100 sectors of 40 m, the map centred
@@ -194,7 +194,7 @@ CWorld::GetSectorIndexX(float x)
 inline int CWorld::GetSectorIndexY(float y) { return (int)(y / 40.0f + 50.0f); }
 inline const char *CFileMgr::GetDirName(void) { return (const char *)ADDR_CFileMgr_ms_dirName; }
 inline char *CFileMgr::GetRootDirName(void) { return (char *)ADDR_CFileMgr_ms_rootDirName; }
-inline uint32 CPedType::GetFlag(int type) { return (*(CPedType *(*)[1])A3(0x941594, 0, 0))[type]->m_flag; }
+inline uint32 CPedType::GetFlag(int type) { return (*(CPedType *(*)[1])ADDR_CPedType_ms_apPedType)[type]->m_flag; }
 inline int32 *CTheScripts::GetPointerToScriptVariable(int off) { return (int32 *)(ADDR_CTheScripts_ScriptSpace + off); }
 // the script starts with a jump over its variables
 inline int32
@@ -212,7 +212,7 @@ CTheScripts::Read2BytesFromScript(uint32 *ip)
 inline CAnimBlendAssocGroup *
 CAnimManager::GetAssocGroup(int i)
 {
-	return *(CAnimBlendAssocGroup **)A3(0x8F583C, 0, 0) + i;
+	return *(CAnimBlendAssocGroup **)ADDR_CAnimManager_ms_aAnimAssocGroups + i;
 }
 inline CAnimBlendAssociation *
 CAnimManager::GetAnimAssociation(AssocGroupId g, AnimationId a)
@@ -378,18 +378,18 @@ inline char *&VehicleHandling(void *veh) { return AsiAt<char *>(veh, 0x128); }	/
 inline uint8 &VehicleCurrentGear(void *veh) { return AsiAt<uint8>(veh, 0x204); }	// CVehicle::m_nCurrentGear
 inline void *HandlingTransmission(void *handling) { return &AsiAt<char>(handling, 0x34); }	// tHandlingData::m_transmissionData
 inline uint8 &TransmissionNumGears(void *transmission) { return AsiAt<uint8>(transmission, 0x4A); }	// cTransmission::m_nNumberOfGears
-inline uint8 *AutomobileWheelsOnGround(void *car) { return &AsiAt<uint8>(car, 0x590); }	// CAutomobile::m_nWheelsOnGround, m_nDriveWheelsOnGround, m_nDriveWheelsOnGroundPrev
+inline uint8 *AutomobileWheelsOnGround(void *car) { return &AsiAt<uint8>(car, 0x590); }	// CAutomobile::m_nWheelsOnGround, then the drive wheels, now and before
 inline float &HeliSearchLightX(void *heli) { return AsiAt<float>(heli, 0x2AC); }	// CHeli::m_fSearchLightX
 inline float &HeliSearchLightY(void *heli) { return AsiAt<float>(heli, 0x2B0); }	// CHeli::m_fSearchLightY
 inline float &HeliSearchLightIntensity(void *heli) { return AsiAt<float>(heli, 0x2C4); }	// CHeli::m_fSearchLightIntensity
 inline uint32 &PlaneFrameWhenHit(void *plane) { return AsiAt<uint32>(plane, 0x294); }	// CPlane::m_nFrameWhenHit
 inline uint8 &PlaneHasBeenHit(void *plane) { return AsiAt<uint8>(plane, 0x298); }	// CPlane::m_bHasBeenHit
-inline uint8 &AutoPilotCurrentLane(void *autoPilot) { return AsiAt<uint8>(autoPilot, 0x2B); }	// CAutoPilot::m_nCurrentLane (plugin-sdk: m_nPreviousPathDirection)
+inline uint8 &AutoPilotCurrentLane(void *autoPilot) { return AsiAt<uint8>(autoPilot, 0x2B); }	// CAutoPilot::m_nCurrentLane
 inline uint8 &AutoPilotNextLane(void *autoPilot) { return AsiAt<uint8>(autoPilot, 0x2C); }	// CAutoPilot::m_nNextLane (plugin-sdk: m_nCurrentPathDirection)
 inline uint8 &WantedMaxCops(void *wanted) { return AsiAt<uint8>(wanted, 0x11); }	// CWanted::m_nMaxCopsInPursuit
 inline uint8 &WantedMaxCopCars(void *wanted) { return AsiAt<uint8>(wanted, 0x12); }	// CWanted::m_nMaxCopCarsInPursuit
 inline CVehicle *&AudioParamsVehicle(void *params) { return AsiAt<CVehicle *>(params, 8); }	// cVehicleParams::m_pVehicle
-inline int32 &AudioScriptStatusIndex(void *object) { return AsiAt<int32>(object, 0x10); }	// cAudioScriptObject::m_nStatusIndex (a sound's index, or below 0 an error)
+inline int32 &AudioScriptStatusIndex(void *object) { return AsiAt<int32>(object, 0x10); }	// cAudioScriptObject::m_nStatusIndex, below 0 an error
 inline CVector &ShotInfoStartPos(void *shot) { return AsiAt<CVector>(shot, 4); }	// CShotInfo::m_vecStartPos
 inline float &ShotInfoRadius(void *shot) { return AsiAt<float>(shot, 0x1C); }	// CShotInfo::m_fRadius
 inline CEntity *&ShotInfoSource(void *shot) { return AsiAt<CEntity *>(shot, 0x20); }	// CShotInfo::m_pSourceEntity
@@ -399,7 +399,7 @@ inline uint32 &PhoneStartTimer(void *phone) { return AsiAt<uint32>(phone, 0x24);
 inline int32 &ScriptTimer(void *script, int i) { return AsiAt<int32>(script, 0x70 + 4*i); }	// CRunningScript::m_anTimers[i]
 inline int32 &PoolSize(void *pool) { return AsiAt<int32>(pool, 8); }	// CPool::m_size, after m_entries and m_flags
 inline int32 &AnimAssocNumNodes(void *assoc) { return AsiAt<int32>(assoc, 0xC); }	// CAnimBlendAssociation::m_nNumBlendNodes
-inline uintptr_t &AnimAssocHierarchyAddr(void *assoc) { return AsiAt<uintptr_t>(assoc, 0x14); }	// CAnimBlendAssociation::hierarchy as a number, for a range check
+inline uintptr_t &AnimAssocHierarchyAddr(void *assoc) { return AsiAt<uintptr_t>(assoc, 0x14); }	// hierarchy as a number, for a range check
 inline void *&AnimAssocNodes(void *assoc) { return AsiAt<void *>(assoc, 0x10); }	// CAnimBlendAssociation::nodes
 inline RwFrame *&RwFrameChild(void *frame) { return AsiAt<RwFrame *>(frame, 0x98); }	// RwFrame::child
 inline RwFrame *&RwFrameNext(void *frame) { return AsiAt<RwFrame *>(frame, 0x9C); }	// RwFrame::next

@@ -202,7 +202,7 @@ WarpPlayerOutOfCar(CPlayerPed *ped)
 	pl.SetMoveState(PEDMOVE_NONE);
 	CAnimManager::BlendAnimation(pl.GetClump(), pl.m_animGroup, ANIM_STD_IDLE, 100.0f);
 	((void (__thiscall *)(CPed *))FN_CPed_RestartNonPartialAnims)(ped);	// CPed::RestartNonPartialAnims
-	((void (__thiscall *)(void *))FN_cAudioManager_PlayerJustLeftCar)((void *)EXE_AT(0x880FC0));	// AudioManager.PlayerJustLeftCar
+	((void (__thiscall *)(void *))FN_cAudioManager_PlayerJustLeftCar)((void *)ADDR_AudioManager);
 }
 
 static void __fastcall StoreCarHook(CRunningScript *s, void *, uint32 *ip, int n);
@@ -817,7 +817,7 @@ void CTheScripts::AddToBuildingSwapArray(CBuilding *b, int32 oldModel, int32 new
 		CBuilding *b;
 		int32 nw, old;
 	};
-	Swap *a = (Swap *)EXE_AT(0x880E30), *e = nil;	// CTheScripts::BuildingSwapArray
+	Swap *a = (Swap *)ADDR_CTheScripts_BuildingSwapArray, *e = nil;
 	for(int i = 0; i < 25; i++){
 		if(a[i].b == b){
 			if(a[i].old == newModel){

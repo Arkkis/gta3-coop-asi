@@ -12,12 +12,10 @@ enum { EXE_UNKNOWN, EXE_10, EXE_11, EXE_STEAM, EXE_THIS = EXE_PICK(EXE_10, EXE_1
 // the .text section's bounds in the 1.0 exe
 // the pools the crash log names (core.cpp): where the pool pointer is, a slot's size. Entry sizes are the 1.0 exe's
 static const GamePool pools[] = {
-	// 0x8F2C60 CPools::ms_pPedPool; 0x9430DC CPools::ms_pVehiclePool; 0x880E28 CPools::ms_pObjectPool; 0x8F2C18 CPools::ms_pDummyPool
-	{ "ped", EXE_AT(0x8f2c60), 0x5F0 }, { "vehicle", EXE_AT(0x9430dc), 0x5A8 }, { "object", EXE_AT(0x880e28), 0x19C }, { "dummy", EXE_AT(0x8f2c18), 0x70 },
-	// 0x8F2C04 CPools::ms_pBuildingPool; 0x8F2568 CPools::ms_pTreadablePool; 0x943044 CPools::ms_pPtrNodePool; 0x941448
-	// CPools::ms_pEntryInfoNodePool
-	{ "building", EXE_AT(0x8f2c04), 0x64 }, { "treadable", EXE_AT(0x8f2568), 0x6C },
-	{ "ptrnode", EXE_AT(0x943044), 8 }, { "entryinfo", EXE_AT(0x941448), 0x14 } };
+	{ "ped", ADDR_CPools_ms_pPedPool, 0x5F0 }, { "vehicle", ADDR_CPools_ms_pVehiclePool, 0x5A8 },
+	{ "object", ADDR_CPools_ms_pObjectPool, 0x19C }, { "dummy", ADDR_CPools_ms_pDummyPool, 0x70 },
+	{ "building", ADDR_CPools_ms_pBuildingPool, 0x64 }, { "treadable", ADDR_CPools_ms_pTreadablePool, 0x6C },
+	{ "ptrnode", ADDR_CPools_ms_pPtrNodePool, 8 }, { "entryinfo", ADDR_CPools_ms_pEntryInfoNodePool, 0x14 } };
 
 const GameInfo gameInfo = { "GTA III", (int*)ADDR_gGameState, (int*)ADDR_ForegroundApp, { 2, 4 }, ADDR_text_begin, ADDR_text_end,
 	// the entry point of 1.0, 1.1 and Steam, as plugin-sdk's GetGameVersion reads them (image base 0x400000)
