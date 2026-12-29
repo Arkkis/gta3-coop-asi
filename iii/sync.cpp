@@ -21,6 +21,16 @@ static void __fastcall ObjectDamageHook(CObject *o, void *, float amount)
 	objDamage(o, amount);
 }
 
+// CObject::CObject(int, bool): every object is made by it, also one a mod makes with a call straight to ProcessOneCommand, past CmdHook
+typedef CObject *(__fastcall *ObjCtorFn)(CObject *, void *, int, bool);
+static ObjCtorFn objCtor;
+static CObject *__fastcall
+ObjCtorHook(CObject *o, void *, int model, bool create)
+{
+	GiveCollision(model);
+	return objCtor(o, nil, model, create);
+}
+
 // CPed::SetMoveAnim: the avatar's gait comes with its player's animation set
 typedef void (__thiscall *PedFn)(CPed *);
 static PedFn setMoveAnim;
@@ -912,6 +922,9 @@ GameSyncHooks(void)	// hooks.cpp GameOptionalEngineHooks
 	// CObject::ObjectDamage
 	patch::Begin("the host smashes things for the guest");
 	objDamage = (ObjDamageFn)patch::Hook(FN_CObject_ObjectDamage, ObjectDamageHook, 10);
+	patch::End();
+	patch::Begin("objects of a model without collision");
+	objCtor = (ObjCtorFn)patch::Detour(FN_CObject_CObject, ObjCtorHook, 8);	// the entry: a mod may call it directly
 	patch::End();
 	// CPed::SetMoveAnim
 	patch::Begin("the avatar's gait is its player's");

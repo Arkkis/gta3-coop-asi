@@ -82,6 +82,7 @@ constexpr uintptr_t FN_CWanted_AreFbiRequired = EXE_AT(0x4ADBC0);
 constexpr uintptr_t FN_CWanted_AreArmyRequired = EXE_AT(0x4ADBE0);
 constexpr uintptr_t FN_unnamed_4B6710 = EXE_AT(0x4B6710);	// the zone test GET_RANDOM_CHAR_IN_ZONE calls (pos*, zone)
 constexpr uintptr_t FN_CTheZones_GetLevelFromPosition = EXE_AT(0x4B6910);
+constexpr uintptr_t FN_CObject_CObject = EXE_AT(0x4BACE0);	// (int, bool)
 constexpr uintptr_t FN_CObject_operator_new = EXE_AT(0x4BAE70);	// the pool allocator of CObject, found before its constructor call
 constexpr uintptr_t FN_CObject_CanBeDeleted = EXE_AT(0x4BB010);
 constexpr uintptr_t FN_CObject_ObjectDamage = EXE_AT(0x4BB240);
