@@ -105,13 +105,13 @@ AddToPopHook(float a, float b, float c, float d)
 }
 
 // 6. CPed::MoveHeadToLook (0x4C65B0): a look target that is a ped with no model (the avatar undressed by a script's outfit swap) has no bones;
-// the exe goes on to read them and crashes. m_pLookTarget (+0x4B8).
+// the exe goes on to read them and crashes.
 typedef void (__thiscall *PedFn)(CPed *);
 static PedFn moveHead;
 static void __fastcall
 MoveHeadHook(CPed *ped)
 {
-	CEntity *t = AsiAt<CEntity *>(ped, 0x4B8);
+	CEntity *t = ped->m_pLookTarget;
 	if(t && t->IsPed() && !t->m_rwObject){
 		ped->ClearLookFlag();
 		return;
@@ -128,7 +128,7 @@ typedef void *(__thiscall *SoundAtFn)(void *, int32);
 static SoundAtFn soundAt;
 static void *__fastcall SoundAtHook(void *pool, void *, int32 handle)
 {
-	if(handle < 0 || (handle >> 8) >= *(int32 *)((uint8 *)pool + 8)){	// CPool: m_entries, m_flags, m_size
+	if(handle < 0 || (handle >> 8) >= PoolSize(pool)){
 		printf("[COOP] REMOVE_SOUND of handle %d (0x%X): no such sound object, skipped\n", handle, (unsigned)handle);
 		return nil;
 	}
@@ -156,14 +156,14 @@ static void __cdecl StepOutHook(CAnimBlendAssociation *a, void *arg)
 static AnimCbFn alignCB;
 static void __cdecl AlignHook(CAnimBlendAssociation *a, void *arg)
 {
-	uint8 *ped = (uint8 *)arg;
-	uint16 door = *(uint16 *)(ped + 0x2E8);
-	int32 state = *(int32 *)(ped + 0x224);
-	if(*(void **)(ped + 0x310) && (state == 0x34 || state == 0x32) && door != 11 && door != 12 && door != 15 && door != 16){
+	CPed *ped = (CPed *)arg;
+	uint16 door = ped->m_vehDoor;
+	int32 state = ped->m_nPedState;
+	if(ped->m_pMyVehicle && (state == 0x34 || state == 0x32) && door != 11 && door != 12 && door != 15 && door != 16){
 		static int said;
 		if(said++ < 10)
 			printf("[COOP] ped %d (model %d, state %d) aligned to a car door with enter type %d: quits entering\n",
-				CPools::GetPedRef((CPed *)ped), ((CPed *)ped)->GetModelIndex(), state, door);
+				CPools::GetPedRef(ped), ped->GetModelIndex(), state, door);
 		if(a) a->blendDelta = -1000.0f;
 		((void (__thiscall *)(void *))FN_CPed_QuitEnteringCar)(ped);	// CPed::QuitEnteringCar
 		return;
@@ -199,7 +199,7 @@ typedef bool (__thiscall *CloseFn)(void *, CVector, uint8, CVector);
 static CloseFn closeOrig;
 static bool __fastcall CloseHook(void *paths, int, CVector spot, uint8 type, CVector player)
 {
-	float mult = *(float *)(ADDR_TheCamera + 0xF0);	// TheCamera.GenerationDistMultiplier
+	float mult = TheCamera.GenerationDistMultiplier;
 	// set at every street car's try (each frame): the ped generator's calls read the last
 	closeCarLimit = 160.0f*mult;
 	closePedLimit = 100.0f*mult;
@@ -440,10 +440,10 @@ VideoModeStartHook(int event, void *window)
 	for(int i = 0; i < numSafeModes; i++){
 		const SafeMode &m = safeModes[i];
 		// a start that failed early leaves the engine initialised, and the next start would refuse that
-		int state = AsiAt<int>(*(void **)ADDR_RwEngineInstance, 0x14C);
+		int state = RwEngineStatus();
 		if(state == ENGINE_INITIALISED){
 			((int (__cdecl*)(void))FN_RwEngineTerm)();
-			state = AsiAt<int>(*(void **)ADDR_RwEngineInstance, 0x14C);
+			state = RwEngineStatus();
 		}
 		// one that came up and failed later cannot be started over
 		if(state != ENGINE_DOWN){

@@ -127,7 +127,7 @@ ManageObjects(void)
 		CObject *obj = CPools::GetObjectPool()->GetSlot(i);
 		if(!obj || !((bool (__thiscall *)(CObject *))FN_CObject_CanBeDeleted)(obj)) continue;	// CObject::CanBeDeleted
 		CVector nearest = CCoop::NearestPlayer(obj->m_objectMatrix.GetPosition(), playerPos);
-		uint32 endOfLife = *(uint32 *)((char *)&obj->m_objectMatrix + 0x5C);	// m_nEndOfLifeTime (0x184)
+		uint32 endOfLife = ObjectEndOfLifeTime(obj);
 		bool temp = obj->ObjectCreatedBy == 3;	// TEMP_OBJECT
 		if((obj->GetPosition() - nearest).Magnitude() <= 80.0f || (obj->m_objectMatrix.GetPosition() - nearest).Magnitude() <= 80.0f){
 			if(temp && CTimer::GetTimeInMilliseconds() > endOfLife){
@@ -169,8 +169,8 @@ GuestModScripts(void)
 	for(uint8 *s = *(uint8 **)EXE_AT(0x8E2BF4), *next; s; s = next){	// CTheScripts::pActiveScripts; next at 0
 		next = *(uint8 **)s;
 		if(s >= arr && s < end) continue;
-		*(int32 *)(s + 0x70) += step;	// its two timers
-		*(int32 *)(s + 0x74) += step;
+		ScriptTimer(s, 0) += step;
+		ScriptTimer(s, 1) += step;
 		((void (__thiscall *)(void *))FN_CRunningScript_Process)(s);	// CRunningScript::Process
 	}
 }

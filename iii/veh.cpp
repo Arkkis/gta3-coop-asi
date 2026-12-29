@@ -60,7 +60,7 @@ static PadFn tankJustDown, fireSpray;
 // CPad::CarGunJustDown at 0x53D6ED: the guest's shot is a counter; on the guest the copy says "fired" and the host shoots
 static int __fastcall TankShot(CPad *pad)
 {
-	uint32 &last = *(uint32 *)(EXE_AT(0x9413E0) + 0x13C * CWorld::PlayerInFocus);	// CPlayerInfo::m_nTimeTankShotGun
+	uint32 &last = *(uint32 *)(EXE_AT(0x9413E0) + (int)sizeof(CPlayerInfo) * CWorld::PlayerInFocus);	// CPlayerInfo::m_nTimeTankShotGun
 	if(CCoop::IsMirror(gunV)){
 		if(tankJustDown(pad) && Now() > last + 800){
 			last = Now();
@@ -203,7 +203,7 @@ static void __cdecl DoorCloseHook(void *anim, void *arg)
 static bool LinkedPlayer(CPed *p) { return p->IsPlayer() && CCoop::IsLinked(); }
 static bool __cdecl LinkedPlayerC(CPed *p) { return LinkedPlayer(p); }
 static bool __cdecl SeatFreedC(CVehicle *v) { return CCoop::SeatBeingFreed(v); }
-static bool __cdecl BlockedC(CPed *p) { return (((uint8_t *)p)[0x155] >> 7) && !LinkedPlayer(p); }
+static bool __cdecl BlockedC(CPed *p) { return p->bVehEnterDoorIsBlocked && !LinkedPlayer(p); }
 static bool __cdecl JackC(CPed *p, CVehicle *v)
 {
 	return p->m_vehDoor == CAR_DOOR_LF && v->pDriver && LinkedPlayer(p) && CCoop::IsMirrorPed(v->pDriver) && !v->pDriver->bDontDragMeOutCar;
@@ -305,10 +305,9 @@ static bool __fastcall NearDoorHook(CPed *p, void *, CVehicle *v, CVector &pos)
 		uint32 now = CTimer::GetTimeInMilliseconds();
 		if(!said || (int32)(now - said) > 1000){
 			said = now;
-			uint8 *b = (uint8 *)p;
 			printf("[COOP] passenger door for the player: %s door %d%s, to %.1f %.1f from %.1f %.1f, blocked %d, stay %02x, getting in %02x out %02x, seats %d/%d\n",
 				ok ? "found" : "none", p->m_vehDoor, fell ? " (first free seat)" : "", pos.x, pos.y, p->GetPosition().x, p->GetPosition().y,
-				b[0x155] >> 7, b[0x158], ((uint8 *)v)[0x1ca], ((uint8 *)v)[0x1cb], v->m_nNumPassengers, v->m_nNumMaxPassengers);
+				p->bVehEnterDoorIsBlocked, PedStayFlags(p), (uint8)v->m_nGettingInFlags, (uint8)v->m_nGettingOutFlags, v->m_nNumPassengers, v->m_nNumMaxPassengers);
 		}
 	}
 	return ok;
@@ -527,10 +526,10 @@ void CPlane::CoopApply(const int32 *in)
 			mv[1] = start;
 		}else if(status == 2){	// destroyed: it blows up here too, and sets the status itself when it is done
 			if(plane){
-				uint8_t *b = (uint8_t *)plane;
-				if(!b[0x298]){
-					b[0x298] = 1;
-					*(uint32 *)(b + 0x294) = CTimer::GetFrameCounter();
+				CPlane *hit = plane;
+				if(!PlaneHasBeenHit(hit)){
+					PlaneHasBeenHit(hit) = 1;
+					PlaneFrameWhenHit(hit) = CTimer::GetFrameCounter();
 				}
 			}
 			else mv[0] = status;
@@ -810,14 +809,12 @@ CAutomobile *CRemote::MakeRemoteCar(float x, float y, float z, float rot, uint16
 	car->SetPosition(CVector(x, y, z));
 	car->SetStatus(STATUS_PLAYER_REMOTE);
 	CCarCtrl::JoinCarWithRoadSystem(car);
-	uint8 *ap = (uint8 *)&car->AutoPilot;
-	// m_nCarMission MISSION_NONE, m_nTempAction TEMPACT_NONE, m_nDrivingStyle DRIVINGSTYLE_STOP_FOR_CARS
-	ap[0x2E] = 0;
-	ap[0x2F] = 0;
-	ap[0x2D] = 0;
+	car->AutoPilot.m_nCarMission = 0;	// MISSION_NONE
+	car->AutoPilot.m_nTempAction = 0;	// TEMPACT_NONE
+	car->AutoPilot.m_nDrivingStyle = 0;	// DRIVINGSTYLE_STOP_FOR_CARS
 	car->AutoPilot.m_nCruiseSpeed = 9;
 	car->AutoPilot.m_fMaxTrafficSpeed = 9.0f;
-	ap[0x2C] = ap[0x2B] = 0;	// m_nNextLane, m_nCurrentLane
+	AutoPilotNextLane(&car->AutoPilot) = AutoPilotCurrentLane(&car->AutoPilot) = 0;
 	car->bEngineOn = true;
 	CWorld::Add(car);
 	return car;
@@ -1194,7 +1191,7 @@ static bool __cdecl MineGuest(char *pickup)
 {
 	if(!CCoop::IsGuest()) return true;
 	static uint32 said;
-	CVector *pos = (CVector *)(*(char **)(pickup + 4) + 0x34);
+	CVector *pos = (CVector *)&((CPickup *)pickup)->m_pObject->m_matrix.px;
 	if(!said || (int32)(CTimer::GetTimeInMilliseconds() - said) > 2000){
 		said = CTimer::GetTimeInMilliseconds();
 		printf("[COOP] mine at %.0f %.0f touched here: the host's explodes, not this copy\n", pos->x, pos->y);
@@ -1241,18 +1238,15 @@ static void __cdecl DetonatorHook(void)
 }
 
 // ---- the searchlight of a mirrored police heli: CHeli::ProcessControl aims it near FindPlayerCoors; after the exe's step the guest's
-// copy has the host's light instead (CHeli fields: plugin-sdk, CVehicle 0x288 + nodes). III's helis have no ropes and no SWAT
-#define HELI_LIGHT_X(h) (*(float *)((char *)(h) + 0x2AC))
-#define HELI_LIGHT_Y(h) (*(float *)((char *)(h) + 0x2B0))
-#define HELI_LIGHT_BRIGHT(h) (*(float *)((char *)(h) + 0x2C4))
+// copy has the host's light instead. III's helis have no ropes and no SWAT
 typedef void (__thiscall *HeliFn)(CVehicle *);
 static HeliFn heliControl;
 void
 GameHeliState(CVehicle *h, float &x, float &y, float &bright, uint8 &ropes)
 {
-	x = HELI_LIGHT_X(h);
-	y = HELI_LIGHT_Y(h);
-	bright = HELI_LIGHT_BRIGHT(h);
+	x = HeliSearchLightX(h);
+	y = HeliSearchLightY(h);
+	bright = HeliSearchLightIntensity(h);
 	ropes = 0;
 }
 // this game has no ropes
@@ -1267,12 +1261,12 @@ static void __fastcall HeliControlHook(CVehicle *h, void *)
 		heliControl(h);
 		return;
 	}
-	float x = HELI_LIGHT_X(h), y = HELI_LIGHT_Y(h), bright = HELI_LIGHT_BRIGHT(h);
+	float x = HeliSearchLightX(h), y = HeliSearchLightY(h), bright = HeliSearchLightIntensity(h);
 	heliControl(h);
 	CCoop::MirrorHeliLight(h, x, y, bright);
-	HELI_LIGHT_X(h) = x;
-	HELI_LIGHT_Y(h) = y;
-	HELI_LIGHT_BRIGHT(h) = bright;
+	HeliSearchLightX(h) = x;
+	HeliSearchLightY(h) = y;
+	HeliSearchLightIntensity(h) = bright;
 }
 
 // the exe draws the light (the spot on the ground, the glare at the nose) and the red tail light of the helis in CHeli::pHelis only, which
@@ -1290,11 +1284,11 @@ HelisDrawHook(void)
 		CVehicle *h = CPools::GetVehiclePool()->GetSlot(i);
 		if(!h || !CoopHeliModel(h->GetModelIndex()) || !CCoop::IsMirror(h)) continue;
 		((HeliFn)FN_CHeli_PreRenderAlways)(h);
-		if(HELI_LIGHT_BRIGHT(h) < 0.5f) continue;
+		if(HeliSearchLightIntensity(h) < 0.5f) continue;
 		any = true;
 		if(litHeli == h) continue;
 		litHeli = h;
-		printf("[COOP] mirror police heli lights its searchlight, %.0f m from its target\n", (CVector2D(HELI_LIGHT_X(h), HELI_LIGHT_Y(h)) - CVector2D(h->GetPosition())).Magnitude());
+		printf("[COOP] mirror police heli lights its searchlight, %.0f m from its target\n", (CVector2D(HeliSearchLightX(h), HeliSearchLightY(h)) - CVector2D(h->GetPosition())).Magnitude());
 	}
 	if(!any) litHeli = nil;
 }

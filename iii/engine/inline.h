@@ -362,3 +362,50 @@ inline bool &MenuWantToLoad(void *menu) { return AsiAt<bool>(menu, 0x454); }	// 
 inline bool MenuActiveFlag(void *menu) { return *((uint8 *)menu + 0x111); }	// CMenuManager::m_bMenuActive
 inline int32 &MenuCurrScreen(void *menu) { return *(int32 *)((char *)menu + 0x548); }	// CMenuManager::m_nCurrScreen
 inline int32 &MenuCurrOption(void *menu) { return *(int32 *)((char *)menu + 0x54C); }	// CMenuManager::m_nCurrOption
+inline bool &MenuRenderGameInMenu(void *menu) { return AsiAt<bool>(menu, 0x452); }	// CMenuManager::m_bRenderGameInMenu
+inline float &MouseStateY(void *mouse) { return AsiAt<float>(mouse, 0xC); }	// CMouseControllerState::y, after x
+inline bool &CamLookingLeft(void *cam) { return AsiAt<bool>(cam, 8); }	// CCam::m_bLookingLeft
+inline bool &CamLookingRight(void *cam) { return AsiAt<bool>(cam, 9); }	// CCam::m_bLookingRight
+inline CVector &CamSourcePos(void *cam) { return AsiAt<CVector>(cam, 0x14C); }	// CCam::m_vecSource
+inline float &WeaponInfoRange(void *info) { return AsiAt<float>(info, 4); }	// CWeaponInfo::m_fRange
+inline uintptr_t &EntityVtable(void *entity) { return AsiAt<uintptr_t>(entity, 0); }	// CEntity: the vtable, which tells its class
+inline uint8 &EntityTypeAndStatus(void *entity) { return AsiAt<uint8>(entity, 0x50); }	// CEntity::m_type (the low 3 bits) and m_status (the high 5)
+inline uint32 &EntityFlagWord(void *entity, int i) { return AsiAt<uint32>(entity, 0x50 + 4*i); }	// CEntity: m_type, m_status and the flag bits, as two words
+inline uint8 &PedStayFlags(void *ped) { return AsiAt<uint8>(ped, 0x158); }	// CPed: the flag byte of bKindaStayInSamePlace
+inline uint32 &ObjectEndOfLifeTime(void *object) { return AsiAt<uint32>(object, 0x184); }	// CObject::m_nEndOfLifeTime
+inline RwFrame *&CutsceneHeadNode(void *head) { return AsiAt<RwFrame *>(head, 0x198); }	// CCutsceneHead::m_pHeadNode
+inline char *&VehicleHandling(void *veh) { return AsiAt<char *>(veh, 0x128); }	// CVehicle::m_pHandlingData
+inline uint8 &VehicleCurrentGear(void *veh) { return AsiAt<uint8>(veh, 0x204); }	// CVehicle::m_nCurrentGear
+inline void *HandlingTransmission(void *handling) { return &AsiAt<char>(handling, 0x34); }	// tHandlingData::m_transmissionData
+inline uint8 &TransmissionNumGears(void *transmission) { return AsiAt<uint8>(transmission, 0x4A); }	// cTransmission::m_nNumberOfGears
+inline uint8 *AutomobileWheelsOnGround(void *car) { return &AsiAt<uint8>(car, 0x590); }	// CAutomobile::m_nWheelsOnGround, m_nDriveWheelsOnGround, m_nDriveWheelsOnGroundPrev
+inline float &HeliSearchLightX(void *heli) { return AsiAt<float>(heli, 0x2AC); }	// CHeli::m_fSearchLightX
+inline float &HeliSearchLightY(void *heli) { return AsiAt<float>(heli, 0x2B0); }	// CHeli::m_fSearchLightY
+inline float &HeliSearchLightIntensity(void *heli) { return AsiAt<float>(heli, 0x2C4); }	// CHeli::m_fSearchLightIntensity
+inline uint32 &PlaneFrameWhenHit(void *plane) { return AsiAt<uint32>(plane, 0x294); }	// CPlane::m_nFrameWhenHit
+inline uint8 &PlaneHasBeenHit(void *plane) { return AsiAt<uint8>(plane, 0x298); }	// CPlane::m_bHasBeenHit
+inline uint8 &AutoPilotCurrentLane(void *autoPilot) { return AsiAt<uint8>(autoPilot, 0x2B); }	// CAutoPilot::m_nCurrentLane (plugin-sdk: m_nPreviousPathDirection)
+inline uint8 &AutoPilotNextLane(void *autoPilot) { return AsiAt<uint8>(autoPilot, 0x2C); }	// CAutoPilot::m_nNextLane (plugin-sdk: m_nCurrentPathDirection)
+inline uint8 &WantedMaxCops(void *wanted) { return AsiAt<uint8>(wanted, 0x11); }	// CWanted::m_nMaxCopsInPursuit
+inline uint8 &WantedMaxCopCars(void *wanted) { return AsiAt<uint8>(wanted, 0x12); }	// CWanted::m_nMaxCopCarsInPursuit
+inline CVehicle *&AudioParamsVehicle(void *params) { return AsiAt<CVehicle *>(params, 8); }	// cVehicleParams::m_pVehicle
+inline int32 &AudioScriptStatusIndex(void *object) { return AsiAt<int32>(object, 0x10); }	// cAudioScriptObject::m_nStatusIndex (a sound's index, or below 0 an error)
+inline CVector &ShotInfoStartPos(void *shot) { return AsiAt<CVector>(shot, 4); }	// CShotInfo::m_vecStartPos
+inline float &ShotInfoRadius(void *shot) { return AsiAt<float>(shot, 0x1C); }	// CShotInfo::m_fRadius
+inline CEntity *&ShotInfoSource(void *shot) { return AsiAt<CEntity *>(shot, 0x20); }	// CShotInfo::m_pSourceEntity
+inline uint8 &ShotInfoInUse(void *shot) { return AsiAt<uint8>(shot, 0x28); }	// CShotInfo::m_bExist
+inline wchar *&PhoneMessage(void *phone, int i) { return AsiAt<wchar *>(phone, 0xC + 4*i); }	// CPhone::m_pMessages[i]
+inline uint32 &PhoneStartTimer(void *phone) { return AsiAt<uint32>(phone, 0x24); }	// CPhone::m_nStartTimer
+inline int32 &ScriptTimer(void *script, int i) { return AsiAt<int32>(script, 0x70 + 4*i); }	// CRunningScript::m_anTimers[i]
+inline int32 &PoolSize(void *pool) { return AsiAt<int32>(pool, 8); }	// CPool::m_size, after m_entries and m_flags
+inline int32 &AnimAssocNumNodes(void *assoc) { return AsiAt<int32>(assoc, 0xC); }	// CAnimBlendAssociation::m_nNumBlendNodes
+inline uintptr_t &AnimAssocHierarchyAddr(void *assoc) { return AsiAt<uintptr_t>(assoc, 0x14); }	// CAnimBlendAssociation::hierarchy as a number, for a range check
+inline void *&AnimAssocNodes(void *assoc) { return AsiAt<void *>(assoc, 0x10); }	// CAnimBlendAssociation::nodes
+inline RwFrame *&RwFrameChild(void *frame) { return AsiAt<RwFrame *>(frame, 0x98); }	// RwFrame::child
+inline RwFrame *&RwFrameNext(void *frame) { return AsiAt<RwFrame *>(frame, 0x9C); }	// RwFrame::next
+inline RwMatrix *RwFrameStoredLTM(void *frame) { return &AsiAt<RwMatrix>(frame, 0x50); }	// RwFrame::ltm as it stands: RwFrameGetLTM works it out first
+inline int32 &HAnimNumNodes(void *hier) { return AsiAt<int32>(hier, 4); }	// RpHAnimHierarchy::numNodes
+inline uint8 *&HAnimNodeInfo(void *hier) { return AsiAt<uint8 *>(hier, 0x30); }	// RpHAnimHierarchy::pNodeInfo, a bone each
+inline int32 &HAnimKeyFrameSize(void *hier) { return AsiAt<int32>(hier, 0x3C); }	// RpHAnimHierarchy::currentKeyFrameSize
+inline uint8 *HAnimKeyFrames(void *hier) { return &AsiAt<uint8>(hier, 0x5C); }	// RpHAnimHierarchy: the frames of now, behind its fields
+inline int &RwEngineStatus(void) { return AsiAt<int>(*(void **)ADDR_RwEngineInstance, 0x14C); }	// RwGlobals::engineStatus

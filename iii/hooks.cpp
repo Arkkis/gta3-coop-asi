@@ -70,11 +70,12 @@ static bool __fastcall FightStrikeHook(CPed *p, void *, CVector *at)
 			at->x, at->y, at->z, hit ? "landed" : "missed", n, buf, p->GetPosition().x, p->GetPosition().y, p->m_fRotationCur,
 			p->m_fRotationDest, (int)TheCamera.Cams[TheCamera.ActiveCam].Mode, TheCamera.Cams[TheCamera.ActiveCam].Beta,
 			(int)CCamera::m_bUseMouse3rdPerson, p->GetForward().x, p->GetForward().y, (int)p->m_nPedState);
-		uint8_t *clump = *(uint8_t **)((char *)p + 0x4C), *fr = clump ? *(uint8_t **)(clump + 4) : nil;	// m_rwObject; RpClumpGetFrame
+		RpClump *clump = (RpClump *)p->m_rwObject;
+		RwFrame *fr = clump ? RpClumpGetFrame(clump) : nil;
 		if(fr)
 			printf("[COOP] AUDIT my blow: rw frame up %.2f %.2f pos %.1f %.1f, ltm up %.2f %.2f pos %.1f %.1f\n",
-				*(float *)(fr + 0x20), *(float *)(fr + 0x24), *(float *)(fr + 0x40), *(float *)(fr + 0x44), *(float *)(fr + 0x60),
-				*(float *)(fr + 0x64), *(float *)(fr + 0x80), *(float *)(fr + 0x84));
+				RwFrameGetMatrix(fr)->up.x, RwFrameGetMatrix(fr)->up.y, RwFrameGetMatrix(fr)->pos.x, RwFrameGetMatrix(fr)->pos.y,
+				RwFrameStoredLTM(fr)->up.x, RwFrameStoredLTM(fr)->up.y, RwFrameStoredLTM(fr)->pos.x, RwFrameStoredLTM(fr)->pos.y);
 	}
 	return hit;
 }
@@ -160,14 +161,13 @@ static LineFn line;
 static int pellet;
 static bool shotSaid;
 static CVector *fireFrom;
-// CWeaponInfo::m_fRange
 static float
 Range(int type)
 {
-	return AsiAt<float>(CWeaponInfo::GetWeaponInfo((eWeaponType)type), 4);
+	return WeaponInfoRange(CWeaponInfo::GetWeaponInfo((eWeaponType)type));
 }
 static CCam &Cam(void) { return TheCamera.Cams[TheCamera.ActiveCam]; }
-static CVector &CamSource(void) { return AsiAt<CVector>(&Cam(), 0x14C); }	// CCam::Source
+static CVector &CamSource(void) { return CamSourcePos(&Cam()); }
 
 static bool __fastcall
 FireHook(CWeapon *w, void *, CEntity *shooter, CVector *source)
@@ -516,7 +516,7 @@ static void __cdecl AiStep(CEntity *e)
 		static int said;
 		if(said++ < 5)
 			printf("[COOP] moving entity %p has model %d with no model info: type %d, vtable %08x, flags %08x %08x\n",
-				e, mi, (int)e->m_type, *(uint32 *)e, *(uint32 *)((uint8 *)e + 0x50), *(uint32 *)((uint8 *)e + 0x54));
+				e, mi, (int)e->m_type, *(uint32 *)e, EntityFlagWord(e, 0), EntityFlagWord(e, 1));
 	}else CCoop::HealNaNMirrorEntity(e);
 	CCoop::AiBegin(e);
 	aiEntity = e;
@@ -584,7 +584,7 @@ static void LawCountsHere(bool peds)	// peds: the population's call (counts the 
 	lawCarsHere = p && p->m_pWanted ? CCoop::LawCarCount(p->m_pWanted) : *(int32 *)EXE_AT(0x8F1B38);	// CCarCtrl::NumLawEnforcerCars
 	// co-op asks above two stars only, where the exe reads it
 	if(peds)
-		copsHere = p && p->m_pWanted && *(int32 *)((uint8 *)p->m_pWanted + 0x18) > 2 ? CCoop::CopCount(p->m_pWanted) : *(int32 *)EXE_AT(0x885AFC);
+		copsHere = p && p->m_pWanted && p->m_pWanted->m_nWantedLevel > 2 ? CCoop::CopCount(p->m_pWanted) : *(int32 *)EXE_AT(0x885AFC);
 }
 // FindPlayerCentreOfWorld(PlayerInFocus): the stand-in during the pass
 static CVector
@@ -676,12 +676,12 @@ OneCarHook(void)
 	bool copPasses = false;
 	CPlayerPed *pl = FindPlayerPed();
 	if(pl && pl->m_pWanted && CCoop::LawApart()){
-		uint8 *w = (uint8 *)pl->m_pWanted;
-		int32 level = *(int32 *)(w + 0x18);
+		CWanted *w = pl->m_pWanted;
+		int32 level = w->m_nWantedLevel;
 		// CTimer::m_snTimeInMilliseconds, CCarCtrl::LastTimeLawEnforcerCreated
 		// (the exe's own CTimer clock, compared in the exe's form: it starts at 0 each game, not a NowMs time)
 		uint32 now = *(uint32 *)EXE_AT(0x885B48), last = *(uint32 *)EXE_AT(0x8F5FF0);
-		copPasses = level > 1 && lawCarsHere < w[0x12] && w[0x10] < w[0x11]
+		copPasses = level > 1 && lawCarsHere < WantedMaxCopCars(w) && w->m_CurrentCops < WantedMaxCops(w)
 			&& (level > 3 || level > 2 && now > last + 5000 || now > last + 8000);
 	}
 	if(copPasses) maxCarsHere = cap + 6;
@@ -739,7 +739,7 @@ static void __fastcall DriveByHook(CVehicle *v)
 	// a seated player undressed by a replayed UNDRESS_CHAR has no clump until its DRESS_CHAR: the exe reads its anims
 	if(me && me->m_rwObject){
 		CCam *cam = &TheCamera.Cams[TheCamera.ActiveCam];
-		bool &left = AsiAt<bool>(cam, 8), &right = AsiAt<bool>(cam, 9), wasLeft = left, wasRight = right;
+		bool &left = CamLookingLeft(cam), &right = CamLookingRight(cam), wasLeft = left, wasRight = right;
 		CPed *driver = v->pDriver, *front = v->pPassengers[0];
 		if(!mayFire || seat == 1) right = false;
 		else if(seat >= 0) left = false;
@@ -782,7 +782,7 @@ static void __cdecl OneShotPlay(uint8_t id, const float *pos)
 	((void (__thiscall *)(void *))FN_cAudioScriptObject_ctor)(o);	// cAudioScriptObject::ctor
 	*o = id;
 	memcpy(o + 2, pos, 12);
-	AsiAt<int32_t>(o, 0x10) = -5;
+	AudioScriptStatusIndex(o) = -5;
 	OneShotCreate(nil, nil, o);
 }
 

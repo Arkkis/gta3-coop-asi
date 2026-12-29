@@ -797,9 +797,9 @@ enum { ANIM_TABLE_BYTES = 250 * 0x28 };	// CAnimManager::ms_aAnimations[250], CA
 static void *__fastcall GetAnimHook(int *g, void *, const char *name)
 {
 	for(int i = 0; i < g[1]; i++){
-		uintptr_t h = *(uintptr_t *)(g[0] + i*0x40 + 0x14);
+		uintptr_t h = AnimAssocHierarchyAddr((void *)(g[0] + i*(int)sizeof(CAnimBlendAssociation)));
 		bool inTable = h >= ADDR_CAnimManager_ms_aAnimations && h < ADDR_CAnimManager_ms_aAnimations + ANIM_TABLE_BYTES;
-		if(inTable && !_stricmp((const char *)h, name)) return (void *)(g[0] + i*0x40);
+		if(inTable && !_stricmp((const char *)h, name)) return (void *)(g[0] + i*(int)sizeof(CAnimBlendAssociation));
 	}
 	return nil;
 }
@@ -885,7 +885,7 @@ static void __fastcall StoreCarHook(CRunningScript *s, void *, uint32 *ip, int n
 	if((void *)s == CCoop::sideMission){
 		uint8 *a = &CTheScripts::ScriptSpace[*ip];
 		CCoop::SideStoredCar(a[0] == 2 ? (int *)&CTheScripts::ScriptSpace[*(int16 *)(a + 1)]
-			: (int *)((char *)s + 0x30 + *(int16 *)(a + 1) * 4));
+			: (int *)&s->m_anLocalVariables[*(int16 *)(a + 1)]);
 	}
 	storeOrig(s, nil, ip, n);
 }
@@ -993,7 +993,7 @@ static void __cdecl PhonesAfter(void)
 		if(!at.num) continue;
 		guestCall = true;
 		printf("[COOP] player %d took the payphone call\n", at.num);
-		wchar **msgs = (wchar **)((char *)ph + 0xC);
+		wchar **msgs = &PhoneMessage(ph, 0);
 		uint32 t = 0;
 		CCoop::textFor = at.num;	// the caller's text
 		for(int m = 0; m < 6; m++) if(msgs[m]){
@@ -1007,7 +1007,7 @@ static void __cdecl PhonesAfter(void)
 		if(st == 4) ph->m_nState = (PhoneState)7;
 		else {
 			ph->m_nState = (PhoneState)8;
-			*(uint32 *)((char *)ph + 0x24) = CTimer::GetTimeInMilliseconds();
+			PhoneStartTimer(ph) = CTimer::GetTimeInMilliseconds();
 		}
 		return;
 	}

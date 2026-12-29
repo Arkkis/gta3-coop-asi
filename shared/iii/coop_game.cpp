@@ -731,8 +731,8 @@ GameSeatDriveByPose(CPed *p)
 	if(!p->bInVehicle || !v || !v->IsCar() || !p->m_rwObject || (v->pPassengers[0] != p && v->pPassengers[2] != p)) return;
 	CAnimBlendAssociation *a = RpAnimBlendClumpGetAssociation(p->GetClump(), ANIM_STD_CAR_DRIVEBY_RIGHT);
 	if(!a || (AnimHier *)a->hierarchy == &rightLean || !BuildRightLean()) return;
-	int n = AsiAt<int32>(a, 0xC);
-	AnimNode *nodes = AsiAt<AnimNode *>(a, 0x10);
+	int n = AnimAssocNumNodes(a);
+	AnimNode *nodes = (AnimNode *)AnimAssocNodes(a);
 	for(int i = 0; i < n; i++){
 		if(!nodes[i].seq) continue;
 		AnimSeq *to = nil;
@@ -758,15 +758,15 @@ bool GameSkipContact(CEntity *a, CEntity *b) { return false; }
 bool GameCutHeroLeads(void) { return false; }	// Claude never speaks: the mission's starter leads, in its outfit
 bool GameIsHeroOutfit(const char *name) { return name && !CGeneral::faststricmp(name, "player"); }	// Claude has no outfits
 
-// the lowest and highest frame under f (RwFrame: child 0x98, next 0x9C)
+// the lowest and highest frame under f
 static void
 FrameSpan(RwFrame *f, CoopBodyPose *p, int depth)
 {
-	for(; f && depth < 32; f = AsiAt<RwFrame *>(f, 0x9C)){
+	for(; f && depth < 32; f = RwFrameNext(f)){
 		float z = RwFrameGetLTM(f)->pos.z;
 		p->feetZ = Min(p->feetZ, z);
 		p->topZ = Max(p->topZ, z);
-		FrameSpan(AsiAt<RwFrame *>(f, 0x98), p, depth + 1);
+		FrameSpan(RwFrameChild(f), p, depth + 1);
 	}
 }
 bool
@@ -781,13 +781,13 @@ bool
 GameBodyPose(CEntity *e, CoopBodyPose *p)
 {
 	RpClump *clump = e->m_rwObject && RwObjectGetType(e->m_rwObject) == rpCLUMP ? (RpClump*)e->m_rwObject : nil;
-	RwFrame *f = clump ? AsiAt<RwFrame *>(RpClumpGetFrame(clump), 0x98) : nil;
+	RwFrame *f = clump ? RwFrameChild(RpClumpGetFrame(clump)) : nil;
 	if(!f) return false;
 	e->GetMatrix().UpdateRW();
 	e->UpdateRwFrame();
 	for(int depth = 0; depth < 8; depth++){
-		RwFrame *c = AsiAt<RwFrame *>(f, 0x98);
-		if(!c || AsiAt<RwFrame *>(c, 0x9C)) break;
+		RwFrame *c = RwFrameChild(f);
+		if(!c || RwFrameNext(c)) break;
 		f = c;
 	}
 	RwMatrix *m = RwFrameGetLTM(f);
@@ -796,7 +796,7 @@ GameBodyPose(CEntity *e, CoopBodyPose *p)
 	p->up = CVector(m->up.x, m->up.y, m->up.z);
 	p->fwd = CVector(m->at.x, m->at.y, m->at.z);
 	p->feetZ = p->topZ = p->pos.z;
-	FrameSpan(AsiAt<RwFrame *>(RpClumpGetFrame(clump), 0x98), p, 0);
+	FrameSpan(RwFrameChild(RpClumpGetFrame(clump)), p, 0);
 	return true;
 }
 // III loads collision an island at a time, not a place at a time, and linked every island's stays in memory (AllIslands, iii/coopframe.cpp):
@@ -813,17 +813,17 @@ GameJaw(CEntity *e, CVector axes[2])
 	if(!body) return false;
 	for(uint32 i = 0; i < CCutsceneMgr::ms_numCutsceneObjs && i < ARRAY_SIZE(CCutsceneMgr::ms_pCutsceneObjects); i++){
 		CObject *o = CCutsceneMgr::ms_pCutsceneObjects[i];
-		if(!o || AsiAt<uintptr_t>(o, 0) != ADDR_CCutsceneHead_vtable || !o->m_rwObject) continue;
-		if(!AsiFrameUnder(RpClumpGetFrame(body), AsiAt<RwFrame *>(o, 0x198))) continue;	// m_pHeadNode
+		if(!o || EntityVtable(o) != ADDR_CCutsceneHead_vtable || !o->m_rwObject) continue;
+		if(!AsiFrameUnder(RpClumpGetFrame(body), CutsceneHeadNode(o))) continue;
 		RpAtomic *face = GetFirstAtomic((RpClump*)o->m_rwObject);
-		// the hierarchy: 4 its bones' number, 0x30 the bones (16 bytes each, the id first), 0x3C a frame's size, 0x5C the frames of now (8 the turn)
+		// the hierarchy: its bones are 16 bytes each, the id first; in a frame of now the turn is at 8
 		uint8 *hier = face ? ((uint8 *(__cdecl *)(RpAtomic *))FN_RpSkinAtomicGetHAnimHierarchy)(face) : nil;
 		if(!hier) return false;
-		int32 n = AsiAt<int32>(hier, 4), size = AsiAt<int32>(hier, 0x3C);
-		uint8 *bones = AsiAt<uint8 *>(hier, 0x30);
+		int32 n = HAnimNumNodes(hier), size = HAnimKeyFrameSize(hier);
+		uint8 *bones = HAnimNodeInfo(hier);
 		for(int32 b = 0; bones && b < n; b++){
 			if(AsiAt<int32>(bones, b*16) != BONE_JAW) continue;
-			const float *q = (float *)(hier + 0x5C + b*size + 8);
+			const float *q = (float *)(HAnimKeyFrames(hier) + b*size + 8);
 			float x = q[0], y = q[1], z = q[2], w = q[3];
 			axes[0] = CVector(1.0f - 2.0f*(y*y + z*z), 2.0f*(x*y + z*w), 2.0f*(x*z - y*w));
 			axes[1] = CVector(2.0f*(x*y - z*w), 1.0f - 2.0f*(x*x + z*z), 2.0f*(y*z + x*w));

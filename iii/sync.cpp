@@ -294,7 +294,7 @@ typedef void (__thiscall *TyreFn)(CVehicle *, uint8);
 static TyreFn burstTyre;
 static void __fastcall BurstTyreHook(CVehicle *v, void *, uint8 tyre)
 {
-	const uint8 *wheels = ((CDamageManager *)((char *)v + 0x288))->m_wheelStatus;	// CAutomobile's Damage
+	const uint8 *wheels = ((CAutomobile *)v)->Damage.m_wheelStatus;
 	uint8 was[4];
 	memcpy(was, wheels, 4);
 	burstTyre(v, tyre);
@@ -427,9 +427,9 @@ typedef bool (__thiscall *HornFn)(void *, void *);
 static HornFn vehicleHorn;
 static bool __fastcall HornHook(void *am, void *, void *params)
 {
-	CVehicle *v = *(CVehicle **)((char *)params + 8);
+	CVehicle *v = AudioParamsVehicle(params);
 	if(!v || !CCoop::HornHeld(v)) return vehicleHorn(am, params);
-	uint8 *status = (uint8 *)v + 0x50, *timer = (uint8 *)v + 0x22C;
+	uint8 *status = &EntityTypeAndStatus(v), *timer = &v->m_nCarHornTimer;
 	uint8 was = *status, t = *timer;
 	// STATUS_PLAYER
 	*status &= 7;
@@ -613,9 +613,9 @@ static void __cdecl ShotHook(void)
 	CPed *me = CCoop::IsGuest() ? FindPlayerPed() : nil;
 	for(int i = 0; me && i < 100; i++){
 		char *shot = (char *)ADDR_gaShotInfo + i*0x2C;	// gaShotInfo
-		if(!shot[0x28] || *(CEntity **)(shot + 0x20) != me) continue;
-		CVector start = *(CVector *)(shot + 4);
-		float radius = *(float *)(shot + 0x1C);
+		if(!ShotInfoInUse(shot) || ShotInfoSource(shot) != me) continue;
+		CVector start = ShotInfoStartPos(shot);
+		float radius = ShotInfoRadius(shot);
 		if(radius < 1.0f) radius = 1.0f;
 		CPedPool *pool = CPools::GetPedPool();
 		for(int j = pool->GetSize() - 1; j >= 0 && n < COOP_SPARED_MAX; j--){
@@ -638,7 +638,7 @@ static void __cdecl ShotHook(void)
 		int mine = 0;
 		for(int i = 0; i < 100; i++){
 			char *shot = (char *)ADDR_gaShotInfo + i*0x2C;
-			mine += shot[0x28] && *(CEntity **)(shot + 0x20) == me;
+			mine += ShotInfoInUse(shot) && ShotInfoSource(shot) == me;
 		}
 		if(mine && CoopEveryAt(NowMs(), said, 500)){
 			printf("[COOP] AUDIT flame: %d shot(s) of mine, %d mirror ped(s) handed to the host\n", mine, n);
@@ -650,7 +650,7 @@ static void __cdecl ShotHook(void)
 // --- contacts neither side's physics should take (CCoop::SkipContact in CPhysical: the host's copy of the guest's car is drawn in the
 // past; on the guest two things placed from the host). B's bUsesCollision test (+0x51 bit 0) in ProcessCollisionSectorList_SimpleCar
 // (0x49E8A2, A at [esp+4], B in ebx, next at 0x49F710) and ProcessCollisionSectorList (0x49B705, A in ebx, B in ecx, next at 0x49D898)
-static bool __cdecl ContactOff(CEntity *a, CEntity *b) { return !(((uint8 *)b)[0x51] & 1) || CCoop::SkipContact(a, b); }
+static bool __cdecl ContactOff(CEntity *a, CEntity *b) { return !b->bUsesCollision || CCoop::SkipContact(a, b); }
 static __declspec(naked) void SimpleContactStub(void) { __asm {
 	pushad
 	push ebx
@@ -770,13 +770,13 @@ static FindVehicleFn audioPlayerVehicle;
 static void __fastcall
 VehEngineHook(void *mgr, void *, void *params)
 {
-	CVehicle *v = *(CVehicle **)((char *)params + 8);
-	if(!v || !v->IsCar() || v->GetStatus() != STATUS_PLAYER || !*(char **)((char *)v + 0x128) || !CCoop::IsLinked() || CCoop::LocalPlayerDrives(v)){
+	CVehicle *v = AudioParamsVehicle(params);
+	if(!v || !v->IsCar() || v->GetStatus() != STATUS_PLAYER || !VehicleHandling(v) || !CCoop::IsLinked() || CCoop::LocalPlayerDrives(v)){
 		vehEngine(mgr, params);
 		return;
 	}
-	char *transmission = *(char **)((char *)v + 0x128) + 0x34;	// pHandling->Transmission
-	uint8 *gear = (uint8 *)v + 0x204, top = Min(*(uint8 *)(transmission + 0x4A), 5);	// the table holds 6 gears, 0 is reverse
+	void *transmission = HandlingTransmission(VehicleHandling(v));
+	uint8 *gear = &VehicleCurrentGear(v), top = Min(TransmissionNumGears(transmission), 5);	// the table holds 6 gears, 0 is reverse
 	((void (__thiscall *)(void *, float, uint8 *))FN_cTransmission_CalculateGearForSimpleCar)(
 		transmission, DotProduct(v->m_vecMoveSpeed, v->GetForward()), gear);
 	static uint32 said;
@@ -785,7 +785,7 @@ VehEngineHook(void *mgr, void *, void *params)
 		printf("[COOP] the other player's motor: gear %d, speed %.2f, gas %.2f\n", (int)*gear, v->m_vecMoveSpeed.Magnitude(), v->m_fGasPedal);
 	}
 	if(*gear > top) *gear = top;	// the exe's has no top: past the last gear's speed it shifts up each time
-	uint8 *wheels = (uint8 *)v + 0x590, saved[3];	// m_nWheelsOnGround, m_nDriveWheelsOnGround, the last frame's
+	uint8 *wheels = AutomobileWheelsOnGround(v), saved[3];	// m_nWheelsOnGround, m_nDriveWheelsOnGround, the last frame's
 	memcpy(saved, wheels, 3);
 	if(Abs(v->m_vecMoveSpeed.z) < 0.15f && wheels[1] == 0){
 		wheels[0] = 4;

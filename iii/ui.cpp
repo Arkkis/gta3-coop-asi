@@ -69,7 +69,7 @@ static void __fastcall MenuProcessHook(void *menu, int)
 		memcpy(menuPad, pad, sizeof(menuPad));
 		memcpy(menuMouse, mouse, sizeof(menuMouse));
 		memset(pad, 0, sizeof(menuPad));
-		*(float *)(mouse + 8) = *(float *)(mouse + 12) = 0.0f;
+		((CMouseControllerState *)mouse)->x = MouseStateY(mouse) = 0.0f;
 	}
 }
 // and the world is drawn behind the menu, its picture dimmed (as in Vice City): a character picked on the PLAYER row is seen at once.
@@ -106,7 +106,7 @@ void GameMenuPadBack(void)	// game.cpp, after CGame::Process
 {
 	if(int mode = MenuHostLoads()) CCoop::HostLoadedGame(mode);
 	menuOverWorld = MenuActiveFlag((void *)ADDR_FrontEndMenuManager) && CCoop::IsLinked();
-	*(bool *)(ADDR_FrontEndMenuManager + 0x452) = menuOverWorld;	// m_bRenderGameInMenu
+	MenuRenderGameInMenu((void *)ADDR_FrontEndMenuManager) = menuOverWorld;
 	if(!menuPadHidden) return;
 	menuPadHidden = false;
 	// CPad::NewMouseControllerState
@@ -441,7 +441,7 @@ bool
 GameMenuPageTest(int mode, int step)
 {
 	if(!coopPage) return false;
-	int32 &screen = *(int32 *)(ADDR_FrontEndMenuManager + 0x548), &option = *(int32 *)(ADDR_FrontEndMenuManager + 0x54C);	// FrontEndMenuManager
+	int32 &screen = MenuCurrScreen((void *)ADDR_FrontEndMenuManager), &option = MenuCurrOption((void *)ADDR_FrontEndMenuManager);
 	if(step == 0){
 		screen = pageCoop;
 		option = mode - 1;

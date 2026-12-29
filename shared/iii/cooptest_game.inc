@@ -351,7 +351,7 @@ Step_waitskip(CPed *me, const char *verb, char *args)
 	uint8 *s = (uint8 *)CTheScripts::pActiveScripts;
 	if(!isHost || !s) return;
 	*(bool *)(s + 0x7A) = true;	// the byte CRunningScript::Process tests in front of the button
-	*(uint32 *)(s + 0x7C) = CTimer::GetTimeInMilliseconds() + 60000;	// the time the script goes on
+	((CRunningScript *)s)->m_nWakeTime = CTimer::GetTimeInMilliseconds() + 60000;	// the time the script goes on
 	printf("[COOP] test: step waitskip: a script waits for a minute\n");
 }
 
