@@ -1024,6 +1024,8 @@ SpecialHook(int mi, const char *name, int flags)
 void
 GameStartupEngineHooks(void)
 {
+	void PoolHooks(void);	// sync.cpp
+	PoolHooks();
 	patch::Begin("script commands");	// whose command it is and which player it asks about; the menu start's hold
 	// 0x439500 CRunningScript::ProcessOneCommand; 0x44FD90 CRunningScript::UpdateCompareFlag
 	cmdOrig = (CmdFn)patch::Hook(FN_CRunningScript_ProcessOneCommand, CmdHook, 7);

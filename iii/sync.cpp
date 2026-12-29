@@ -533,6 +533,30 @@ static void __cdecl GlassBulletHook(CEntity *e, float x, float y, float z)
 static void __cdecl GlassBlastHook(CEntity *e, float x, float y, float z)
 { GlassWas w = GlassBefore(e); glassBlast(e, x, y, z); GlassAfter(e, w, CVector(x, y, z)); }
 
+// The game's room for people and cars is its own 140 and 110. Every further player is a ped more, in a car of its own, on every machine:
+// room for them on top of whatever size is asked for here (another mod's included), so that they take none from the city's
+typedef void *(__fastcall *PoolFn)(void *, int, int);
+static PoolFn pedPool, vehPool;
+static void *__fastcall
+PedPoolHook(void *pool, int edx, int size)
+{
+	return pedPool(pool, edx, size + 2*MULTI_MAX);	// a player and a passenger or bodyguard
+}
+static void *__fastcall
+VehPoolHook(void *pool, int edx, int size)
+{
+	return vehPool(pool, edx, size + MULTI_MAX);
+}
+
+void
+PoolHooks(void)	// hooks.cpp GameStartupEngineHooks: before the game makes its pools
+{
+	patch::Begin("room for more players");
+	pedPool = (PoolFn)patch::Call(EXE_AT(0x4A17BD), PedPoolHook);	// call to the ped pool's constructor in CPools::Initialise
+	vehPool = (PoolFn)patch::Call(EXE_AT(0x4A17D7), VehPoolHook);	// the vehicle pool's
+	patch::End();
+}
+
 void
 GameSyncHooks(void)	// hooks.cpp GameOptionalEngineHooks
 {
