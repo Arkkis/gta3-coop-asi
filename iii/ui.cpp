@@ -219,7 +219,7 @@ static MenuPage *const menuPages = (MenuPage *)ADDR_aScreens;	// aScreens
 static const int pageCoop = 21, pageHost = 29, pageOnline = 32, pageJoin = 33, pageDisc = 30, pageBug = 20, pageSkin = 25,
 	pageOnOff = 19, pageFps = 22, pageRevive = 23, pageMain = 51, pagePause = 52, pageQuit = 42,
 	actChange = 2;
-static const int rowTag = 9, rowName = 10;	// PLAYER TAG's and PLAYER NAME's rows on the CO-OP page
+static const int rowPlayers = 9, rowTag = 10, rowName = 11;	// PLAYERS', PLAYER TAG's and PLAYER NAME's rows on the CO-OP page
 static bool coopPage;
 static int coopRowBefore = -1;	// the CO-OP page's highlighted row as the menu's Process began (picking a row resets it), -1 another page
 
@@ -247,7 +247,7 @@ CoopPageAfterProcess(void *menu, bool mainMenu)
 	int pick = screen == pageHost ? 1 : screen == pageOnline ? 2 : screen == pageJoin ? 3 : screen == pageDisc ? 4 : screen == pageBug ? 5 :
 		screen == pageSkin ? 6 : screen == pageOnOff ? 7 : screen == pageFps ? 8 : screen == pageRevive ? 9 : 0;
 	if(!pick) return;
-	if(pick == 9 && (coopRowBefore == rowTag || coopRowBefore == rowName)) pick = coopRowBefore + 1;
+	if(pick == 9 && coopRowBefore >= rowPlayers && coopRowBefore <= rowName) pick = coopRowBefore + 1;
 	screen = pageCoop;
 	option = pick - 1;
 	if(pick == 6){	// PLAYER: the next skin, the menu stays
@@ -265,6 +265,10 @@ CoopPageAfterProcess(void *menu, bool mainMenu)
 	}
 	if(pick == 9){	// REVIVE: on <-> off, the host's (the row's text follows)
 		CCoop::ReviveMenuNext();
+		return;
+	}
+	if(pick == rowPlayers + 1){	// PLAYERS: the number typed into the row, the menu stays open
+		CCoop::PlayersMenuPick();
 		return;
 	}
 	if(pick == rowTag + 1){	// PLAYER TAG: on <-> off, the menu stays open (the row's text follows)
@@ -294,9 +298,9 @@ CoopPageAfterProcess(void *menu, bool mainMenu)
 		*(bool *)EXE_AT(0x95CD6A) = true;	// CMenuManager::m_bShutDownFrontEndRequested: back to the game
 	}
 }
-// The page's 12 rows, started where the exe starts a page without a place of its own (40, 24 apart), put BACK under the title bar: start higher.
+// The page's 13 rows, started where the exe starts a page without a place of its own (40, 24 apart), put BACK under the title bar: start higher.
 // The exe sets the first row's y just before its call to CFont::SetFontStyle, 13 dwords above the argument.
-static const int coopPageTop = -12;
+static const int coopPageTop = -36;
 typedef void (__cdecl *SetFontStyleFn)(int);
 static SetFontStyleFn menuFontStyle;
 static void __cdecl
@@ -328,6 +332,11 @@ TextGetHook(void *text, void *, const char *key)
 		static wchar rev[24];	// style-ok: function-static, the game keeps the returned text
 		AsciiToUnicode(CCoop::ReviveMenuText(), rev);
 		return rev;
+	}
+	if(key && !strcmp(key, "CO_PLRS")){	// and the PLAYERS row the number, also while it is typed
+		static wchar players[64];	// style-ok: function-static, the game keeps the returned text
+		AsciiToUnicode(CCoop::PlayersMenuText(), players);
+		return players;
 	}
 	if(key && !strcmp(key, "CO_TAG")){	// and the PLAYER TAG row its setting
 		static wchar tag[24];	// style-ok: function-static, the game keeps the returned text
@@ -391,9 +400,9 @@ GameMenuPageHooks(void)
 		c.shown = 1;
 		c.parent[0] = 2;
 		c.parent[1] = 5;
-		const char *rows[] = { "CO_HOST", "CO_ONLN", "CO_JOIN", "CO_DISC", "CO_BUG", "CO_SKIN", "CO_ONOF", "CO_FPS", "CO_REV", "CO_TAG", "CO_NAME",
+		const char *rows[] = { "CO_HOST", "CO_ONLN", "CO_JOIN", "CO_DISC", "CO_BUG", "CO_SKIN", "CO_ONOF", "CO_FPS", "CO_REV", "CO_PLRS", "CO_TAG", "CO_NAME",
 			"FEDS_TB" };
-		const int to[] = { pageHost, pageOnline, pageJoin, pageDisc, pageBug, pageSkin, pageOnOff, pageFps, pageRevive, pageRevive, pageRevive, 0 };
+		const int to[] = { pageHost, pageOnline, pageJoin, pageDisc, pageBug, pageSkin, pageOnOff, pageFps, pageRevive, pageRevive, pageRevive, pageRevive, 0 };
 		for(int i = 0; i < (int)ARRAY_SIZE(rows); i++){
 			c.row[i].action = actChange;
 			strcpy(c.row[i].name, rows[i]);
