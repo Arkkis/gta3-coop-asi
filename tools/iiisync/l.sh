@@ -28,9 +28,9 @@ scn_iii_clear_cars_guest_entering(){ IIIONLY || return 0	# CLEAR_AREA_OF_CARS ro
 }
 
 scn_iii_force_rain_guest(){ IIIONLY || return 0	# FORCE_RAIN reaches the guest's weather, and its end
-	RUN -t 40 -d "guest:script forces rain 0 for the guest" -h "COOP_STEPS=+3000:forcerain:1;~3000:forcerain:0"
-	EXPECT guest "script forces rain 1 for the guest"
-	EXPECT guest "script forces rain 0 for the guest"
+	RUN -t 40 -d "host:step forcerain: 0#2" -h "COOP_STEPS=+3000:forcerain:1;~3000:forcerain:0;~1500:forcerain:0"
+	EXPECT guest "script forces rain 1 for the guest" 2	# the first is the intro's own rain
+	EXPECT guest "script forces rain 0 for the guest" 2
 }
 
 scn_iii_boat_foam_guest(){ IIIONLY || return 0	# UPDATE_BOAT_FOAM_ANIMATION run each frame on a script object: the guest draws the foam round its copy, and stops when the host does

@@ -5,6 +5,46 @@ Changes not yet in a release wait under Unreleased.
 
 ## Unreleased
 
+- The CO-OP menu is sorted into sub-menus, in the main and pause menus: PLAYER (skin, name, tag), GAME (CO-OP: ON/OFF, FRAME RATE, REVIVE), KEYS, and NETWORK AND UPDATES (NET MTU, UPDATES, UPDATE CHANNEL, CRASH REPORTS).
+- New rows there: the host, join, online, paste and chat keys, NET MTU, UPDATES, UPDATE CHANNEL and CRASH REPORTS. Until now they could only be set in `coop3.ini`. Pick a key row and press the new key; Backspace on CHAT KEY turns the chat key off.
+- CO-OP > PLAYER > PLAYER now also offers the game's own characters: story characters, gangs, police and people of the street, 119 of them, beside DEFAULT and your own skins in `players`. The other player sees the one you pick, with no files to install. Both players need this version.
+- Choosing on that row is new: left and right (or the mouse wheel, or the pad) change the character at once, without Enter; hold the key to go through the list, press a letter to jump to the next name that starts with it.
+- The pause menu while linked is now see-through, as in Vice City: the game that runs on behind it is seen, and so is the character you pick.
+- When a player changes their model with another mod, the other player now sees it. Both players need this version; a model a mod adds shows only when both have it.
+- Fixed: a player walking diagonally seemed to slide on the other player's screen: the legs now turn to the walking direction there too. Both players need this version.
+- A game saved in a skin no longer names the skin in the save, so the save also loads without the plugin.
+- Taxi: each player now has their own job, with their own fares, clock and markers. Both players can drive a taxi at the same time, or one can drive while the other does something else.
+- Paramedic: level 1 has two patients while linked, so each player has one to carry from the start.
+- Streets around the guest are full again when the players are far apart: people, cars and gangs now come from the guest's own part of the city, not only from the host's.
+- The host dying or being arrested no longer clears the people and cars around the guest, and the clock no longer jumps 12 hours when either player dies or is arrested.
+- When the guest takes a car with passengers in it, the passengers now get out.
+- You now hear the other player's punches, bat hits and pickups.
+- Fixed: with very many pickups near the players, such as after a big gunfight, the farthest ones vanished and came back on the guest's screen.
+- A tyre the guest bursts is now burst for both.
+- The rain and the flashing parts of the screen that missions switch on now show for the guest too.
+- HOST and HOST ONLINE on the main menu's CO-OP page now ask what to host: a new game or one of the save slots.
+- New row MOUSE SMOOTHING on CO-OP > GAME: evens out a mouse whose reports fall unevenly between frames.
+- As a passenger you now hear the engine of the other player's car as they drive it. It idled, or followed your own accelerate key.
+- A fire truck's water now knocks down everyone it reaches, on both screens, and puts out people who burn.
+- Fixed: a rampage could fail on the guest's screen while it went on for the host.
+- Fixed: the guest's mission timer and the minutes of its clock flickered.
+- Fixed: a black screen for the guest that never ended.
+- Fixed: a player could be thrown out of their seat by the other player or a passenger getting in.
+- Fixed: a player's position could turn invalid, and the player was lost to the other one.
+- Fixed: FRAME RATE 60 ran at 30 beside a 2026 version of ThirteenAG's widescreen fix.
+- Fixed: the other player disappeared from a car that was fading out.
+- Fixed: a player or pedestrian standing exactly in line with an upright surface could get a height that is no number, which froze or crashed the game (a fault of the original game).
+- Fixed: a freeze when a word on the screen was wider than its line, which mods that change the text size can cause.
+- Fixed: a crash when the car radio was tuned to the MP3 station and you have no MP3 files.
+- Fixed: the guest's button to skip a mission's text did nothing during the waits that belong to a text.
+- Fixed: a mission or stunt script that asked for a player's car just as they got out could crash the host's game.
+- A screen resolution the display refuses no longer ends the game: it goes to 640x480, or another one the display takes, and you can pick again in the display settings.
+- The crash log now also holds the version and the other mods when the game crashes before the menu.
+- The police helicopter's searchlight now shines on the same spot for both players.
+- The glare of the police helicopter's searchlight now sits on its nose: the original game draws it in the air a few metres ahead.
+- Player skins load with Open Limit Adjuster 2, which moves a table co-op looked for at its old place. With more than 4096 objects allowed, knocked over lamp posts were also sent again all the time.
+- Sound effects no longer stay silent after switching to another window from the fullscreen game during co-op: only the music came back, until the game was restarted.
+
 ## 0.23.1
 
 - Links with 0.20.0 to 0.23.0, but both players should update.

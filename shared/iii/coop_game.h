@@ -132,8 +132,6 @@ bool CoopGuestRcAt(CVector *at);	// host: where the guest's RC car is
 // 100-fare reward $399 (one count for both), banked for a second job
 static const int16 taxiGlobals[] = { 12, 207, 397, 398, 400, 401, 498, 1446, 1447, 1448, 1449, 1450, 1451, 1452, 1453, 1454, 1455, 1456,
 	1457, 1461, 1462, 1463, 1464, 1465, 1466, 1467, 1468, 1470, 1471, 1472, 1473, 1474, 1475, 1476, 1477, 1478, 1479, 1480, 1481, 1482 };
-// the shift's fares and money: banked (each job resets them at its start) but one total: what either job adds counts for both
-static const int16 taxiShared[] = { 1452, 1455 };
 #define COOP_TAXI_DEST_X 1467	// the fare's destination ($x, $y)
 #define COOP_TAXI_DEST_Y 1468
 #define COOP_TAXI_REGIONS 3	// the taxi's destination lists (an island each) and the extra destinations of each (coop_sidejob_game.inc)

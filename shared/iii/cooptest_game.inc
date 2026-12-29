@@ -327,6 +327,62 @@ Step_clearcars(CPed *me, const char *verb, char *args)
 	printf("[COOP] test: step clearcars: car %d %s\n", h, after == cv ? "still there" : "deleted");
 }
 
+// wideword (host): a help box whose one word is wider than any line, with a short one behind it
+static void
+Step_wideword(CPed *me, const char *verb, char *args)
+{
+	if(!isHost) return;
+	static wchar text[96];
+	int n = 0;
+	while(n < 80) text[n++] = 'W';
+	text[n++] = ' ';
+	text[n++] = 'A';
+	text[n] = 0;
+	CCoop::textFor = 0;
+	CHud::SetHelpMessage(text, false);
+	CCoop::textFor = 1;
+	printf("[COOP] test: step wideword: a word of 80 letters shown\n");
+}
+
+// waitskip (host): the first script waits a minute, as in a message wait the cross button ends
+static void
+Step_waitskip(CPed *me, const char *verb, char *args)
+{
+	uint8 *s = (uint8 *)CTheScripts::pActiveScripts;
+	if(!isHost || !s) return;
+	*(bool *)(s + 0x7A) = true;	// the byte CRunningScript::Process tests in front of the button
+	*(uint32 *)(s + 0x7C) = CTimer::GetTimeInMilliseconds() + 60000;	// the time the script goes on
+	printf("[COOP] test: step waitskip: a script waits for a minute\n");
+}
+
+// mp3start (host): the radio starts the MP3 station part way in, as after the other player's choice of it
+static void
+Step_mp3start(CPed *me, const char *verb, char *args)
+{
+	if(!isHost) return;
+	printf("[COOP] test: step mp3start: asked for\n");
+	((void (__thiscall*)(void*, int, uint32, int))FN_unnamed_567D80)((void*)ADDR_unnamed_7341E0, 9, 5000, 0);
+	printf("[COOP] test: step mp3start: back in the game\n");
+}
+
+// fadepeds (guest): the people in the other game's cars, here copies, marked as fading out on foot; :check counts those that still are
+static void
+Step_fadepeds(CPed *me, const char *verb, char *args)
+{
+	if(isHost) return;
+	bool check = !strcmp(args, "check");
+	int seated = 0, fading = 0;
+	for(int i = 0; i < COOP_MIRROR_VEHS; i++)
+		for(int k = 0; guest.mirrorVehs[i].veh && k < COOP_VEH_SEATS; k++){
+			CPed *p = guest.mirrorVehs[i].occ[k];
+			if(!p || guest.mirrorVehs[i].veh->bFadeOut) continue;
+			seated++;
+			if(!check) p->bFadeOut = true;
+			fading += p->bFadeOut;
+		}
+	printf("[COOP] test: step fadepeds%s: %d seated, %d fading out\n", check ? " check" : "", seated, fading);
+}
+
 // forcerain:0|1 (host): FORCE_RAIN's own code
 static void
 Step_forcerain(CPed *me, const char *verb, char *args)
@@ -1201,7 +1257,50 @@ Hook_COOP_TESTADRENALINESEATED(void)
 	return false;
 }
 
+// gbursttyre:w (guest): tyre w of the nearest host car's copy bursts here, as the guest's bullet does it
+static void
+Step_gbursttyre(CPed *me, const char *verb, char *args)
+{
+	if(isHost) return;
+	CVehicle *best = nil;
+	float bd = 900.0f;
+	for(int i = 0; i < COOP_MIRROR_VEHS; i++){
+		CVehicle *v = guest.mirrorVehs[i].veh;
+		if(!v || !v->IsCar() || v == FindPlayerVehicle()) continue;
+		float d = (v->GetPosition() - me->GetPosition()).MagnitudeSqr();
+		if(d < bd){
+			bd = d;
+			best = v;
+		}
+	}
+	if(best) best->BurstTyre(atoi(args));
+	printf("[COOP] test: step gbursttyre: %s\n", best ? "burst" : "no host car near");
+}
+
+// COOP_BADGROUND=<frame>: for a second the triangle the test's ped (COOP_SPAWNPED) remembers standing on (CPed+0x128: three corners, a valid
+// byte at +0x24, the ped's distance from it at +0x150) is an upright one whose plane goes exactly through the ped: the exe's ground check
+// divides 0 by 0 on it. Not a player's (as Vice City's hook of this name)
+static bool
+Hook_COOP_BADGROUND(void)
+{
+	enum { STORED_TRIANGLE = 0x128, STORED_TRIANGLE_VALID = 0x14C, STORED_TRIANGLE_DISTANCE = 0x150, LASTS_FRAMES = 30 };
+	CPed *ped = TestPed();
+	int from = EnvFrame("COOP_BADGROUND");
+	if(!getenv("COOP_BADGROUND") || !ped || ped->bInVehicle || frames < from || frames >= from + LASTS_FRAMES) return false;
+	CVector p = ped->GetPosition(), *corner = (CVector *)((char *)ped + STORED_TRIANGLE);
+	corner[0] = CVector(p.x, p.y - 2.0f, p.z - 3.0f);
+	corner[1] = CVector(p.x, p.y + 2.0f, p.z - 3.0f);
+	corner[2] = CVector(p.x, p.y, p.z + 3.0f);
+	*((char *)ped + STORED_TRIANGLE_VALID) = 1;
+	*(float *)((char *)ped + STORED_TRIANGLE_DISTANCE) = 0.0f;
+	ped->m_vecMoveSpeed.z = -0.02f;
+	if(frames == from) printf("[COOP] test: ped %d stands in the plane of an upright triangle at %.2f %.2f %.2f\n", CPools::GetPedRef(ped), p.x, p.y, p.z);
+	if(frames == from + LASTS_FRAMES - 1) printf("[COOP] test: the upright triangle is over, ped at %.2f %.2f %.2f\n", p.x, p.y, p.z);
+	return false;
+}
+
 #define COOP_GAME_STEPS \
+	{ "gbursttyre", Step_gbursttyre, "gbursttyre:w (guest)" }, \
 	{ "plane", Step_plane, "plane:ms (host)" }, \
 	{ "planepos", Step_planepos, "planepos (either side)" }, \
 	{ "jets", Step_jets, "jets (either side)" }, \
@@ -1226,6 +1325,10 @@ Hook_COOP_TESTADRENALINESEATED(void)
 	{ "explodecar", Step_carstatus, "explodecar (host)" }, \
 	{ "clearcars", Step_clearcars, "clearcars (host)" }, \
 	{ "forcerain", Step_forcerain, "forcerain:0|1 (host)" }, \
+	{ "wideword", Step_wideword, "wideword (host)" }, \
+	{ "waitskip", Step_waitskip, "waitskip (host)" }, \
+	{ "mp3start", Step_mp3start, "mp3start (host)" }, \
+	{ "fadepeds", Step_fadepeds, "fadepeds[:check] (guest)" }, \
 	{ "boatfoam", Step_boatfoam, "boatfoam:ms (host)" }, \
 	{ "dmgobj", Step_dmgobj, "dmgobj:model:m (host)" }, \
 	{ "obscured", Step_obscured, "obscured[:car] (host)" }, \
@@ -1233,6 +1336,7 @@ Hook_COOP_TESTADRENALINESEATED(void)
 	{ "carup", Step_carup, "carup:m (either side)" }, \
 	{ "synced", Step_synced, "synced (either side)" },
 #define COOP_GAME_FRAME_HOOKS \
+	{ "COOP_BADGROUND", M_FRAME, Hook_COOP_BADGROUND }, \
 	{ "COOP_GUESTSAVE", M_FRAME, Hook_COOP_GUESTSAVE }, \
 	{ "COOP_GUESTLOADFLAGS", M_FRAME, Hook_COOP_GUESTLOADFLAGS }, \
 	{ "COOP_TESTADRENALINE", M_FRAME, Hook_COOP_TESTADRENALINE }, \

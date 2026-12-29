@@ -4,6 +4,7 @@
 #include "coop.h"
 #include "coop_rules.h"	// the time compares on the NowMs clock (CoopEveryAt)
 #include "../core/src/patch.h"
+#include "../core/src/game.h"
 
 // --- damage (the top of CPed::InflictDamage and CVehicle::InflictDamage)
 typedef bool (__thiscall *PedDamageFn)(CPed *, CEntity *, int, float, int, uint8);
@@ -921,6 +922,7 @@ static HelpFn setHelp;
 static void __cdecl
 SetHelpHook(wchar *msg, int quick)
 {
+	if(CCoop::GuestHelp(msg, quick != 0)) return;
 	HelpNote(msg);
 	setHelp(msg, quick);
 }
@@ -984,6 +986,28 @@ AudioDoneHook(void *am, void *)
 	return silent || audioDone(am);
 }
 
+// the sound of a blow that landed: the fists' (CPed::PlayHitSound) and the bat's (CPed::Attack)
+static void __fastcall
+BlowSoundHook(cDMAudio *dma, void *, int entity, uint16 sound, float volume)
+{
+	dma->PlayOneShot(entity, sound, volume);
+	CPed *me = FindPlayerPed();
+	if(me && entity == me->m_audioEntityId) CCoop::BlowSound(sound, volume);
+}
+
+// A pickup's collect sound comes out of CPickups::GivePlayerGoodiesWithPickUpMI, a weapon's, the money's and the packages' out of
+// CPickup::Update (volume: the weapon); every other frontend sound is this game's own
+typedef void (__thiscall *FrontEndSoundFn)(cDMAudio *, uint16, uint32);
+static FrontEndSoundFn frontEndSound;
+static void __fastcall
+FrontEndSoundHook(cDMAudio *dma, void *, uint16 sound, uint32 volume)
+{
+	uintptr_t ret = (uintptr_t)_ReturnAddress();
+	frontEndSound(dma, sound, volume);
+	if((ret >= FN_CPickups_GivePlayerGoodiesWithPickUpMI && ret < FN_CPickups_PassTime)
+		|| (ret >= FN_CPickup_Update && ret < FN_CPickups_FindColourIndexForWeaponMI)) CCoop::PickupSound(sound, volume);
+}
+
 // What co-op cannot run without (game.cpp opens the core feature around this): damage and explosions go to their player,
 // the guest's car and the avatar's seat, cars deleted or blown up.
 void
@@ -1024,6 +1048,7 @@ SpecialHook(int mi, const char *name, int flags)
 {
 	if(mi == 0) name = CCoop::PlayerModelName(name);	// MI_PLAYER
 	specialOrig(mi, name, flags);
+	if(mi == 0) CCoop::PlayerModelAsked();
 }
 
 // What the game's start-up runs through, so it cannot wait for the first CGame::Process: CGame::Initialise runs the main script
@@ -1101,6 +1126,11 @@ WorldSideHooks(void)
 	// (0x4303D0)+0xAF
 	pickupUpdate[0] = (PickupFn)patch::Call(SITE_PickupHook0_call, PickupHook0);
 	pickupUpdate[1] = (PickupFn)patch::Call(SITE_PickupHook1_call, PickupHook1);
+	patch::End();
+	patch::Begin("the other player's blow and pickup sounds");
+	patch::Call(SITE_BlowSoundHook_call_4E6F81, BlowSoundHook);
+	patch::Call(SITE_BlowSoundHook_call_4E8EA8, BlowSoundHook);
+	frontEndSound = (FrontEndSoundFn)patch::Hook(FN_cDMAudio_PlayFrontEndSound, FrontEndSoundHook, 7);
 	patch::End();
 	patch::Begin("the avatar's bullets on helis");
 	// 0x55D93F call to CHeli::TestBulletCollision in 0x55D3D0+0x56F (an unnamed function a table points to); 0x55DB0F call to
@@ -1211,6 +1241,7 @@ GameOptionalEngineHooks(void)
 	GameVehHooks();
 	GameTextOwnerHooks();
 	GameReplayHooks();
+	GameMouseSmoothHook();
 	GameSyncHooks();
 	GameMenuPageHooks();
 }
@@ -1229,7 +1260,8 @@ static MsgFn msgOrig[12];
 template<int N, bool big> static void __cdecl
 MsgAddHook(void *t, uint32 time, uint32 s, int32 a, int32 b, int32 c, int32 d, int32 e, int32 f)
 {
-	if(t) TextOwners()[t] = CCoop::TextFor(big ? (int)(uint16)s : -1);
+	// (the guest's own taxi job's queue is the guest's as a whole: tagged by its text, the host's same line went blank here)
+	if(t && !CCoop::GuestTexts()) TextOwners()[t] = CCoop::TextFor(big ? (int)(uint16)s : -1);
 	msgOrig[N](t, time, s, a, b, c, d, e, f);
 }
 static void (__cdecl *msgDisplay)(void);

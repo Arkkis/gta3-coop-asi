@@ -1,9 +1,13 @@
 // fixes.cpp -- GTA III 1.0: the fixes of vanilla engine bugs co-op runs into, as patches of the exe. Own code.
+#include <algorithm>
 #include "engine.h"
 #include "coop.h"
 #include "../core/src/game.h"	// Log
+#include "coop_rules.h"	// CoopHeightOnLine
+#include "coop_transport.h"	// NowMs
 #include "../core/src/patch.h"
 #include "../core/src/readwait.h"
+#include "../core/src/soundback.h"
 
 // 1. RpAnimBlendClumpUpdateAnimations (0x4024B0) collects the clump's associations into a stack array at esp+0x10 of 12 slots (frame 0x40) with
 // a terminator; a ped carrying more smashes its stack. The call at 0x40250B (the per-association test, thiscall, 1 stack arg, returns al)
@@ -269,9 +273,244 @@ GameReadWaitHooks(void)
 	patch::End();
 }
 
+// 10. The ground under a ped or wheel (a vertical line against a triangle, CCollision 0x4105A0 for the one it stood on last and 0x410120
+// for a model's) is worked out as a share of the line, divided by how steep the triangle is to it. Exactly in the plane of an upright
+// triangle that is 0/0 or x/0, and with Direct3D's 24-bit FPU nearly so gives any height at all: the exe says "hit" with a height that is no
+// number, or metres off the line, and writes it into the ped (the guest's camera took the NaN over: a freeze of 37 s, then a crash).
+// A hit whose height is not on the line is no hit.
+struct StoredTriangle {	// CStoredCollPoly
+	CVector verts[3];
+	bool valid;
+	char pad[3];
+};
+static_assert(sizeof(StoredTriangle) == 0x28, "CStoredCollPoly");
+typedef bool (__cdecl *StoredGroundFn)(const CVector *, float, CColPoint *, StoredTriangle *);
+typedef bool (__cdecl *ModelGroundFn)(const float *, void *, void *, CColPoint *, float *, bool, StoredTriangle *);
+static StoredGroundFn storedGround;
+static ModelGroundFn modelGround;
+
+static void
+SayGroundMiss(const char *which, float x, float y, float z, float hit)
+{
+	static uint32 saidAt;
+	uint32 now = NowMs();
+	if(saidAt && CoopElapsed(now, saidAt) < 10000) return;
+	saidAt = now;
+	printf("[COOP] fix: ground hit of an upright triangle passed over (%s) at %.2f %.2f %.2f: its height came out as %.2f\n", which, x, y, z, hit);
+}
+
+static bool __cdecl
+StoredGroundHook(const CVector *from, float zEnd, CColPoint *hit, StoredTriangle *tri)
+{
+	if(!storedGround(from, zEnd, hit, tri)) return false;
+	if(CoopHeightOnLine(hit->point.z, from->z, zEnd)) return true;
+	SayGroundMiss("stood on", from->x, from->y, from->z, hit->point.z);
+	tri->valid = false;	// as the exe leaves it at a miss: the caller goes on to the models
+	return false;
+}
+
+// line: a CColLine, its start at 0 and its end at 0x10
+static bool __cdecl
+ModelGroundHook(const float *line, void *mat, void *model, CColPoint *hit, float *nearest, bool ignoreSeeThrough, StoredTriangle *tri)
+{
+	CColPoint hitWas = *hit;
+	float nearestWas = *nearest;
+	StoredTriangle triWas;
+	if(tri) triWas = *tri;
+	if(!modelGround(line, mat, model, hit, nearest, ignoreSeeThrough, tri)) return false;
+	if(CoopHeightOnLine(hit->point.z, line[2], line[6])) return true;
+	SayGroundMiss("model", line[0], line[1], line[2], hit->point.z);
+	// the nearest hit so far stays the one found before this model
+	*hit = hitWas;
+	*nearest = nearestWas;
+	if(tri) *tri = triWas;
+	return false;
+}
+
+// 11. CFont::GetNumberLines (0x501260) and CFont::GetTextRect (0x5013B0), used for text with a background, start a new line for a word that does
+// not fit, over and over for one wider than a whole line: the game froze. The line is made wide enough for the widest word while they count.
+static float
+WidestWord(wchar *text)
+{
+	float widest = 0.0f;
+	while(*text){
+		widest = std::max(widest, CFont::GetStringWidth(text, false));
+		while(*text && *text != ' '){
+			if(*text == '~'){	// a token, ~ to ~
+				text++;
+				while(*text && *text != '~') text++;
+				if(!*text) return widest;
+			}
+			text++;
+		}
+		if(*text) text++;
+	}
+	return widest;
+}
+struct WideLine {
+	float *limit, was;
+	WideLine(float start, wchar *text)
+	{
+		limit = (float *)(*(bool *)ADDR_CFont_centre ? ADDR_CFont_centreSize : ADDR_CFont_wrapX);
+		was = *limit;
+		float needed = start + WidestWord(text);
+		if(needed > was) *limit = needed + 1.0f;	// 1: the exe adds the letters up in another order
+	}
+	~WideLine() { *limit = was; }
+};
+typedef int (__cdecl *NumberLinesFn)(float x, float y, wchar *text);
+static NumberLinesFn numberLines;
+static int __cdecl
+NumberLinesHook(float x, float y, wchar *text)
+{
+	WideLine wide(*(bool *)ADDR_CFont_centre || *(bool *)ADDR_CFont_rightJustify ? 0.0f : x, text);
+	return numberLines(x, y, text);
+}
+typedef void (__cdecl *TextRectFn)(void *rect, float x, float y, wchar *text);
+static TextRectFn textRect;
+static void __cdecl
+TextRectHook(void *rect, float x, float y, wchar *text)
+{
+	WideLine wide(*(bool *)ADDR_CFont_centre ? 0.0f : x, text);
+	textRect(rect, x, y, text);
+}
+
+// 12. The video mode change (0x581F90) shuts the engine down and starts it in the new mode. When the display refuses that mode the exe asks
+// to quit and shows a message, with no camera left, and whatever still draws then (WindowedMode 1.x clears the camera after the change)
+// crashes. The engine is started in another mode instead: 640x480 full screen, the one the exe itself takes at its first start, in 32 then
+// 16 bits, the desktop's own size, the refused one once more (a refusal can pass), then every other full screen mode, the smallest first.
+// With none of them the game ends right after the exe's message.
+enum { VIDEOMODE_EXCLUSIVE = 1, VIDEOMODES_MAX = 128, ENGINE_DOWN = 0, ENGINE_INITIALISED = 1 };
+struct SafeMode {
+	int id, width, height, depth;
+};
+static SafeMode safeModes[VIDEOMODES_MAX];
+static int numSafeModes, videoModesListed;
+typedef int (__cdecl *RsEventFn)(int event, void *param);
+static RsEventFn rsEventStop, rsEvent;
+
+// the order they are tried in: lower is earlier
+static int
+SafeModeRank(const SafeMode &m, int refused, int deskWidth, int deskHeight)
+{
+	if(m.width == 640 && m.height == 480) return m.depth == 32 ? 0 : 1;
+	if(m.width == deskWidth && m.height == deskHeight && m.depth == 32) return 2;
+	if(m.id == refused) return 3;
+	return m.depth == 32 ? 4 : 5;
+}
+
+// the refused mode is known, and the engine is down: only the order is left to make
+static void
+OrderSafeModes(int refused)
+{
+	DEVMODEA desk = {};
+	desk.dmSize = sizeof(desk);
+	if(!EnumDisplaySettingsA(nullptr, ENUM_REGISTRY_SETTINGS, &desk)) desk.dmPelsWidth = desk.dmPelsHeight = 0;
+	int width = desk.dmPelsWidth, height = desk.dmPelsHeight;
+	std::stable_sort(safeModes, safeModes + numSafeModes, [=](const SafeMode &a, const SafeMode &b){
+		int ra = SafeModeRank(a, refused, width, height), rb = SafeModeRank(b, refused, width, height);
+		return ra != rb ? ra < rb : a.width*a.height < b.width*b.height;
+	});
+}
+
+// the engine is still up here: only now can it list the modes
+static int __cdecl
+VideoModeSafeHook(int event, void *param)
+{
+	videoModesListed = ((int (__cdecl*)(void))FN_RwEngineGetNumVideoModes)();
+	numSafeModes = 0;
+	for(int i = 0; i < videoModesListed && numSafeModes < VIDEOMODES_MAX; i++){
+		int mode[4];	// width, height, depth, flags
+		if(!((int *(__cdecl*)(int *, int))FN_RwEngineGetVideoModeInfo)(mode, i)) continue;
+		if(mode[3] & VIDEOMODE_EXCLUSIVE) safeModes[numSafeModes++] = { i, mode[0], mode[1], mode[2] };
+	}
+	return rsEventStop(event, param);
+}
+
+static int __cdecl
+VideoModeStartHook(int event, void *window)
+{
+	int *mode = (int *)ADDR_psSelectDevice_modeIndex;
+	int refused = *mode;
+	int ok = rsEvent(event, window);
+	if(ok) return ok;
+	Log("[COOP] video mode %d could not be set; the display lists %d modes, %d of them full screen", refused, videoModesListed, numSafeModes);
+	OrderSafeModes(refused);
+	if(numSafeModes == 0 || safeModes[0].width != 640 || safeModes[0].height != 480) Log("[COOP] no 640x480 full screen mode among them");
+	for(int i = 0; i < numSafeModes; i++){
+		const SafeMode &m = safeModes[i];
+		// a start that failed early leaves the engine initialised, and the next start would refuse that
+		int state = AsiAt<int>(*(void **)ADDR_RwEngineInstance, 0x14C);
+		if(state == ENGINE_INITIALISED){
+			((int (__cdecl*)(void))FN_RwEngineTerm)();
+			state = AsiAt<int>(*(void **)ADDR_RwEngineInstance, 0x14C);
+		}
+		// one that came up and failed later cannot be started over
+		if(state != ENGINE_DOWN){
+			Log("[COOP] no other video mode tried: the engine is still up (state %d)", state);
+			break;
+		}
+		*mode = m.id;
+		ok = rsEvent(event, window);
+		Log("[COOP] video mode %d (%dx%d, %d bits): %s", m.id, m.width, m.height, m.depth, ok ? "set instead" : "could not be set either");
+		if(!ok) continue;
+		*(int *)ADDR_FrontEndMenuManager_videoMode = *(int *)ADDR_FrontEndMenuManager_videoModeWanted = m.id;
+		return ok;
+	}
+	return 0;	// the exe's own message, then VideoModeFailedHook ends the game
+}
+
+typedef int (WINAPI *MessageBoxFn)(HWND, LPCWSTR, LPCWSTR, UINT);
+static MessageBoxFn videoModeMessage;
+static int WINAPI
+VideoModeFailedHook(HWND window, LPCWSTR text, LPCWSTR title, UINT type)
+{
+	Log("[COOP] no video mode could be set: the game shows its message and ends");
+	videoModeMessage(window, text, title, type);
+	Log("[COOP] process exits normally");	// ExitProcess skips the atexit line
+	ExitProcess(0);	// going back would draw and shut down with no engine
+}
+
+// the message lets window messages through, and other mods may draw on those: a clear with no camera is a failed one
+typedef void *(__cdecl *CameraClearFn)(void *camera, void *colour, int flags);
+static CameraClearFn cameraClear;
+static void *__cdecl
+CameraClearHook(void *camera, void *colour, int flags)
+{
+	return camera ? cameraClear(camera, colour, flags) : nil;
+}
+
+// from DllMain: the mode can change before the first frame
+void
+GameVideoModeHooks(void)
+{
+	patch::Begin("fix: video mode the display refuses");
+	rsEventStop = (RsEventFn)patch::Call(SITE_VideoModeSafeHook_call, VideoModeSafeHook);
+	rsEvent = (RsEventFn)patch::Call(SITE_VideoModeStartHook_call, VideoModeStartHook);
+	videoModeMessage = (MessageBoxFn)patch::Call(SITE_VideoModeFailedHook_call, (const void *)VideoModeFailedHook);
+	patch::End();
+	// of its own: another mod at this entry must not cost the fallback. Detour, as mods call the address itself
+	patch::Begin("fix: clear with no camera");
+	cameraClear = (CameraClearFn)patch::Detour(FN_RwCameraClear, (const void *)CameraClearHook, 9);
+	patch::End();
+}
+
+// 13. The radio's MP3 station with no MP3 files on this machine (the other player picked it, or the files are gone): starting it from its beginning
+// falls back to the first station, starting it part way in (0x567F00) walks the empty list and reads through nil. Same fallback there.
+static __declspec(naked) void Mp3ListStub(void) { __asm {
+	mov edi, ds:[ADDR_mp3List]
+	test edi, edi
+	jz none
+	ret
+none:
+	add esp, 4
+	push SITE_StartStreamedFile_noMp3
+	ret } }
+
 void
 GameFixHooks(void)
 {
+	SoundBackHooks(FN_cSampleManager_ReleaseDigitalHandle, 10, FN_cSampleManager_ReacquireDigitalHandle, FN_psCameraBeginUpdate);
 	patch::Begin("fix: dummy pool full");
 	toDummy = (ToDummyFn)patch::Hook(FN_CPopulation_ConvertToDummyObject, ToDummyHook, 8);
 	canDelete = (CanDeleteFn)patch::Call(SITE_RestartToDummy_call, RestartToDummy);	// the call to CObject::CanBeDeleted
@@ -333,5 +572,16 @@ GameFixHooks(void)
 	// CPed::MoveHeadToLook
 	patch::Begin("fix: head turn to a ped without a model");
 	moveHead = (PedFn)patch::Hook(FN_CPed_MoveHeadToLook, MoveHeadHook, 6);
+	patch::End();
+	patch::Begin("fix: ground hit of an upright triangle");
+	storedGround = (StoredGroundFn)patch::Hook(FN_CCollision_IsStoredPolyStillValidVerticalLine, StoredGroundHook, 10);
+	modelGround = (ModelGroundFn)patch::Hook(FN_CCollision_ProcessVerticalLine, ModelGroundHook, 7);
+	patch::End();
+	patch::Begin("fix: text with a word wider than its line");
+	numberLines = (NumberLinesFn)patch::Hook(FN_CFont_GetNumberLines, NumberLinesHook, 5);
+	textRect = (TextRectFn)patch::Hook(FN_CFont_GetTextRect, TextRectHook, 6);
+	patch::End();
+	patch::Begin("fix: MP3 station without MP3 files");
+	patch::CallAt(SITE_Mp3ListStub_call, Mp3ListStub, EXE_PICK("\x8B\x3D\x7C\x2C\x8E\x00", "\x8B\x3D\x30\x2D\x8E\x00"), 6);
 	patch::End();
 }

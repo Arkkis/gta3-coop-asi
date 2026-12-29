@@ -242,6 +242,8 @@ class	CKeyboardState	CKeyboardState
 field	CKeyboardState::F	FKeys			
 field	CKeyboardState::VK_KEYS	standardKeys			
 field	CKeyboardState::ESC	esc			
+field	CKeyboardState::LEFT	left			
+field	CKeyboardState::RIGHT	right			
 field	CKeyboardState::ENTER	enter			
 field	CKeyboardState::BACKSP	back			
 field	CKeyboardState::EXTENTER	extenter			
@@ -263,6 +265,9 @@ class	CMessages	CMessages
 class	CMissionCleanup	CMissionCleanup			copy
 class	CModelInfo	CModelInfo			
 class	CMouseControllerState	CMouseControllerState			
+field	CMouseControllerState::LMB	lmb	bool		
+field	CMouseControllerState::WHEELUP	wheelUp	bool		
+field	CMouseControllerState::WHEELDN	wheelDown	bool		
 field	CMouseControllerState::x	x			
 class	CObject	CObject			
 field	CObject::m_objectMatrix	m_mObjectCoords			
@@ -505,6 +510,7 @@ class	CStreaming	CStreaming
 class	CStreamingInfo	CStreamingInfo			
 field	CStreamingInfo::cdPosn	m_nCdPosn			
 field	CStreamingInfo::cdSize	m_nCdSize			
+field	CStreamingInfo::m_loadState	m_nLoadState			
 class	CText	CText			
 class	CTheScripts	CTheScripts			
 class	CTheZones	CTheZones			
@@ -1087,6 +1093,7 @@ method	CPed::TransformToNode	-	void TransformToNode(CVector &, int32)	inline.h	H
 method	CPed::WarpPedIntoCar	sdk:WarpPedIntoCar(CVehicle*)		thunk	
 static	CPed::bNastyLimbsCheat	sdk		thunk	
 method	CPedIK::GetComponentPosition	sdk:GetComponentPosition(RwV3d&,unsignedint)		thunk	
+method	CPedIK::RotateTorso	-	void RotateTorso(AnimBlendFrameData *, const float *, bool)	thunk	HAND: node, LimbOrientation (yaw, pitch), changeRoll
 method	CPedType::GetFlag	-	static uint32 GetFlag(int)	inline.h	HAND
 static	CPedType::ms_apPedType	sdk		thunk	
 method	CPhoneInfo::GrabPhone	sdk:GrabPhone(float,float)		thunk	
@@ -1248,6 +1255,7 @@ static	CStats::TotalNumberMissions	sdk		thunk
 static	CStats::TotalNumberOfUniqueJumps	sdk		thunk	
 static	CStats::TotalProgressInGame	sdk		thunk	
 method	CStreaming::HasModelLoaded	-	static bool HasModelLoaded(int32)	thunk	HAND
+method	CStreaming::Info	-	static CStreamingInfo &Info(int32)	inline.h	HAND: the table by the address the exe's own code holds (a limit adjuster moves it)
 method	CStreaming::LoadAllRequestedModels	sdk:LoadAllRequestedModels(bool)		thunk	
 method	CStreaming::LoadScene	sdk:LoadScene(CVector&)		thunk	
 method	CStreaming::RemoveUnusedBigBuildings	sdk:RemoveUnusedBigBuildings(eLevelName)		thunk	
@@ -1257,7 +1265,6 @@ method	CStreaming::RequestModel	sdk:RequestModel(int,int)		thunk
 method	CStreaming::RequestSpecialChar	sdk:RequestSpecialChar(int,char*,int)		thunk	
 method	CStreaming::RequestSpecialModel	sdk:RequestSpecialModel(int,char*,int)		thunk	
 method	CStreaming::SetMissionDoesntRequireSpecialChar	sdk:SetMissionDoesntRequireSpecialChar(int)		thunk	
-static	CStreaming::ms_aInfoForModel	sdk	[6350]	thunk	5500 models and 850 texture dictionaries (checked: ends before the next global)
 static	CStreaming::ms_memoryAvailable	sdk		thunk	
 static	CStreaming::ms_memoryUsed	sdk		thunk	
 static	CStreaming::ms_pExtraObjectsDir	sdk	CDirectory *	thunk	plugin-sdk declares the address of the pointer (CDirectory **)
@@ -1729,6 +1736,8 @@ const	MITYPE_PED	MODEL_INFO_PED
 enum	PedNode	-	int		HAND
 const	PED_MID	-	1		HAND
 const	PED_HANDR	-	6		HAND
+const	PED_UPPERLEGL	-	7		HAND
+const	PED_UPPERLEGR	-	8		HAND
 const	PED_NODE_MAX	-	12		HAND
 enum	PedState	ePedState			
 const	PED_NONE	PEDSTATE_NONE			
