@@ -407,6 +407,7 @@ inline RwFrame *&RwFrameNext(void *frame) { return AsiAt<RwFrame *>(frame, 0x9C)
 inline RwMatrix *RwFrameStoredLTM(void *frame) { return &AsiAt<RwMatrix>(frame, 0x50); }	// RwFrame::ltm as it stands: RwFrameGetLTM works it out first
 inline int32 &HAnimNumNodes(void *hier) { return AsiAt<int32>(hier, 4); }	// RpHAnimHierarchy::numNodes
 inline uint8 *&HAnimNodeInfo(void *hier) { return AsiAt<uint8 *>(hier, 0x30); }	// RpHAnimHierarchy::pNodeInfo, a bone each
+inline int32 &HAnimNodeId(void *nodeInfo, int i) { return AsiAt<int32>(nodeInfo, 16*i); }	// RpHAnimNodeInfo::nodeID of bone i
 inline int32 &HAnimKeyFrameSize(void *hier) { return AsiAt<int32>(hier, 0x3C); }	// RpHAnimHierarchy::currentKeyFrameSize
 inline uint8 *HAnimKeyFrames(void *hier) { return &AsiAt<uint8>(hier, 0x5C); }	// RpHAnimHierarchy: the frames of now, behind its fields
 inline int &RwEngineStatus(void) { return AsiAt<int>(*(void **)ADDR_RwEngineInstance, 0x14C); }	// RwGlobals::engineStatus

@@ -623,7 +623,7 @@ static void __cdecl ShotHook(void)
 	int n = 0;
 	CPed *me = CCoop::IsGuest() ? FindPlayerPed() : nil;
 	for(int i = 0; me && i < 100; i++){
-		char *shot = (char *)ADDR_gaShotInfo + i*0x2C;	// gaShotInfo
+		CShotInfo *shot = (CShotInfo *)ADDR_gaShotInfo + i;
 		if(!ShotInfoInUse(shot) || ShotInfoSource(shot) != me) continue;
 		CVector start = ShotInfoStartPos(shot);
 		float radius = ShotInfoRadius(shot);
@@ -648,7 +648,7 @@ static void __cdecl ShotHook(void)
 		static uint32 said;
 		int mine = 0;
 		for(int i = 0; i < 100; i++){
-			char *shot = (char *)ADDR_gaShotInfo + i*0x2C;
+			CShotInfo *shot = (CShotInfo *)ADDR_gaShotInfo + i;
 			mine += ShotInfoInUse(shot) && ShotInfoSource(shot) == me;
 		}
 		if(mine && CoopEveryAt(NowMs(), said, 500)){

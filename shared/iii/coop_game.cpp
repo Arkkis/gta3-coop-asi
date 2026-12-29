@@ -824,7 +824,7 @@ GameJaw(CEntity *e, CVector axes[2])
 		int32 n = HAnimNumNodes(hier), size = HAnimKeyFrameSize(hier);
 		uint8 *bones = HAnimNodeInfo(hier);
 		for(int32 b = 0; bones && b < n; b++){
-			if(AsiAt<int32>(bones, b*16) != BONE_JAW) continue;
+			if(HAnimNodeId(bones, b) != BONE_JAW) continue;
 			const float *q = (float *)(HAnimKeyFrames(hier) + b*size + 8);
 			float x = q[0], y = q[1], z = q[2], w = q[3];
 			axes[0] = CVector(1.0f - 2.0f*(y*y + z*z), 2.0f*(x*y + z*w), 2.0f*(x*z - y*w));
