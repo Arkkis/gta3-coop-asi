@@ -25,6 +25,7 @@ What `SYNC-III.md` lists, checked on the plugin. Each item below "Verified" pass
 - A mission hiding the player for a cutscene: shown again for both when the scene shows it
 - Cutscenes: only the host skips them
 - The player model another mod loads (Rainbomizer): the other player sees it
+- A vehicle another mod makes in the guest's game (a trainer): the host's game gets the real one, with the guest in its seat; at most 16 at a time for each guest, and not a train, a plane or the police helicopter (`local_car_driven`)
 - Position, speed, heading, gait, animations, the legs' turn when walking diagonally (the other player's avatar)
 - Where the player looks and aims (lock-on: the exe has no free aim); throw strength
 - Controls held for both while the host's scene runs (cutscene, phone call)

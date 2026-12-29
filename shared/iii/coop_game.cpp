@@ -755,7 +755,7 @@ GameAnimSource(CAnimBlendHierarchy *h)
 }
 bool GamePillionCam(void) { return false; }
 void GameSetBikeLean(CVehicle *v, float angle) {}
-CVehicle *GameNewVehicle(int model) { return nil; }
+CVehicle *GameOwnKindVehicle(int model, uint8 createdBy) { return nil; }
 bool GameSkipContact(CEntity *a, CEntity *b) { return false; }
 bool GameCutHeroLeads(void) { return false; }	// Claude never speaks: the mission's starter leads, in its outfit
 bool GameIsHeroOutfit(const char *name) { return name && !CGeneral::faststricmp(name, "player"); }	// Claude has no outfits
