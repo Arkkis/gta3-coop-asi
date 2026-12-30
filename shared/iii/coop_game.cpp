@@ -57,6 +57,8 @@ GameBulletOnObject(CObject *o, const CVector &from)
 void GameProjGhost(int type, const CVector &pos) {}
 void GameBikeWheels(CVehicle *v, uint8 *wheels, bool apply) {}	// III has no bikes
 void GameBurstTyre(CVehicle *v, int wheel) { v->BurstTyre(wheel); }
+// III's blows never damage a car (CWeapon::FireMelee, CPed::FightStrike)
+void GameMeleeCar(CVehicle *, CPed *, int, float, int, const CVector &, const CVector &) {}
 void GameFixBike(CVehicle *v) {}	// III has no bikes
 float GameMaxArmour(void) { return 100.0f; }
 bool
