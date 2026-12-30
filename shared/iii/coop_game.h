@@ -9,7 +9,7 @@
 #define COOP_DAT_FILE "data/gta3.dat"	// the game's main data file (the version check hashes its size)
 #define COOP_PROTOCOL 76	// the wire's protocol, the oldest this build speaks and the layout's hash (docs/WIRE.md in the core)
 #define COOP_PROTOCOL_MIN 76
-#define COOP_PROTOCOL_WIRE 0xa423f265u
+#define COOP_PROTOCOL_WIRE 0xb54cbb45u
 
 #define COOP_TRAIN_MATCH_M 40.0f	// metres: the train nearest a listed place within this is the one meant
 
@@ -406,6 +406,9 @@ extern int coopAvatarModel;
 #define CoopWeaponIsGun(w) ((w) >= WEAPONTYPE_COLT45 && (w) <= WEAPONTYPE_SNIPERRIFLE)	// a bullet weapon (a hit's kind 2)
 #define CoopMoveOK(ms) ((ms) >= PEDMOVE_STILL && (ms) <= PEDMOVE_SPRINT)	// a move state off the wire
 #define CoopMoveOfGait(g) (PEDMOVE_STILL + (g))	// CoopGait's inverse
+// a ped that gets out without shutting the door (it flees); the seat list carries it
+#define CoopLeavesDoorOpen(p) PedLeavesDoorOpen(p)
+#define CoopTestLeaveOpen(p) PedFleesAfterExitSet(p, true)	// the tests: it gets out like that
 // a seated ped a script made safe from shots (VC: SET_CHAR_CAN_BE_SHOT_IN_VEHICLE 0); the seat list carries it
 #define CoopOccShielded(p) (false)
 #define CoopOccShield(p, on) ((void)0)
