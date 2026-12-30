@@ -374,7 +374,11 @@ inline uint8 &EntityTypeAndStatus(void *entity) { return AsiAt<uint8>(entity, 0x
 inline uint32 &EntityFlagWord(void *entity, int i) { return AsiAt<uint32>(entity, 0x50 + 4*i); }	// CEntity: m_type, m_status and the flag bits, as two words
 inline uint8 &PedStayFlags(void *ped) { return AsiAt<uint8>(ped, 0x158); }	// CPed: the flag byte of bKindaStayInSamePlace
 inline bool PedFleesAfterExit(void *ped) { return (AsiAt<uint8>(ped, 0x158) & 0x80) != 0; }	// CPed::bFleeAfterExitingCar
-inline void PedFleesAfterExitSet(void *ped, bool on) { uint8 &f = AsiAt<uint8>(ped, 0x158); f = on ? f | 0x80 : f & ~0x80; }
+inline void PedFleesAfterExitSet(void *ped, bool on)
+{
+	uint8 &f = AsiAt<uint8>(ped, 0x158);
+	f = on ? f | 0x80 : f & ~0x80;
+}
 // getting out it leaves the door open: that flag, or the one of a ped off to fight who jacked it (both read by CPed::PedAnimStepOutCarCB)
 inline bool PedLeavesDoorOpen(void *ped) { return PedFleesAfterExit(ped) || (AsiAt<uint8>(ped, 0x15A) & 0x40) != 0; }
 inline uint32 &ObjectEndOfLifeTime(void *object) { return AsiAt<uint32>(object, 0x184); }	// CObject::m_nEndOfLifeTime
