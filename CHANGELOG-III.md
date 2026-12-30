@@ -3,8 +3,9 @@
 What changed for players of the GTA III co-op plugin (the ASI for the original exe), newest first.
 Changes not yet in a release wait under Unreleased.
 
-## Unreleased
+## 0.26.0
 
+- Links with 0.20.0 to 0.25.1, but both players should update.
 - People no longer play a fall or a bump into a wall on one player's screen that they do not play on the other's.
 - People no longer stop to scratch their head or look up and down the road on one player's screen only.
 - People and police no longer flinch on one player's screen from shots that did not hit them.
