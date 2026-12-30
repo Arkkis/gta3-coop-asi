@@ -397,7 +397,8 @@ extern int coopAvatarModel;
 #define CoopObjectiveNeedsAttractor(o) false	// III has no ped attractors
 // a run into a wall, falling, the gestures of a wait, a turn on the spot and the punch at whoever bumps into it: what the engine starts by itself on any ped
 #define COOP_ANIM_IS_FALL(id) ((id) == ANIM_STD_HIT_WALL || (id) == ANIM_STD_XPRESS_SCRATCH || (id) == ANIM_STD_ROADCROSS || (id) == ANIM_STD_PUNCH \
-	|| (id) == ANIM_STD_TURN_180 || ((id) >= ANIM_STD_FALL && (id) <= ANIM_STD_FALL_COLLAPSE))
+	|| (id) == ANIM_STD_TURN_180 || COOP_ANIM_IS_AIR(id))
+#define COOP_ANIM_IS_AIR(id) ((id) >= ANIM_STD_FALL && (id) <= ANIM_STD_FALL_COLLAPSE)	// falling and landing
 #define CoopAnimIsDeathPose(id) (((id) >= ANIM_STD_KO_FRONT && (id) <= ANIM_STD_HIGHIMPACT_RIGHT) || (id) == ANIM_STD_HIT_FLOOR \
 	|| (id) == ANIM_STD_HIT_FLOOR_FRONT || (id) == ANIM_STD_FALL_COLLAPSE || (id) == ANIM_STD_DROWN)
 #define CoopAnimIsFight(id) ((id) >= ANIM_STD_FIGHT_IDLE && (id) <= ANIM_STD_PARTIAL_PUNCH)

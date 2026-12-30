@@ -23,6 +23,22 @@ PedBumpHook(CPed *ped, void *, CPed *other)
 	CCoop::PedBumped(other, ped);
 }
 
+typedef void (__thiscall *PedAirFn)(CPed *);
+static PedAirFn setInTheAir, setLanding;
+
+static void __fastcall
+SetInTheAirHook(CPed *ped, void *)
+{
+	if(!CCoop::CopyStaysGrounded(ped)) setInTheAir(ped);
+}
+
+static void __fastcall
+SetLandingHook(CPed *ped, void *)
+{
+	if(CCoop::CopyStaysGrounded(ped)) ped->bIsInTheAir = false;
+	else setLanding(ped);
+}
+
 static bool __fastcall
 PedDamageHook(CPed *ped, void *, CEntity *by, int method, float damage, int piece, uint8 dir)
 {
@@ -1025,6 +1041,8 @@ GameCoreEngineHooks(void)
 {
 	pedDamage = (PedDamageFn)patch::Hook(FN_CPed_InflictDamage, PedDamageHook, 6);	// CPed::InflictDamage
 	pedBump = (PedBumpFn)patch::Hook(FN_CPed_CollideWithPed, PedBumpHook, 5);	// CPed::CollideWithPed
+	setInTheAir = (PedAirFn)patch::Hook(FN_CPed_SetInTheAir, SetInTheAirHook, 9);	// CPed::SetInTheAir
+	setLanding = (PedAirFn)patch::Hook(FN_CPed_SetLanding, SetLandingHook, 9);	// CPed::SetLanding
 	fightStrike = (StrikeFn)patch::Hook(FN_CPed_FightStrike, FightStrikeHook, 6);	// CPed::FightStrike
 	beingDragged = (DragFn)patch::Hook(FN_CPed_BeingDraggedFromCar, BeingDraggedHook, 9);	// CPed::BeingDraggedFromCar
 	setExitCar = (ExitFn)patch::Hook(FN_CPed_SetExitCar, SetExitHook, 10);	// CPed::SetExitCar
