@@ -111,6 +111,7 @@ constexpr uintptr_t FN_CPed_GetNearestPassengerDoor = EXE_AT(0x4E1F30);
 constexpr uintptr_t FN_CPed_RegisterThreatWithGangPeds = EXE_AT(0x4E3870);
 constexpr uintptr_t FN_CPed_FightStrike = EXE_AT(0x4E8EC0);
 constexpr uintptr_t FN_CPed_InflictDamage = EXE_AT(0x4EA420);
+constexpr uintptr_t FN_CPed_CollideWithPed = EXE_AT(0x4EB9A0);
 constexpr uintptr_t FN_CPed_KillPedWithCar = EXE_AT(0x4EC430);
 constexpr uintptr_t FN_CPedIK_PointGunInDirection = EXE_AT(0x4ED9B0);
 constexpr uintptr_t FN_CPlayerPed_GetPlayerInfoForThisPlayerPed = EXE_AT(0x4F36C0);
