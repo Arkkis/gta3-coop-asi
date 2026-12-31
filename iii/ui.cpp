@@ -77,10 +77,12 @@ static void __fastcall MenuProcessHook(void *menu, int)
 static bool menuOverWorld;
 typedef void (__thiscall *SpriteDrawFn)(CSprite2d *, const CRect &, const CRGBA &);
 static SpriteDrawFn menuPicture, menuLastPicture;
+static CSprite2d *PagePicture(CSprite2d *s, int page);
 static void (__cdecl *menuBlack)(const CRect &, const CRGBA &);
 static void __fastcall
 MenuPictureHook(CSprite2d *s, int, const CRect &r, const CRGBA &c)
 {
+	s = PagePicture(s, MenuCurrScreen((void *)ADDR_FrontEndMenuManager));
 	if(!menuOverWorld){
 		menuPicture(s, r, c);
 		return;
@@ -94,7 +96,7 @@ MenuPictureHook(CSprite2d *s, int, const CRect &r, const CRGBA &c)
 static void __fastcall
 MenuLastPictureHook(CSprite2d *s, int, const CRect &r, const CRGBA &c)
 {
-	if(!menuOverWorld) menuLastPicture(s, r, c);
+	if(!menuOverWorld) menuLastPicture(PagePicture(s, MenuPrevScreen((void *)ADDR_FrontEndMenuManager)), r, c);
 }
 static void __cdecl
 MenuBlackHook(const CRect &r, const CRGBA &c)
@@ -131,9 +133,6 @@ GameReplayHooks(void)
 	// CMenuManager::SwitchMenuOnAndOff's CTimer::StartUserPause
 	startUserPause = (void (__cdecl *)(void))patch::Call(SITE_UserPauseHook_call, UserPauseHook);
 	menuProcess = (MenuProcFn)patch::Call(SITE_MenuProcessHook_call, MenuProcessHook);	// CGame::Process's FrontEndMenuManager.Process
-	for(uintptr_t at : SITES_MenuPictureHook_calls) menuPicture = (SpriteDrawFn)patch::Call(at, MenuPictureHook);
-	menuLastPicture = (SpriteDrawFn)patch::Call(SITE_MenuLastPictureHook_call, MenuLastPictureHook);
-	menuBlack = (void (__cdecl *)(const CRect &, const CRGBA &))patch::Call(SITE_MenuBlackHook_call, MenuBlackHook);
 	patch::End();
 }
 
@@ -200,19 +199,18 @@ GameMenuCoopStart(int mode)
 }
 
 // ---- the CO-OP page of the menu. The main menu and the pause menu get a
-// CO-OP row before Quit, leading to the exe's unused multiplayer page 21 (its own background): HOST, HOST ONLINE, JOIN, DISCONNECT, the
-// sub-menus PLAYER, GAME, KEYS, NETWORK AND UPDATES (the core's lists, coop_settings.cpp), REPORT BUG, BACK. HOST to JOIN, DISCONNECT and
-// REPORT BUG each lead to another unused page (29, 32, 33, 30, the PS2 memory card test page 20), a sub-menu's row to the PS2 page 23
-// (none with a value drawn beside the row that leads to it; 28, the map choice, drew the map name over REPORT BUG, 31, the game type, its
-// name over PLAYER), that is seen after the menu's Process and turned back before anything draws it: from the main menu a co-op new game
-// (CCoop::MenuStart 1, 2, 3), from the pause menu the running game's F9, F11, F10 (CCoop::MenuKey) and the menu closes. A menu table
-// another mod changed is left alone (logged). The sub-menus share page 50, the server filter of the same unused multiplayer, filled with
-// the picked one's rows as it opens.
+// CO-OP row before Quit, leading to the PS2 memory card page 22 (unused; the multiplayer page 30 moves no highlight by the keys): HOST,
+// HOST ONLINE, JOIN, DISCONNECT, the sub-menus PLAYER, GAME, KEYS, NETWORK AND UPDATES (the core's lists, coop_settings.cpp), REPORT BUG,
+// BACK. Pages 19, 20 and 21, as unused, stay as they are: ThirteenAG's widescreen fix (GTA3.FusionFix.asi) keeps its plugins' settings
+// there. Every row but BACK and the sub-menus leads to the PS2 page 23 (28, the map choice, and 31, the game type, draw a value beside
+// the row that leads to them), which is seen after the menu's Process, told apart by the row, and turned back before anything draws it:
+// from the main menu a co-op new game (CCoop::MenuStart 1, 2, 3), from the pause menu the running game's F9, F11, F10 (CCoop::MenuKey)
+// and the menu closes. A menu table another mod changed is left alone (logged). The sub-menus share page 50, the server filter of the
+// same unused multiplayer, filled with the picked one's rows as it opens.
 struct MenuRow { int32 action; char name[8]; int32 slot, target; };
 struct MenuPage { char name[8]; int32 shown, prev[2], parent[2]; MenuRow row[18]; };
 static MenuPage *const menuPages = (MenuPage *)ADDR_aScreens;	// aScreens
-static const int pageCoop = 21, pageHost = 29, pageOnline = 32, pageJoin = 33, pageDisc = 30, pageBug = 20, pageRow = 23, pageSets = 50,
-	pageMain = 51, pagePause = 52, pageQuit = 42, actChange = 2;	// pageRow: a setting's row leads there
+static const int pageCoop = 22, pageRow = 23, pageSets = 50, pageMain = 51, pagePause = 52, pageQuit = 42, actChange = 2;
 static bool coopPage;
 // HOST and HOST ONLINE from the main menu: the exe's load page 8 with NEW GAME after its slots, for this visit only. A slot goes on
 // through the exe's own confirm (11) and loading (14) pages, the error pages (16, 49) lead back; the loaded game's first frame hosts it
@@ -220,6 +218,12 @@ static bool coopPage;
 static const int pageLoad = 8, pageLoadConfirm = 11, pageLoading = 14, pageLoadError = 16, pageLoadBad = 49, rowNewGame = 9;
 static int hostChoice;	// 1 HOST, 2 HOST ONLINE: the load page is the host's choice; 0 it is the game's own
 static MenuPage loadPageKept;	// the game's own load page while hostChoice is set
+// the exe picks a page's picture by its number, of seven in a row: page 22 has the fourth, the CO-OP page takes the multiplayer page's, the last
+static CSprite2d *
+PagePicture(CSprite2d *s, int page)
+{
+	return coopPage && page == pageCoop ? s + 3 : s;
+}
 static int coopScreenBefore, coopRowBefore;	// the page and its highlighted row as the menu's Process began (picking a row resets it)
 
 static void
@@ -303,6 +307,16 @@ OnPlayerRow(void *menu)
 		&& !strcmp(menuPages[screen].row[option].name, "CO_SKIN");
 }
 
+// a row of the CO-OP page that starts something: 1 HOST, 2 HOST ONLINE, 3 JOIN, 4 DISCONNECT, 5 REPORT BUG; 0 a setting's
+static int
+CoopRowPick(const char *row)
+{
+	static const char *const picks[] = { "CO_HOST", "CO_ONLN", "CO_JOIN", "CO_DISC", "CO_BUG" };
+	for(int i = 0; i < (int)ARRAY_SIZE(picks); i++)
+		if(!strcmp(row, picks[i])) return i + 1;
+	return 0;
+}
+
 static void
 CoopPageAfterProcess(void *menu, bool mainMenu)
 {
@@ -317,7 +331,8 @@ CoopPageAfterProcess(void *menu, bool mainMenu)
 		FillSettingsPage(menuPages[pageCoop].row[coopRowBefore].name, coopRowBefore);
 		return;
 	}
-	if(screen == pageRow && (coopScreenBefore == pageSets || coopScreenBefore == pageCoop)){	// a setting: it changes in its row, the menu stays open
+	int pick = screen == pageRow && coopScreenBefore == pageCoop ? CoopRowPick(menuPages[pageCoop].row[coopRowBefore].name) : 0;
+	if(screen == pageRow && !pick && (coopScreenBefore == pageSets || coopScreenBefore == pageCoop)){	// a setting: it changes in its row, the menu stays open
 		screen = coopScreenBefore;
 		option = coopRowBefore;
 		const char *row = menuPages[screen].row[option].name;
@@ -337,10 +352,9 @@ CoopPageAfterProcess(void *menu, bool mainMenu)
 			&& !MenuWantToRestart(menu) && !*(bool *)ADDR_b_FoundRecentSavedGameWantToLoad)
 			MenuHostLoads();	// left without a pick
 	}
-	int pick = screen == pageHost ? 1 : screen == pageOnline ? 2 : screen == pageJoin ? 3 : screen == pageDisc ? 4 : screen == pageBug ? 5 : 0;
 	if(!pick) return;
 	screen = pageCoop;
-	option = coopScreenBefore == pageCoop ? coopRowBefore : pick - 1;	// COOP_MENUSTART goes to the page itself
+	option = coopRowBefore;
 	if(pick == 5){	// REPORT BUG: the crash handler's report window opens beside the game; the pause menu closes
 		Log("[COOP] menu: CO-OP > REPORT BUG from the %s menu", mainMenu ? "main" : "pause");
 		CCoop::ReportBug(!mainMenu);
@@ -438,7 +452,7 @@ GameMenuPageTest(int mode, int step)
 	else{
 		coopScreenBefore = pageCoop;
 		coopRowBefore = mode - 1;
-		screen = mode == 1 ? pageHost : mode == 2 ? pageOnline : pageJoin;
+		screen = pageRow;
 		if(mode == 3) return true;	// the menu's next Process sees it
 		CoopPageAfterProcess((void *)ADDR_FrontEndMenuManager, true);
 		if(!hostChoice) return true;
@@ -456,8 +470,14 @@ GameMenuPageHooks(void)
 	static bool tried;
 	if(tried) return;
 	tried = true;
+	patch::Begin("the pictures behind the menu");
+	for(uintptr_t at : SITES_MenuPictureHook_calls) menuPicture = (SpriteDrawFn)patch::Call(at, MenuPictureHook);
+	menuLastPicture = (SpriteDrawFn)patch::Call(SITE_MenuLastPictureHook_call, MenuLastPictureHook);
+	menuBlack = (void (__cdecl *)(const CRect &, const CRGBA &))patch::Call(SITE_MenuBlackHook_call, MenuBlackHook);
+	patch::End();
 	MenuPage *p = menuPages;
-	if(strcmp(p[pageCoop].name, "FET_MP") || strcmp(p[pageMain].row[2].name, "FEM_QT") || strcmp(p[pagePause].row[5].name, "FEM_QT")){
+	if(strcmp(p[pageCoop].name, "MCDNSP") || strcmp(p[pageRow].name, "MCGNSP") || strcmp(p[pageMain].row[2].name, "FEM_QT")
+		|| strcmp(p[pagePause].row[5].name, "FEM_QT")){
 		Log("[COOP] patch: the CO-OP menu page OFF: the menu table is not the original's (another mod changed it)");
 		return;
 	}
@@ -474,10 +494,10 @@ GameMenuPageHooks(void)
 		c.shown = 1;
 		c.parent[0] = 2;
 		c.parent[1] = 5;
-		SetMenuRow(c, 0, "CO_HOST", pageHost);
-		SetMenuRow(c, 1, "CO_ONLN", pageOnline);
-		SetMenuRow(c, 2, "CO_JOIN", pageJoin);
-		SetMenuRow(c, 3, "CO_DISC", pageDisc);
+		SetMenuRow(c, 0, "CO_HOST", pageRow);
+		SetMenuRow(c, 1, "CO_ONLN", pageRow);
+		SetMenuRow(c, 2, "CO_JOIN", pageRow);
+		SetMenuRow(c, 3, "CO_DISC", pageRow);
 		int n = 4;
 		if(!strcmp(p[pageSets].name, "FIL_FLT")){
 			for(int i = 0; CCoop::SettingsPage(i); i++) SetMenuRow(c, n++, CCoop::SettingsPage(i), pageSets);
@@ -486,7 +506,7 @@ GameMenuPageHooks(void)
 			for(const char *row : { "CO_SKIN", "CO_NAME", "CO_TAG", "CO_ONOF", "CO_PLRS", "CO_FPS", "CO_SREV" }) SetMenuRow(c, n++, row, pageRow);
 			Log("[COOP] patch: the CO-OP sub-menus OFF: page 50 is not the original's (another mod changed it)");
 		}
-		SetMenuRow(c, n++, "CO_BUG", pageBug);
+		SetMenuRow(c, n++, "CO_BUG", pageRow);
 		SetMenuRow(c, n, "FEDS_TB", 0);
 		MenuRow r = { actChange, "CO_MENU", 0, pageCoop };
 		InsertMenuRow(p[pageMain], 2, r);

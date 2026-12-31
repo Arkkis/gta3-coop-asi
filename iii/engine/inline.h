@@ -362,6 +362,7 @@ inline bool &MenuWantToRestart(void *menu) { return AsiAt<bool>(menu, 0x114); }	
 inline bool &MenuWantToLoad(void *menu) { return AsiAt<bool>(menu, 0x454); }	// CMenuManager::m_bWantToLoad (WinMain tests it at 0x582F8F)
 inline bool MenuActiveFlag(void *menu) { return *((uint8 *)menu + 0x111); }	// CMenuManager::m_bMenuActive
 inline int32 &MenuCurrScreen(void *menu) { return *(int32 *)((char *)menu + 0x548); }	// CMenuManager::m_nCurrScreen
+inline int32 &MenuPrevScreen(void *menu) { return *(int32 *)((char *)menu + 0x554); }	// CMenuManager::m_nPrevScreen
 inline int32 &MenuCurrOption(void *menu) { return *(int32 *)((char *)menu + 0x54C); }	// CMenuManager::m_nCurrOption
 inline bool &MenuRenderGameInMenu(void *menu) { return AsiAt<bool>(menu, 0x452); }	// CMenuManager::m_bRenderGameInMenu
 inline float &MouseStateY(void *mouse) { return AsiAt<float>(mouse, 0xC); }	// CMouseControllerState::y, after x

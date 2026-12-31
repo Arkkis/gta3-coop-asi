@@ -3,6 +3,12 @@
 What changed for players of the GTA III co-op plugin (the ASI for the original exe), newest first.
 Changes not yet in a release wait under Unreleased.
 
+## 0.26.2
+
+- Links with 0.20.0 to 0.26.1.
+- The CO-OP menu shows again beside the newest version of ThirteenAG's widescreen fix (Fusion Fix).
+- The co-op text on the screen follows the HUD size set in Fusion Fix.
+
 ## 0.26.1
 
 - Links with 0.20.0 to 0.26.0, but both players should update.
