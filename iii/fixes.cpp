@@ -1,4 +1,5 @@
 // fixes.cpp -- GTA III 1.0: the fixes of vanilla engine bugs co-op runs into, as patches of the exe. Own code.
+#include <intrin.h>
 #include <algorithm>
 #include "engine.h"
 #include "coop.h"
@@ -8,6 +9,8 @@
 #include "../core/src/patch.h"
 #include "../core/src/readwait.h"
 #include "../core/src/soundback.h"
+#include "../core/src/modelfile.h"
+#include "../core/src/textguard.h"
 
 // 1. RpAnimBlendClumpUpdateAnimations (0x4024B0) collects the clump's associations into a stack array at esp+0x10 of 12 slots (frame 0x40) with
 // a terminator; a ped carrying more smashes its stack. The call at 0x40250B (the per-association test, thiscall, 1 stack arg, returns al)
@@ -367,6 +370,7 @@ static NumberLinesFn numberLines;
 static int __cdecl
 NumberLinesHook(float x, float y, wchar *text)
 {
+	TextGuard guard((uint16_t *&)text, "GetNumberLines", _ReturnAddress());
 	WideLine wide(*(bool *)ADDR_CFont_centre || *(bool *)ADDR_CFont_rightJustify ? 0.0f : x, text);
 	return numberLines(x, y, text);
 }
@@ -375,6 +379,7 @@ static TextRectFn textRect;
 static void __cdecl
 TextRectHook(void *rect, float x, float y, wchar *text)
 {
+	TextGuard guard((uint16_t *&)text, "GetTextRect", _ReturnAddress());
 	WideLine wide(*(bool *)ADDR_CFont_centre ? 0.0f : x, text);
 	textRect(rect, x, y, text);
 }
@@ -557,6 +562,15 @@ MenuPicturesHook(uint8 *menu)
 	menuLoad.tryAt = NowMs() + MENUPICTURES_WAIT_MS;
 }
 
+// The loader reads default.dat before the game's first frame: in with the patches DllMain makes.
+void
+GameModelFileHooks(void)
+{
+	static const char *const needed[] = { "AIR_VLO", "LOPLYGUY", "WEAPONS", "WHEELS", nullptr };
+	static const ModelFileSites sites = { SITE_modelFile_open, SITE_clumpFile_open, SITE_markerFile_open, FN_RwStreamOpen };
+	ModelFileHooks(sites, needed);
+}
+
 void
 GameFixHooks(void)
 {
@@ -631,6 +645,8 @@ GameFixHooks(void)
 	numberLines = (NumberLinesFn)patch::Hook(FN_CFont_GetNumberLines, NumberLinesHook, 5);
 	textRect = (TextRectFn)patch::Hook(FN_CFont_GetTextRect, TextRectHook, 6);
 	patch::End();
+	static const TextGuardSites textSites = { FN_CFont_PrintString, 7, FN_CFont_GetStringWidth, 7 };
+	TextGuardHooks(textSites);
 	patch::Begin("fix: MP3 station without MP3 files");
 	patch::CallAt(SITE_Mp3ListStub_call, Mp3ListStub, EXE_PICK("\x8B\x3D\x7C\x2C\x8E\x00", "\x8B\x3D\x30\x2D\x8E\x00"), 6);
 	patch::End();

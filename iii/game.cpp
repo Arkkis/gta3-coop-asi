@@ -53,6 +53,7 @@ void GameCoreEngineHooks(void);
 void GameStartupEngineHooks(void);
 void GameReadWaitHooks(void);	// fixes.cpp
 void GameVideoModeHooks(void);	// fixes.cpp
+void GameModelFileHooks(void);
 void GameOptionalEngineHooks(void);
 void GameCoreVehHooks(void);	// veh.cpp
 void GameUiHooks(void);	// ui.cpp
@@ -160,5 +161,6 @@ GameHooks(int build)
 	GameStartupEngineHooks();
 	GameReadWaitHooks();
 	GameVideoModeHooks();
+	GameModelFileHooks();
 	return true;
 }

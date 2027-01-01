@@ -381,6 +381,9 @@ constexpr uintptr_t SITE_CrossStub_call = EXE_AT(0x4394B5);	// the call CrossStu
 constexpr uintptr_t SITE_StoreCarHook_call = EXE_AT(0x43D8D3);	// the call StoreCarHook replaces
 constexpr uintptr_t SITE_PadHook_call = EXE_AT(0x43DB17);	// the call PadHook replaces
 constexpr uintptr_t SITE_SoundAtHook_call = EXE_AT(0x440C0B);	// the call SoundAtHook replaces
+constexpr uintptr_t SITE_modelFile_open = EXE_AT(0x476768);	// call to RwStreamOpen in CFileLoader::LoadAtomicFile (a MODELFILE line)
+constexpr uintptr_t SITE_clumpFile_open = EXE_AT(0x47682B);	// call to RwStreamOpen in CFileLoader::LoadClumpFile (a HIERFILE line)
+constexpr uintptr_t SITE_markerFile_open = EXE_AT(0x4767DA);	// call to RwStreamOpen in CFileLoader::LoadAtomicFile2Return (the marker models)
 constexpr uintptr_t SITE_PassengerSeatStub_call = EXE_AT(0x441B17);	// the call PassengerSeatStub replaces
 constexpr uintptr_t SITE_FareZoneStub_call = EXE_AT(0x4469D1);	// the call FareZoneStub replaces
 constexpr uintptr_t SITE_DeadStub_call = EXE_AT(0x452A7A);	// the call DeadStub replaces
@@ -440,6 +443,8 @@ constexpr uintptr_t SITE_WaterPush_call = EXE_AT(0x521C8B);	// the call WaterPus
 // the ground under a ped or wheel, and text with a background (fixes.cpp)
 constexpr uintptr_t FN_CCollision_IsStoredPolyStillValidVerticalLine = EXE_AT(0x4105A0);
 constexpr uintptr_t FN_CCollision_ProcessVerticalLine = EXE_AT(0x410120);
+constexpr uintptr_t FN_CFont_PrintString = EXE_AT(0x500F50);
+constexpr uintptr_t FN_CFont_GetStringWidth = EXE_AT(0x5018A0);
 constexpr uintptr_t FN_CFont_GetNumberLines = EXE_AT(0x501260);
 constexpr uintptr_t FN_CFont_GetTextRect = EXE_AT(0x5013B0);
 constexpr uintptr_t ADDR_CFont_centre = EXE_AT(0x8F3195);	// bool, CFont::Details
@@ -462,6 +467,7 @@ constexpr uintptr_t SITE_Mp3ListStub_call = EXE_AT(0x567F00);	// in cSampleManag
 // the menu pictures with the display gone (fixes.cpp)
 constexpr uintptr_t FN_CMenuManager_LoadAllTextures = EXE_AT(0x47A230);
 constexpr uintptr_t FN_CMenuManager_UnloadTextures = EXE_AT(0x47A440);
+constexpr uintptr_t FN_RwStreamOpen = EXE_AT(0x5A3FE0);
 constexpr uintptr_t FN_RwStreamSkip = EXE_AT(0x5A3DF0);
 constexpr uintptr_t ADDR_D3DDevice = EXE_AT(0x662EF0);	// IDirect3DDevice8 *, RenderWare's
 constexpr uintptr_t SITE_CMenuManager_Process_LoadAllTextures = EXE_AT(0x485183);	// each frame the menu is up
