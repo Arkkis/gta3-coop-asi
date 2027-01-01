@@ -3,8 +3,9 @@
 What changed for players of the GTA III co-op plugin (the ASI for the original exe), newest first.
 Changes not yet in a release wait under Unreleased.
 
-## Unreleased
+## 0.26.3
 
+- Links with 0.20.0 to 0.26.2.
 - Fixed a crash when the menu was opened after switching out of the game with Alt-Tab.
 - The log now names the mod that raised an error before the main menu appeared.
 - When co-op cannot start because of the game's version or another mod, a window now says why and what to do, and the crash window says it too.
