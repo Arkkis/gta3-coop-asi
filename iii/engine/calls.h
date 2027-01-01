@@ -37,6 +37,9 @@ inline void VehicleDoFixedMachineGuns(CVehicle *veh) { ((void (__thiscall *)(CVe
 inline void HeliPreRenderAlways(CVehicle *heli) { ((void (__thiscall *)(CVehicle *))FN_CHeli_PreRenderAlways)(heli); }
 inline int RwEngineGetNumVideoModes(void) { return ((int (__cdecl *)(void))FN_RwEngineGetNumVideoModes)(); }
 inline int *RwEngineGetVideoModeInfo(int *info, int mode) { return ((int *(__cdecl *)(int *, int))FN_RwEngineGetVideoModeInfo)(info, mode); }
+inline void MenuManagerLoadAllTextures(void *menu) { ((void (__thiscall *)(void *))FN_CMenuManager_LoadAllTextures)(menu); }
+inline void MenuManagerUnloadTextures(void *menu) { ((void (__thiscall *)(void *))FN_CMenuManager_UnloadTextures)(menu); }
+inline void *RwStreamSkip(void *stream, int size) { return ((void *(__cdecl *)(void *, int))FN_RwStreamSkip)(stream, size); }
 inline int RwEngineTerm(void) { return ((int (__cdecl *)(void))FN_RwEngineTerm)(); }
 inline void RwRenderStateSet(int state, int value) { ((void (__cdecl *)(int, int))FN_RwRenderStateSet)(state, value); }
 inline uint8 *RpSkinAtomicGetHAnimHierarchy(RpAtomic *atomic) { return ((uint8 *(__cdecl *)(RpAtomic *))FN_RpSkinAtomicGetHAnimHierarchy)(atomic); }

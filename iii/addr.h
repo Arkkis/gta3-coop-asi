@@ -459,6 +459,14 @@ constexpr uintptr_t SITE_VideoModeStartHook_call = EXE_AT(0x581FCF);	// the call
 constexpr uintptr_t SITE_VideoModeFailedHook_call = EXE_AT(0x581697);	// the call VideoModeFailedHook replaces: MessageBoxW, no video mode could be set
 constexpr uintptr_t ADDR_mp3List = EXE_AT(0x8E2C7C);	// the first MP3 file found, nil with none
 constexpr uintptr_t SITE_Mp3ListStub_call = EXE_AT(0x567F00);	// in cSampleManager::StartStreamedFile (0x567D80): the instruction Mp3ListStub replaces
+// the menu pictures with the display gone (fixes.cpp)
+constexpr uintptr_t FN_CMenuManager_LoadAllTextures = EXE_AT(0x47A230);
+constexpr uintptr_t FN_CMenuManager_UnloadTextures = EXE_AT(0x47A440);
+constexpr uintptr_t FN_RwStreamSkip = EXE_AT(0x5A3DF0);
+constexpr uintptr_t ADDR_D3DDevice = EXE_AT(0x662EF0);	// IDirect3DDevice8 *, RenderWare's
+constexpr uintptr_t SITE_CMenuManager_Process_LoadAllTextures = EXE_AT(0x485183);	// each frame the menu is up
+constexpr uintptr_t SITE_unnamed_5816A0_LoadAllTextures = EXE_AT(0x5816A5);	// the start into the main menu
+constexpr uintptr_t SITE_D3D8NativeTextureRead_pixels = EXE_AT(0x5BDD46);	// the RwStreamRead into the locked raster
 constexpr uintptr_t SITE_StartStreamedFile_noMp3 = EXE_AT(0x567E3A);	// in the same: no MP3 to play, the first station instead
 // the other player's vehicle motor (sync.cpp)
 constexpr uintptr_t FN_cTransmission_CalculateGearForSimpleCar = EXE_AT(0x550A00);

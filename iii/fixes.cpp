@@ -511,6 +511,52 @@ none:
 	push SITE_StartStreamedFile_noMp3
 	ret } }
 
+// 14. Each opening of the menu loads its pictures. With the display taken away (Alt-Tab out of full screen: co-op runs on behind) or out of memory
+// Direct3D refuses the buffer for a picture, and the exe copied the picture to address 0. Such a picture is now skipped in the file and stays
+// empty. The menu's own pictures wait for the display, and are loaded again when some were refused.
+typedef int (__cdecl *StreamReadFn)(void *, void *, int);
+static StreamReadFn pixelRead;
+static int picturesRefused;
+static struct {
+	int tries;
+	uint32 tryAt;
+	bool waiting;
+} menuLoad;
+static int __cdecl
+PixelReadHook(void *stream, void *to, int size)
+{
+	if(to) return pixelRead(stream, to, size);
+	if(picturesRefused++ == 0) Log("[COOP] Direct3D gave no buffer for a picture of %d bytes: left empty", size);
+	return exe::RwStreamSkip(stream, size) ? size : 0;
+}
+
+enum { MENUPICTURES_TRIES = 5, MENUPICTURES_WAIT_MS = 1000, MENU_PICTURES_LOADED = 0x457 };
+static void __fastcall
+MenuPicturesHook(uint8 *menu)
+{
+	if(menu[MENU_PICTURES_LOADED]) return;
+	if(menuLoad.tries && (int32)(NowMs() - menuLoad.tryAt) < 0) return;
+	void **device = *(void ***)ADDR_D3DDevice;
+	HRESULT state = device ? ((HRESULT (WINAPI *)(void *))(*(void ***)device)[3])(device) : S_OK;	// TestCooperativeLevel
+	if(FAILED(state)){
+		if(!menuLoad.waiting) Log("[COOP] menu pictures wait for the display (0x%lx)", (unsigned long)state);
+		menuLoad.waiting = true;
+		return;
+	}
+	menuLoad.waiting = false;
+	int before = picturesRefused;
+	exe::MenuManagerLoadAllTextures(menu);
+	int refused = picturesRefused - before;
+	if(refused == 0 || ++menuLoad.tries >= MENUPICTURES_TRIES){
+		if(refused) Log("[COOP] %d menu pictures stay empty", refused);
+		menuLoad.tries = 0;
+		return;
+	}
+	Log("[COOP] %d menu pictures refused: loading them again", refused);
+	exe::MenuManagerUnloadTextures(menu);
+	menuLoad.tryAt = NowMs() + MENUPICTURES_WAIT_MS;
+}
+
 void
 GameFixHooks(void)
 {
@@ -587,5 +633,10 @@ GameFixHooks(void)
 	patch::End();
 	patch::Begin("fix: MP3 station without MP3 files");
 	patch::CallAt(SITE_Mp3ListStub_call, Mp3ListStub, EXE_PICK("\x8B\x3D\x7C\x2C\x8E\x00", "\x8B\x3D\x30\x2D\x8E\x00"), 6);
+	patch::End();
+	patch::Begin("fix: menu pictures with the display gone");
+	pixelRead = (StreamReadFn)patch::Call(SITE_D3D8NativeTextureRead_pixels, PixelReadHook);
+	patch::Call(SITE_CMenuManager_Process_LoadAllTextures, MenuPicturesHook);
+	patch::Call(SITE_unnamed_5816A0_LoadAllTextures, MenuPicturesHook);
 	patch::End();
 }
