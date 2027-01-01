@@ -21,7 +21,9 @@ const GameInfo gameInfo = { "GTA III", (int*)ADDR_gGameState, (int*)ADDR_Foregro
 	// the entry point of 1.0, 1.1 and Steam, as plugin-sdk's GetGameVersion reads them (image base 0x400000)
 	{ ADDR_entry_point_10 - ADDR_image_base, ADDR_entry_point_11 - ADDR_image_base, ADDR_entry_point_steam - ADDR_image_base },
 	pools, sizeof(pools) / sizeof(*pools),
-	"GTA3.WidescreenFix.asi", "GTA3.FusionFix.asi" };
+	"GTA3.WidescreenFix.asi", "GTA3.FusionFix.asi",
+	EXE_PICK("1.0", "1.1"), "https://www.pcgamingwiki.com/wiki/Grand_Theft_Auto_III",
+	EXE_PICK("1.1", "1.0"), EXE_PICK("GTA3-exe1.1-Coop", "GTA3-Coop"), EXE_PICK("coop3-1.1.asi", "coop3.asi") };
 
 // the exe's own functions; this file does without the engine headers and their calls.h
 static void *PlayerPed(void) { return ((void *(__cdecl*)(void))FN_FindPlayerPed)(); }

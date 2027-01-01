@@ -7,6 +7,7 @@ Changes not yet in a release wait under Unreleased.
 
 - Fixed a crash when the menu was opened after switching out of the game with Alt-Tab.
 - The log now names the mod that raised an error before the main menu appeared.
+- When co-op cannot start because of the game's version or another mod, a window now says why and what to do, and the crash window says it too.
 
 ## 0.26.2
 
