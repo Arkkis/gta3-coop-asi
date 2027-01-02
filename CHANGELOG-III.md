@@ -5,6 +5,12 @@ Changes not yet in a release wait under Unreleased.
 
 ## Unreleased
 
+## 0.26.5
+
+- Links with 0.20.0 to 0.26.4.
+- One download for both the 1.0 and the 1.1 exe: the zip holds a plugin for each, and the right one runs by itself. To update by hand, unzip it over the old version.
+- With any other version of the game nothing of co-op runs any more, not even its crash reports and update check. Only the window that says co-op is off still opens, and one line goes into the log.
+
 ## 0.26.4
 
 - Links with 0.20.0 to 0.26.3.

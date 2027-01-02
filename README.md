@@ -10,7 +10,7 @@ Videos: the [GTA III co-op playlist](https://www.youtube.com/playlist?list=PLXMD
 
 ## Requirements
 
-- **The 1.0 exe** of GTA III (or, experimental, **the 1.1 exe**: a separate download, see below). Steam and other later releases ship a
+- **The 1.0 exe** of GTA III (or, experimental, **the 1.1 exe**); the same download works with both. Steam and other later releases ship a
   newer exe: downgrade it first. Versions and downgrading: [PCGamingWiki](https://www.pcgamingwiki.com/wiki/Grand_Theft_Auto_III)
 
   This project does not distribute game files or exes.
@@ -19,15 +19,17 @@ Videos: the [GTA III co-op playlist](https://www.youtube.com/playlist?list=PLXMD
 
 ## Installation
 
-1. Download `GTA3-Coop-<version>.zip` from this repository's Releases page; for a 1.1 exe `GTA3-exe1.1-Coop-<version>.zip` instead
-   (its plugin is `coop3-1.1.asi`, its settings file `coop3-1.1.ini`). Only one of the two in a game folder; the log names the exe.
+1. Download `GTA3-Coop-<version>.zip` from this repository's Releases page.
 2. Unzip it into the game folder (the one with the game exe and `dinput8.dll`). It adds a `scripts` folder (created if missing) holding
-   the plugin `coop3.asi` and `coop3.ini.example` beside it; `README.txt`, `LICENSE.txt` and `CHANGELOG.txt` land in the game folder.
+   two plugins, `coop3.asi` for the 1.0 exe and `coop3-1.1.asi` for the 1.1 exe, each with its `.ini.example` beside it. Keep both: the one
+   for your exe runs, the other does nothing. Unzip over an older version the same way. `README.txt`, `LICENSE.txt` and `CHANGELOG.txt` land in the game folder.
 3. Optional: change the keys and the other settings in the game, under CO-OP in the main or pause menu (PLAYER, GAME, KEYS, NETWORK AND UPDATES). They are kept in
-   `coop3.ini` beside the plugin; `coop3.ini.example` lists its lines. The keys: `host`, `join`,
+   `coop3.ini` beside the plugin (1.1 exe: `coop3-1.1.ini`); `coop3.ini.example` lists its lines. The keys: `host`, `join`,
    `online` (F1-F12, a letter or a digit; defaults F9, F10, F11) and `paste` (a letter or digit used with Ctrl; default V).
 4. Optional: play as someone else. CO-OP > PLAYER > PLAYER in the menu offers the game's own characters (left and right change it at once, a letter jumps to the next name that starts with it); the other player sees your pick.
    For a skin of your own, put its `.dff` and `.txd` in `players/<name>/` in the game folder and pick it on the same row. Outfits: `<outfit>.dff`/`.txd` beside it (such as `player2`). The other player sees your skin only if they have the same folder; otherwise the game's own model.
+
+With any other exe co-op stays off: a window says so, and nothing of it runs. To uninstall, delete the `coop3` files from `scripts`.
 
 Both players need the same plugin version, and the same other mods.
 
